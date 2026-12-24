@@ -46,50 +46,51 @@ function part(parent, g, m, [x, y, z = 0], { rx = 0, ry = 0, rz = 0, s } = {}) {
   return o;
 }
 
-// Puntos de anclaje en coordenadas locales del jinete (upper) y del cuello.
+// Anclajes: upper = jinete; head = cabeza de la montura; neck = base del cuello.
 const HEAD = [0.56, 0.21];
 const OUTFITS = {
-  xmas({ upper, neck }) {
+  xmas({ upper, neck, head, horseBody }) {
     part(upper, G.cone, M.red, [0.5, 0.36], { rz: 0.55 });
     part(upper, G.brim, M.white, [HEAD[0], 0.25], { rx: Math.PI / 2, ry: -0.3 });
     part(upper, G.pom, M.white, [0.42, 0.47]);
     for (const s of [1, -1]) {
-      part(neck, G.antler, M.antler, [0.43, 0.8, s * 0.13], { rx: s * 0.5, rz: 0.3 });
-      part(neck, G.tine, M.antler, [0.49, 0.85, s * 0.18], { rx: s * 0.6, rz: -0.7 });
-      part(neck, G.tine, M.antler, [0.38, 0.93, s * 0.21], { rx: s * 0.2, rz: 0.9 });
+      part(head, G.antler, M.antler, [-0.19, 0.38, s * 0.13], { rx: s * 0.5, rz: 0.3 });
+      part(head, G.tine, M.antler, [-0.13, 0.43, s * 0.18], { rx: s * 0.6, rz: -0.7 });
+      part(head, G.tine, M.antler, [-0.24, 0.51, s * 0.21], { rx: s * 0.2, rz: 0.9 });
     }
-    part(neck, G.nose, M.rudolph, [1.16, 0.19], {});
+    if (!horseBody) return;
+    part(head, G.nose, M.rudolph, [0.54, -0.23], {});
     part(neck, G.collar, M.red, [0.27, 0.27], { rx: Math.PI / 2, ry: 0.75 });
     for (const s of [1, -1]) part(neck, G.bell, M.gold, [0.4, 0.15, s * 0.19]);
   },
-  western({ upper, neck }) {
+  western({ upper, neck, horseBody }) {
     part(upper, G.wide, M.leather, [HEAD[0], 0.29], { rz: -0.3 });
     part(upper, G.crown, M.leather, [0.58, 0.36], { rz: -0.3 });
     part(upper, G.scarf, M.kerchief, [0.45, 0.17], { rz: 0.9, ry: Math.PI / 2 });
-    part(neck, G.collar, M.leather, [0.3, 0.3], { rx: Math.PI / 2, ry: 0.75, s: [1, 1, 1.6] });
+    if (horseBody) part(neck, G.collar, M.leather, [0.3, 0.3], { rx: Math.PI / 2, ry: 0.75, s: [1, 1, 1.6] });
   },
-  space({ upper, neck }) {
+  space({ upper, head }) {
     part(upper, G.bowl, M.glass, [0.59, 0.22]);
     part(upper, G.tank, M.steel, [0.16, 0.24, 0.07], { rz: -1.2 });
     part(upper, G.tank, M.steel, [0.16, 0.24, -0.07], { rz: -1.2 });
-    part(neck, G.bowl, M.glass, [0.8, 0.38], { s: [2.3, 1.8, 1.25], rz: -0.6 });
-    part(neck, G.collar, M.steel, [0.36, 0.3], { rx: Math.PI / 2, ry: 0.75, s: [1.15, 1.15, 2] });
+    part(head, G.bowl, M.glass, [0.18, -0.04], { s: [2.3, 1.8, 1.4], rz: -0.6 });
   },
-  scuba({ upper, neck }) {
+  scuba({ upper, head }) {
     part(upper, G.bowl, M.glass, [0.59, 0.22], { s: 0.95 });
     part(upper, G.band, M.diver, [0.52, 0.12], { rx: Math.PI / 2, ry: 0.6, s: 1.7 });
     part(upper, G.tank, M.diver, [0.14, 0.25], { rz: -1.2, s: 1.3 });
     part(upper, G.pipe, M.diver, [0.42, 0.28], {});
-    part(neck, G.scarf, M.diver, [1.12, 0.21], { ry: Math.PI / 2, rz: -0.6, s: [1.6, 1.6, 1] });
+    part(head, G.scarf, M.diver, [0.5, -0.21], { ry: Math.PI / 2, rz: -0.6, s: [1.6, 1.6, 1] });
   },
-  neon({ upper, neck, inner, tail2 }) {
+  neon({ upper, neck, head, inner, tail2, horseBody }) {
     part(upper, G.visor, M.cyan, [0.65, 0.22], {});
-    part(upper, G.band, M.pink, [HEAD[0], 0.22], { rz: -0.35, ry: 0, rx: Math.PI / 2, s: 1.3 });
+    part(upper, G.band, M.pink, [HEAD[0], 0.22], { rz: -0.35, rx: Math.PI / 2, s: 1.3 });
+    part(head, G.visor, M.pink, [0.11, 0.05], { s: [1.2, 1, 1.15] });
+    part(tail2, G.band, M.pink, [-0.04, -0.18], { rx: Math.PI / 2 });
+    if (!horseBody) return;
     part(neck, G.collar, M.cyan, [0.3, 0.3], { rx: Math.PI / 2, ry: 0.75 });
-    part(neck, G.visor, M.pink, [0.73, 0.47], { s: [1.2, 1, 1.15] });
     part(inner, G.stripe, M.cyan, [0.5, 1.33], { ry: Math.PI / 2, s: [1, 1.18, 1] });
     part(inner, G.stripe, M.pink, [-0.55, 1.37], { ry: Math.PI / 2, s: [1.04, 1.2, 1] });
-    part(tail2, G.band, M.pink, [-0.04, -0.18], { rx: Math.PI / 2 });
   },
 };
 

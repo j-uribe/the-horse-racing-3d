@@ -18,6 +18,8 @@ La carrera se transmite en 3D:
 - **Sorteo justo:** el orden de llegada se sortea antes de largar (Fisher–Yates con una semilla del generador criptográfico del navegador). **Cada orden posible tiene la misma probabilidad.** La carrera solo lo escenifica: remontadas, imprevistos y llegadas apretadas no cambian quién gana.
 - **Transmisión:** cámara que sigue al grupo de punta, zoom y cámara lenta en los últimos metros, y fotografía en blanco y negro cuando la llegada es estrecha.
 - **Relato en vivo** en pantalla y, si quieres, por voz (Web Speech API).
+- **Seis mundos:** Cordillera, Navidad, Atacama, la Luna, Neón 1986 y Fondo del mar (o sorpresa), cada uno con su paisaje, clima y disfraces.
+- **Monturas:** caballos, o unicornio, cebra, vaca, chancho, llama, avestruz, T-Rex y dragón, al azar (Zoológico) o elegidas por cada participante.
 - **Imprevistos opcionales:** lluvia (pista pesada), trastabillones, salida lenta, caballo desbocado y colapso. El caballo que colapsa ya estaba sorteado último.
 - **Zoom al último lugar (opcional):** tras anunciar al ganador, repetición en cámara lenta de la lucha por el último puesto, con fotografía si llegan juntos.
 - **Resultado oficial** con márgenes (nariz, cabeza, cuerpos), botón para copiar el orden y un enlace que reproduce la misma carrera.
@@ -63,7 +65,10 @@ js/
   track.js       geometría del óvalo (metros recorridos y distancia a la baranda → mundo)
   lanes.js       trayectoria lateral de cada caballo: cerrarse, abrirse para adelantar, no montarse
   recorder.js    grabación de la llegada en video
-  horse3d.js     caballo y jinete 3D hechos con primitivas, con la animación del galope
+  horse3d.js     jinete, riendas y animación del galope
+  mounts.js      el cuerpo de cada montura
+  primitives.js  piezas y materiales básicos
+  pickers.js     selectores de mundo y monturas
   commentary.js  relator
   audio.js       sonido (Web Audio) y voz
 ```

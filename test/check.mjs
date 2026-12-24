@@ -3,7 +3,7 @@
 // el mismo orden de llegada.  Uso: node test/check.mjs  (--update regenera la referencia)
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRace, posAt } from "../js/race.js";
-import { parseShare, shareParams, resolveHour } from "../js/share.js";
+import { parseShare, shareParams, resolveHour, resolveWorld, resolveMounts, MOUNT_KEYS } from "../js/share.js";
 
 const GOLDEN = new URL("./golden.json", import.meta.url);
 const NAMES = "Ana Benjamín Constanza Diego Elena Felipe Gabi Hugo Inés Juan Karla Luis".split(" ");
@@ -74,5 +74,15 @@ for (let s = 0; s < TRIALS; s++) {
 if (wins.size !== 24) fail(`solo salen ${wins.size} de 24 órdenes`);
 const chi = [...wins.values()].reduce((a, c) => a + (c - 1000) ** 2 / 1000, 0);
 if (chi > 60) fail(`orden no uniforme (chi² = ${chi.toFixed(1)})`);
+
+// mundos y monturas viajan en el enlace y no tocan el orden
+const [plain] = LINKS;
+for (const extra of ["&w=random&st=zoo", "&w=moon&st=pick&m=8-7-0-3", "&w=neon"]) {
+  const a = open(plain + extra), b = open("?" + shareParams(a.seed, a.cfg));
+  const look = ({ race }) => [resolveWorld(race), ...resolveMounts(race)].join(",");
+  if (look(a) !== look(b)) fail(`el enlace no conserva mundo o monturas: ${extra}`);
+  if (a.race.order.join() !== open(plain).race.order.join()) fail(`el aspecto cambió el orden: ${extra}`);
+  if (resolveMounts(a.race).some((m) => !MOUNT_KEYS.includes(m))) fail("montura desconocida");
+}
 
 console.log(`✓ ${LINKS.length} enlaces iguales, reproducibles y sorteo uniforme (chi² = ${chi.toFixed(1)}, 23 g.l.)`);

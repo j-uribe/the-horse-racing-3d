@@ -1,9 +1,10 @@
 // Enlaces compartidos y configuración de la carrera. Sin DOM, para poder probarlo en Node.
-import { mulberry32 } from "./rng.js";
+import { mulberry32, shuffle } from "./rng.js";
 
 export const HOUR_KEYS = ["day", "dusk", "night"];
 export const DURATIONS = [20, 30, 45];
 export const WORLD_KEYS = ["classic", "xmas", "desert", "moon", "neon", "ocean"];
+export const MOUNT_KEYS = ["horse", "unicorn", "zebra", "cow", "pig", "llama", "ostrich", "trex", "dragon"];
 const EVENT_KEYS = ["rain", "incidents", "bolter", "collapse"];
 
 /** Hora del día de la carrera; "random" se decide con la semilla para que un enlace compartido se vea igual. */
@@ -22,6 +23,21 @@ export function resolveWorld(race) {
   return WORLD_KEYS[Math.floor(r * WORLD_KEYS.length)];
 }
 
+/**
+ * Montura de cada competidor. cfg.stable: "horses" (todos a caballo), "zoo" (al
+ * azar, según la semilla) o "pick" (la de cada uno en cfg.mounts).
+ */
+export function resolveMounts(race) {
+  const { stable = "horses", mounts = [] } = race.cfg ?? {};
+  if (stable === "pick") return race.horses.map((h) => (MOUNT_KEYS.includes(mounts[h.idx]) ? mounts[h.idx] : "horse"));
+  if (stable !== "zoo") return race.horses.map(() => "horse");
+  // se reparten sin repetir mientras alcancen
+  const rnd = mulberry32((race.seed ^ 0x3c6ef372) >>> 0);
+  const bag = [];
+  while (bag.length < race.n) bag.push(...shuffle(MOUNT_KEYS, rnd));
+  return bag.slice(0, race.n);
+}
+
 /** Lee un enlace compartido (location.search). Devuelve { seed, cfg } o null. */
 export function parseShare(search) {
   const q = new URLSearchParams(search);
@@ -32,6 +48,8 @@ export function parseShare(search) {
   const chances = (q.get("e") || "0-0-0-0").split("-").map((x) => Math.min(1, Math.max(0, (+x || 0) / 100)));
   const hour = q.get("h");
   const world = q.get("w");
+  const stable = q.get("st");
+  const mounts = (q.get("m") || "").split("-").map((i) => MOUNT_KEYS[+i] ?? "horse");
   const cfg = {
     names,
     duration: DURATIONS.includes(+q.get("d")) ? +q.get("d") : 30,
@@ -40,6 +58,8 @@ export function parseShare(search) {
     hour: [...HOUR_KEYS, "random"].includes(hour) ? hour : "day",
     finishReplay: q.get("r") !== "0",
     world: [...WORLD_KEYS, "random"].includes(world) ? world : "classic",
+    stable: ["zoo", "pick"].includes(stable) ? stable : "horses",
+    mounts: stable === "pick" ? mounts : [],
   };
   return { seed, cfg };
 }
@@ -52,6 +72,8 @@ export function shareParams(seed, cfg) {
   p.set("d", String(cfg.duration));
   p.set("h", cfg.hour);
   if (cfg.world && cfg.world !== "classic") p.set("w", cfg.world);
+  if (cfg.stable && cfg.stable !== "horses") p.set("st", cfg.stable);
+  if (cfg.stable === "pick") p.set("m", cfg.names.map((_, i) => Math.max(0, MOUNT_KEYS.indexOf(cfg.mounts?.[i]))).join("-"));
   if (!cfg.finishReplay) p.set("r", "0");
   p.set("e", EVENT_KEYS.map((k) => Math.round((cfg.events[k] ?? 0) * 100)).join("-"));
   if (cfg.lastZoom) p.set("u", "1");

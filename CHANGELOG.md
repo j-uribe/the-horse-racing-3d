@@ -51,10 +51,33 @@ meteoritos, lluvia ácida o corriente marina. Nada de esto cambia quién gana.
 **Pruébalo:** toca un mundo y presiona **Largar**. El enlace compartido lleva el
 mundo (`&w=moon`).
 
-**Commit:** `PENDING`
+**Commit:** `c2ccdf5`
 
 | | |
 |---|---|
 | ![Navidad](docs/changelog/02-navidad.jpg) | ![Atacama](docs/changelog/02-atacama.jpg) |
 | ![La Luna](docs/changelog/02-luna.jpg) | ![Neón 1986](docs/changelog/02-neon.jpg) |
 | ![Fondo del mar](docs/changelog/02-mar.jpg) | |
+
+---
+
+## 3. 🦖 Monturas: se acabó el monopolio de los caballos
+
+Se puede correr en **unicornio** (con estela de arcoíris), **cebra**, **vaca**,
+**chancho**, **llama**, **avestruz**, **T-Rex** (abre las fauces en la recta) o
+**dragón** (aletea y echa fuego en los metros finales). Todo modelado por código,
+con su propio galope. En el panel **Monturas**: *Caballos* (por defecto),
+*Zoológico* (al azar, según la semilla) o *A elección* (cada participante la suya,
+y se recuerda por nombre). El resultado muestra en qué corrió cada uno. Ninguna
+montura es más rápida: el sorteo es el mismo.
+
+De paso, duración, hora, repeticiones e imprevistos quedaron plegados en
+**Opciones avanzadas**: abrir, poner nombres y largar sigue siendo inmediato.
+
+**Pruébalo:** Monturas → **Zoológico** → **Largar**.
+
+**Commit:** `PENDING`
+
+![Zoológico en carrera](docs/changelog/03-zoologico.jpg)
+![Una cebra y un unicornio de cerca](docs/changelog/03-cerca.jpg)
+![Podio con chancho, llama y dragón](docs/changelog/03-podio.jpg)

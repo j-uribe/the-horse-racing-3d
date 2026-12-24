@@ -173,6 +173,9 @@ canvas.overlay { position: absolute; inset: 0; width: 100%; height: 100%; displa
 .results-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; justify-content: center; }
 .results-actions .btn-ghost { color: var(--green); border-color: rgba(14,42,31,0.35); }
 .results-actions .btn-ghost:hover { background: rgba(14,42,31,0.07); }
+.results-list:has(li:nth-child(8)) li { padding: 3px 4px; }
+.results-list:has(li:nth-child(8)) .place { font-size: 16px; }
+.results-list:has(li:nth-child(8)) .rname { font-size: 14px; }
 .seed { margin: 10px 0 0; text-align: center; font-size: 11px; color: #8a8475; }
 
 /* ---------- barra y botones ---------- */
@@ -260,4 +263,14 @@ select option { color: #111; }
 .worlds button:hover { border-color: var(--gold); }
 .worlds button[aria-pressed="true"] { background: rgba(201,165,75,0.24); border-color: var(--gold); color: var(--ivory); font-weight: 700; }
 .worlds button:last-child:nth-child(odd) { grid-column: 1 / -1; justify-content: center; }
-.panel.locked .worlds { opacity: 0.55; pointer-events: none; }
+.panel.locked .worlds, .panel.locked .mount-list { opacity: 0.55; pointer-events: none; }
+.advanced { margin-top: 16px; border-top: 1px solid rgba(201,165,75,0.25); }
+.advanced summary { cursor: pointer; padding: 12px 0 4px; font: 600 15px var(--serif); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-2); list-style-position: outside; }
+.advanced summary small { display: block; margin-top: 2px; font: 400 12px var(--sans); letter-spacing: 0; text-transform: none; color: rgba(233,224,201,0.65); }
+#stables { grid-template-columns: repeat(3, 1fr); }
+#stables button { flex-direction: column; gap: 4px; text-align: center; padding: 8px 4px; }
+#stables button:last-child:nth-child(odd) { grid-column: auto; }
+.mount-list { display: grid; gap: 6px; margin-top: 10px; }
+.mount-list label { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 8px; align-items: center; font-size: 13px; }
+.mount-list span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mount-list select { padding: 4px 6px; font-size: 13px; }

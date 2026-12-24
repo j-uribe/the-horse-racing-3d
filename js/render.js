@@ -5,7 +5,7 @@ import { buildHorse, poseHorse, disposeHorse, NOSE } from "./horse3d.js";
 import { DISTANCE, posAt, speedAt } from "./race.js";
 import { R, LOOP, CENTER, LANE, laneOffset, RAIL_OUT, railFrame, trackXZ, headingAngle } from "./track.js";
 import { planLanes } from "./lanes.js";
-import { resolveHour, resolveWorld } from "./share.js";
+import { resolveHour, resolveWorld, resolveMounts } from "./share.js";
 import { buildFlags } from "./scenery.js";
 import { WORLDS } from "./worlds/index.js";
 import { speckle } from "./worlds/common.js";
@@ -563,8 +563,9 @@ export class Scene {
     this.race = race;
     const world = resolveWorld(race);
     for (const H of this.horses) { this.scene.remove(H.root); disposeHorse(H); }
+    const mounts = resolveMounts(race);
     this.horses = race.horses.map((h) => {
-      const H = buildHorse(h);
+      const H = buildHorse({ ...h, mount: mounts[h.idx] });
       dress(H, WORLDS[world].outfit);
       this.scene.add(H.root);
       return H;
@@ -736,14 +737,15 @@ export class Scene {
         const sAt = posAt(h, t) - 2.4;
         const p = trackXZ(sAt, this.offsetOf(i, t));
         const f = railFrame(sAt);
-        const k = rain ? 5 : 3;
+        const trail = this.horses[i].trail;
+        const k = trail ? 7 : rain ? 5 : 3;
         for (let j = 0; j < k; j++) {
           const fw = v * (0.05 + Math.random() * 0.25) * (Math.random() < 0.5 ? 1 : 0.4);
           const lat = (Math.random() - 0.5) * 1.2;
           this.particles.push({
             x: p.x + f.nx * (Math.random() - 0.5) * 0.4, z: p.z + f.nz * (Math.random() - 0.5) * 0.4, y: 0.05,
             vx: f.hx * fw + f.nx * lat, vz: f.hz * fw + f.nz * lat, vy: 1.2 + Math.random() * 2.6, life: 1,
-            c: clods ? clods[j % clods.length] : rain ? (Math.random() < 0.7 ? "#3b2a1a" : "#5a4128") : (Math.random() < 0.6 ? "#3f5a22" : "#5b4a2c"),
+            c: trail ? trail[(Math.random() * trail.length) | 0] : clods ? clods[j % clods.length] : rain ? (Math.random() < 0.7 ? "#3b2a1a" : "#5a4128") : (Math.random() < 0.6 ? "#3f5a22" : "#5b4a2c"),
             s: 0.05 + Math.random() * 0.07, r: Math.random() * TAU,
           });
         }
@@ -776,7 +778,7 @@ export class Scene {
         H.root.position.copy(new V3(spot.x - 0.2, spot.h, 0).applyMatrix4(this.podium.matrixWorld));
         H.root.rotation.y = this.podium.rotation.y;
         poseHorse(H, {
-          phase: 0, run: 0, headDrop: 0.06 * Math.sin(this.time * 1.4 + place),
+          phase: 0, run: 0, time: this.time, headDrop: 0.06 * Math.sin(this.time * 1.4 + place),
           celebrate: place === 0 ? smooth(0.3, 1.2, this.podiumT) : 0,
         });
         return;
@@ -802,7 +804,7 @@ export class Scene {
       H.root.position.set(p.x, hop, p.z);
       const yaw = pre ? 0 : Math.atan2(this.lanes.drift(i, t), Math.max(4, v)) * 0.9;
       H.root.rotation.y = headingAngle(sBody) - yaw;
-      poseHorse(H, { phase: this.phases[i] ?? 0, run, pitch, headDrop, slump, drive });
+      poseHorse(H, { phase: this.phases[i] ?? 0, run, pitch, headDrop, slump, drive, time: this.time });
     });
 
     // partidor

@@ -1,8 +1,10 @@
 import { createRace, DISTANCE, LENGTH_M, posAt, speedAt, marginText } from "./race.js";
 import { newSeed } from "./rng.js";
 import { Scene, HOURS } from "./render.js";
-import { parseShare, shareParams, resolveHour, resolveWorld } from "./share.js";
+import { parseShare, shareParams, resolveHour, resolveWorld, resolveMounts } from "./share.js";
 import { WORLDS } from "./worlds/index.js";
+import { MOUNTS } from "./mounts.js";
+import { createPickers } from "./pickers.js";
 import { Recorder } from "./recorder.js";
 import { Commentator } from "./commentary.js";
 import { Sound, Voice } from "./audio.js";
@@ -55,28 +57,8 @@ function getEvents() {
   return { rain: v("rain"), incidents: v("inc"), bolter: v("bolt"), collapse: v("col") };
 }
 
-// ---------------------------------------------------------------- selector de mundo
-let worldChoice = "classic";
-function pickWorld(key) {
-  worldChoice = key === "random" || WORLDS[key] ? key : "classic";
-  $("worlds").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.world === worldChoice)));
-}
-
-function buildWorldPicker() {
-  const options = [...Object.values(WORLDS), { key: "random", label: "Sorpresa", icon: "🎲" }];
-  $("worlds").innerHTML = options.map((w) => `<button type="button" data-world="${w.key}"><span aria-hidden="true">${w.icon}</span>${w.label}</button>`).join("");
-  $("worlds").addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-world]");
-    if (!b || isBusy()) return;
-    pickWorld(b.dataset.world);
-    shared = null;
-    try { localStorage.setItem("thr-world", worldChoice); } catch {}
-    if (mode === "podium") { mode = "idle"; $("results").hidden = true; $("idle").hidden = false; }
-    if (mode === "idle") buildPreview();
-  });
-}
-
-function worldOf(r) { return WORLDS[resolveWorld(r)]; }
+const worldOf = (r) => WORLDS[resolveWorld(r)];
+let pickers;
 
 function updateNamesHint() {
   const raw = $("names").value.split(/[\n;,]+/).map((s) => s.trim()).filter(Boolean);
@@ -162,7 +144,9 @@ function buildPreview() {
   if (names.length < 2) return;
   race = createRace({ names, seed: 1, duration: 30, events: {} });
   const hour = $("hour").value;
-  race.cfg = { hour: hour === "random" ? "day" : hour, world: worldChoice === "random" ? "classic" : worldChoice };
+  const look = pickers.config();
+  // el azar recién se conoce al largar: la vista previa usa los valores por defecto
+  race.cfg = { ...look, hour: hour === "random" ? "day" : hour, world: look.world === "random" ? "classic" : look.world, stable: look.stable === "zoo" ? "horses" : look.stable };
   scene.reset(race);
   updateBoard(0);
 }
@@ -175,14 +159,14 @@ function startRace(seed, cfg) {
   const lastZoom = cfg?.lastZoom ?? $("opt-last").checked;
   const hour = cfg?.hour ?? $("hour").value;
   const finishReplay = cfg?.finishReplay ?? $("opt-finish").checked;
-  const world = cfg?.world ?? worldChoice;
+  const look = cfg ? { world: cfg.world, stable: cfg.stable, mounts: cfg.mounts } : pickers.config();
 
   sound.init();
   sound.setMuted(!$("opt-sound").checked);
   voice.stop();
 
   race = createRace({ names, seed, duration, events });
-  race.cfg = { names, duration, events, lastZoom, hour, finishReplay, world };
+  race.cfg = { names, duration, events, lastZoom, hour, finishReplay, ...look };
   recorder.cancel(); recStarted = false; resultsShown = false;
   $("btn-video").disabled = true;
   scene.reset(race);
@@ -291,6 +275,7 @@ function finish() {
 
 function showPodiumResults() {
   resultsShown = true;
+  $("board").style.visibility = "hidden"; // que no tape el podio
   const side = $("screen").clientWidth > 760;
   $("results").classList.toggle("side", side);
   scene.podiumShift = side ? 0.27 : 0;
@@ -318,10 +303,12 @@ function hud() {
 }
 
 function showResults() {
+  const mounts = resolveMounts(race);
   const rows = race.order.map((idx, k) => {
     const h = race.horses[idx];
     const m = k === 0 ? "ganador" : marginText(race.margins[k]);
-    return `<li style="animation-delay:${k * 0.07}s"><span class="place">${k + 1}°</span>${clothHTML(h)}<span class="rname">${esc(h.name)}</span><span class="rmargin">${m}</span></li>`;
+    const mount = race.cfg.stable === "horses" || !race.cfg.stable ? "" : ` <span title="${MOUNTS[mounts[idx]].label}">${MOUNTS[mounts[idx]].icon}</span>`;
+    return `<li style="animation-delay:${k * 0.07}s"><span class="place">${k + 1}°</span>${clothHTML(h)}<span class="rname">${esc(h.name)}${mount}</span><span class="rmargin">${m}</span></li>`;
   });
   $("results-list").innerHTML = rows.join("");
   $("seed-line").textContent = `Carrera n.º ${race.seed.toString(36).toUpperCase()} · ${trackState(race).toLowerCase()}`;
@@ -536,7 +523,7 @@ function loadShared() {
   $("duration").value = String(cfg.duration);
   $("opt-last").checked = cfg.lastZoom;
   $("hour").value = cfg.hour;
-  pickWorld(cfg.world);
+  pickers.load(cfg);
   $("opt-finish").checked = cfg.finishReplay;
   shared = link;
   $("idle-note").textContent = "Carrera compartida: presiona Largar para verla exactamente como fue.";
@@ -544,14 +531,23 @@ function loadShared() {
 }
 
 function init() {
-  buildWorldPicker();
-  try { pickWorld(localStorage.getItem("thr-world") || "classic"); } catch { pickWorld("classic"); }
+  pickers = createPickers({
+    names: parseNames,
+    isBusy,
+    onChange: () => {
+      shared = null;
+      $("idle-note").textContent = "Cada orden posible tiene la misma probabilidad.";
+      if (mode === "podium") { mode = "idle"; $("results").hidden = true; $("board").style.visibility = ""; $("idle").hidden = false; }
+      if (mode === "idle") buildPreview();
+    },
+  });
   if (!loadShared()) {
     let saved = null;
     try { saved = localStorage.getItem(STORE_KEY); } catch {}
     $("names").value = saved || DEFAULT_NAMES.join("\n");
   }
   updateNamesHint();
+  pickers.renderList();
   buildPreview();
 
   let deb;
@@ -561,7 +557,7 @@ function init() {
     shared = null;
     $("idle-note").textContent = "Cada orden posible tiene la misma probabilidad.";
     clearTimeout(deb);
-    deb = setTimeout(() => { if (mode === "idle") buildPreview(); }, 250);
+    deb = setTimeout(() => { pickers.renderList(); if (mode === "idle") buildPreview(); }, 250);
   });
 
   $("btn-start").addEventListener("click", onStart);
