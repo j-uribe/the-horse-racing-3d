@@ -25,7 +25,7 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 
 - **Sobrevuelo de apertura** y **presentación** de cada competidor con ficha de televisión (se saltan con un toque).
 - **Cámaras** Director (automática), Transmisión, Cerca, Aérea y Jinete (teclas 1 a 5); tocar un nombre de la tabla hace que lo sigan.
-- **Relato en vivo** en pantalla y, si quieres, por voz (Web Speech API).
+- **Relato en vivo** en pantalla y, si quieres, por voz (Web Speech API); el relator nombra la montura y el accesorio de cada uno.
 - **Hinchada** con nombre propio, público que salta, pantalla gigante, fuegos artificiales y resplandor de luces.
 - **Modo cine** (botón ⛶ o tecla F) a pantalla completa; Escape para salir.
 - **Hora del día:** tarde, atardecer, noche con focos o al azar.

@@ -4,9 +4,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRace, posAt } from "../js/race.js";
 import { planAntics } from "../js/antics-plan.js";
+import { Commentator } from "../js/commentary.js";
 import { story } from "../js/gazette.js";
 import { createCup, addResult, table } from "../js/championship.js";
-import { parseShare, shareParams, resolveHour, resolveWorld, resolveMounts, resolveAccessories, MOUNT_KEYS } from "../js/share.js";
+import { parseShare, shareParams, resolveHour, resolveWorld, resolveMounts, resolveAccessories, MOUNT_KEYS, ACCESSORY_KEYS } from "../js/share.js";
 
 const GOLDEN = new URL("./golden.json", import.meta.url);
 const NAMES = "Ana Benjamín Constanza Diego Elena Felipe Gabi Hugo Inés Juan Karla Luis".split(" ");
@@ -102,6 +103,16 @@ for (const link of LINKS) {
   const { race } = open(link);
   const page = JSON.stringify(story(race));
   if (page !== JSON.stringify(story(open(link).race)) || page.includes("undefined")) fail(`diario inestable o incompleto: ${link}`);
+}
+
+// el relator recorre una carrera entera sin frases rotas, con monturas y accesorios
+for (const link of LINKS) {
+  const { race } = open(link);
+  const looks = { mounts: race.horses.map((_, i) => MOUNT_KEYS[i % MOUNT_KEYS.length]), accessories: race.horses.map((_, i) => ACCESSORY_KEYS[i % ACCESSORY_KEYS.length]) };
+  const comm = new Commentator(race, {}, looks);
+  const said = [...comm.pre()];
+  for (let t = 0; t < race.endT; t += 0.05) said.push(...comm.update(t).map((l) => l.text));
+  if (said.some((line) => !line || /undefined|NaN/.test(line))) fail(`relato roto: ${link}`);
 }
 
 // Gran Premio: todos tienen la misma probabilidad de ser campeón

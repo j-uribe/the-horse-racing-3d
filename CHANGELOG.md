@@ -346,4 +346,14 @@ ordenó el README para que se entienda de un vistazo cómo largar y qué trae.
 
 **Pruébalo:** abre el [README](README.md).
 
+**Commit:** `d2f0c0f`
+
+## 22. Un relator que ve lo que pasa
+
+**Qué se oye:** el relato ahora habla de tu corredor: *«Retumba la pista con el
+T-Rex de Ana»*, *«Benjamín corre con porte de realeza»*, *«La llama de Diego
+amenaza con escupir al que se acerque»*.
+
+**Pruébalo:** elige **🎪 Zoológico**, marca **Relato por voz** y toca **Largar**.
+
 **Commit:** `PENDING`

@@ -1,7 +1,7 @@
 import { createRace, DISTANCE, LENGTH_M, posAt, speedAt, marginText } from "./race.js";
 import { newSeed } from "./rng.js";
 import { Scene, HOURS } from "./render.js";
-import { parseShare, shareParams, resolveHour, resolveWorld, resolveMounts } from "./share.js";
+import { parseShare, shareParams, resolveHour, resolveWorld, resolveMounts, resolveAccessories } from "./share.js";
 import { WORLDS } from "./worlds/index.js";
 import { MOUNTS } from "./mounts.js";
 import { createPickers } from "./pickers.js";
@@ -237,7 +237,7 @@ function startRace(seed, cfg, round) {
   $("btn-video").disabled = true;
   scene.reset(race);
   race.round = round?.number ?? 0;
-  comm = new Commentator(race, worldOf(race));
+  comm = new Commentator(race, worldOf(race), { mounts: resolveMounts(race), accessories: resolveAccessories(race) });
 
   modeT = 0; raceT = 0; timeScale = 1;
   winnerCalled = false; closeCalled = false; announced = false; lastDecided = false; lastAnnounced = false;

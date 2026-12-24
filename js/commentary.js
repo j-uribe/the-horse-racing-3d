@@ -12,9 +12,33 @@ function bodies(m) {
 }
 
 // Relator: observa la carrera y emite frases con prioridad.
+// lo que se le puede decir a cada montura y a cada accesorio
+const MOUNT_CALLS = {
+  unicorn: (n) => [`El unicornio de ${n} va dejando chispas de colores.`, `El unicornio de ${n} insiste en que esto es magia, no dopaje.`],
+  zebra: (n) => [`La cebra de ${n} se camufla entre las franjas del pasto.`, `Rayas al viento: ahí va la cebra de ${n}.`],
+  cow: (n) => [`La vaca de ${n} muge de puro entusiasmo.`, `Suena la campana: la vaca de ${n} no se rinde.`],
+  pig: (n) => [`El chancho de ${n} corre como si hubiera visto barro.`, `¡Qué manera de trotar la del chancho de ${n}!`],
+  llama: (n) => [`La llama de ${n} amenaza con escupir al que se acerque.`, `Elegancia andina: la llama de ${n}, con el cuello en alto.`],
+  ostrich: (n) => [`El avestruz de ${n} estira el pescuezo, que aquí también cuenta.`, `Zancadas enormes del avestruz de ${n}.`],
+  trex: (n) => [`El T-Rex de ${n} quiere sujetar las riendas, pero no le alcanzan los brazos.`, `Retumba la pista con el T-Rex de ${n}.`],
+  dragon: (n) => [`El dragón de ${n} bate las alas; el juez recuerda que está prohibido volar.`, `Huele a humo cerca del dragón de ${n}.`],
+};
+const ACCESSORY_CALLS = {
+  crown: (n) => `${n} corre con porte de realeza.`,
+  shades: (n) => `${n} ni se despeina detrás de sus lentes.`,
+  party: (n) => `${n} se puso el gorro antes de tiempo.`,
+  cape: (n) => `¡La capa de ${n} flamea como de película!`,
+  moustache: (n) => `El bigote de ${n} marca la diferencia… en estilo.`,
+  chain: (n) => `${n} brilla con su cadena de oro.`,
+  bow: (n) => `${n} luce un moño impecable.`,
+};
+
 export class Commentator {
-  constructor(race, world = {}) {
+  /** looks: { mounts, accessories } de cada competidor, para nombrarlos. */
+  constructor(race, world = {}, looks = {}) {
     this.race = race;
+    this.looks = looks;
+    this.mentioned = new Set();
     this.world = world;
     this.leader = null;
     this.leaderSince = 0;
@@ -27,7 +51,18 @@ export class Commentator {
     this.lastAny = 0;
   }
 
-  name(h) { return h.name; }
+  // un comentario sobre la montura o el accesorio de alguien aún no mencionado
+  aboutLook(runners) {
+    const { mounts = [], accessories = [] } = this.looks;
+    const options = runners
+      .filter((h) => !this.mentioned.has(h.idx))
+      .map((h) => ({ h, lines: [...(MOUNT_CALLS[mounts[h.idx]]?.(h.name) ?? []), ...(ACCESSORY_CALLS[accessories[h.idx]] ? [ACCESSORY_CALLS[accessories[h.idx]](h.name)] : [])] }))
+      .filter((o) => o.lines.length);
+    if (!options.length) return null;
+    const chosen = pick(options);
+    this.mentioned.add(chosen.h.idx);
+    return pick(chosen.lines);
+  }
 
   pre() {
     const r = this.race;
@@ -154,13 +189,17 @@ export class Commentator {
     }
 
     // relleno: quién cierra
-    if (t - this.lastAny > 4.5 && remaining > 350 && sorted.length > 3) {
-      const last = sorted[sorted.length - 1];
-      say(pick([
-        `Cierra el lote ${last.h.name}.`,
-        `${sorted[1].h.name} se mantiene expectante en el segundo lugar.`,
-        `${sorted[2].h.name} corre tercero, a la espera.`,
-      ]), 0);
+    if (t - this.lastAny > 3 && remaining > 260) {
+      const colour = this.aboutLook(sorted.map((s) => s.h));
+      if (colour) say(colour, 0);
+      else if (t - this.lastAny > 4.5 && sorted.length > 3) {
+        const last = sorted[sorted.length - 1];
+        say(pick([
+          `Cierra el lote ${last.h.name}.`,
+          `${sorted[1].h.name} se mantiene expectante en el segundo lugar.`,
+          `${sorted[2].h.name} corre tercero, a la espera.`,
+        ]), 0);
+      }
     }
     return out;
   }
