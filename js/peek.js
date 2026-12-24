@@ -12,6 +12,8 @@ export function createPeek(canvas) {
   canvas.style.cursor = "grab";
 
   canvas.addEventListener("pointerdown", (e) => {
+    // la Sala VAR ya tiene su propia cámara libre
+    if (canvas.closest(".reviewing")) return;
     held = { x: e.clientX, y: e.clientY, dragged: false };
     canvas.setPointerCapture(e.pointerId);
   });
@@ -28,6 +30,7 @@ export function createPeek(canvas) {
   const release = () => { if (held) { canvas.style.cursor = "grab"; setTimeout(() => (held = null)); } };
   canvas.addEventListener("pointerup", release);
   canvas.addEventListener("pointercancel", release);
+  canvas.addEventListener("lostpointercapture", release);
   // soltar después de arrastrar no cuenta como toque (no salta la presentación)
   canvas.addEventListener("click", (e) => { if (held?.dragged) e.stopPropagation(); });
   canvas.addEventListener("dblclick", () => { yaw = pitch = 0; });

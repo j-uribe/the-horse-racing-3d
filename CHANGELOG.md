@@ -657,4 +657,16 @@ define con la tabla final.
 
 **Pruébalo:** bajo los participantes, abre **🎯 ¿Qué está en juego?** y larga.
 
+**Commit:** `b9da0cf`
+
+## 44. 🔧 Revisión: la Sala VAR en la pista loca
+
+En la repetición de la **Sala VAR**, la cámara ahora sube con los caballos en
+vallas y tirabuzón (antes se quedaba mirando el suelo), y arrastrar ya no gira
+dos veces. También se corrigió que la cámara pudiera quedar recortada si se
+interrumpía el tiempo bala.
+
+**Pruébalo:** corre con **🎢 Pista loca**, entra a **🎥 Sala VAR** y lleva la
+barra a los primeros segundos.
+
 **Commit:** `PENDING`

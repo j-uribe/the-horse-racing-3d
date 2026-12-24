@@ -751,18 +751,32 @@ export class Scene {
     const group = followed ? [followed] : alive.length ? alive : race.horses;
     const xs = group.map((h) => posAt(h, t)), back = Math.min(...xs), front = Math.max(...xs);
     const s = (back + front) / 2 - 0.9, off = this.fieldStats(t, group).mid;
-    const p = trackXZ(s, off);
+    // en la pista loca la cámara sube con ellos
+    const stunt = this.stunts ? warp(s - 1) : null;
+    const p = trackXZ(s + (stunt?.ds ?? 0), off + (stunt?.side ?? 0)), up = 1.5 + (stunt?.y ?? 0);
     // con el pelotón estirado se aleja lo necesario para que quepa
     const dist = view.dist * Math.max(1, Math.min(3, (front - back) / 16));
     const ang = headingAngle(s) + view.yaw;
-    this.camLook.set(p.x, 1.5, p.z);
+    this.camLook.set(p.x, up, p.z);
     this.camera.position.set(
       p.x + Math.cos(ang) * Math.cos(view.pitch) * dist,
-      1.5 + Math.sin(view.pitch) * dist,
+      up + Math.sin(view.pitch) * dist,
       p.z - Math.sin(ang) * Math.cos(view.pitch) * dist,
     );
+    if (stunt?.loop) this.loopOrbit(view);
     this.camera.lookAt(this.camLook);
     this.snap = true;
+  }
+
+  // Sala VAR en el rizo: de cerca solo se vería la pista por debajo, así que se
+  // parte del plano entero y se gira desde ahí con los mismos controles.
+  loopOrbit(view) {
+    const mid = COURSE.loop.from + COURSE.loop.length / 2, far = Math.max(1, 1.35 / this.camera.aspect);
+    const from = trackXZ(mid + 34 * far, -38 * far), to = trackXZ(mid - 2, RAIL_OUT / 2);
+    const x = from.x - to.x, z = from.z - to.z, k = view.dist / 13;
+    const radius = Math.hypot(x, z) * k, around = Math.atan2(x, z) + view.yaw + 1.25;
+    this.camLook.set(to.x, 13, to.z);
+    this.camera.position.set(to.x + Math.sin(around) * radius, Math.max(1.5, 15 + (view.pitch - 0.22) * 40), to.z + Math.cos(around) * radius);
   }
 
   // sobrevuelo de apertura: desde lo alto del paisaje hasta la tribuna (p de 0 a 1)
@@ -811,6 +825,7 @@ export class Scene {
     this.camera.up.set(0, 1, 0);
     if (mode === "bullet") { this.zoomLens(1); return this.bulletCamera(focus); }
     this.orbit = null;
+    if (mode !== "photo" && this.camera.near > 0.5) { this.camera.near = 0.4; this.camera.updateProjectionMatrix(); }
     if (mode === "free") { this.zoomLens(1); return this.freeCamera(t, focus); }
     if (mode === "flyover") { this.zoomLens(1); return this.flyoverCamera(focus); }
     if (mode === "podium" || mode === "showcase") {
