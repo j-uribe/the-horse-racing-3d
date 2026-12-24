@@ -135,7 +135,7 @@ p { margin: 0; }
   display: grid; gap: var(--s3); padding: 0 var(--s4) var(--s3);
   grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas: "stage entries" "deck entries";
-  height: max(calc(100dvh - 56px), 740px);
+  height: max(calc(100dvh - 56px), 640px);
 }
 .stage { grid-area: stage; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .entries { grid-area: entries; }
@@ -177,6 +177,9 @@ canvas.overlay { position: absolute; inset: 0; width: 100%; height: 100%; displa
 .board li.out { opacity: 0.55; text-decoration: line-through; }
 @container screen (max-height: 470px) { .board { top: 62px; font-size: 12px; } .board li { height: 20px; } .board .cloth { height: 17px; } }
 
+/* antes de largar, los inscritos ya están en su lista: la escena va despejada */
+body:not(.on-air) .board { visibility: hidden; }
+
 /* el mandil: color y número de cada competidor */
 .cloth {
   display: inline-grid; place-items: center; width: 26px; height: 21px; padding-bottom: 1px; flex: none;
@@ -209,6 +212,7 @@ canvas.overlay { position: absolute; inset: 0; width: 100%; height: 100%; displa
 
 /* largar: el único botón principal */
 .idle { position: absolute; right: var(--s3); bottom: 64px; display: flex; flex-direction: column; align-items: flex-end; gap: var(--s2); max-width: calc(100% - 24px); z-index: 3; }
+.idle p:not(.shared) { display: none; }
 .idle p { font-size: 13px; font-weight: 600; background: var(--bg); padding: var(--s1) var(--s3); --cut: 6px; clip-path: var(--facet); text-align: right; }
 .idle-actions { display: flex; align-items: stretch; gap: var(--s2); }
 .btn-surprise { background: var(--bg); font-size: 15px; }
@@ -534,18 +538,19 @@ input[type="text"]:focus-visible { outline: 3px solid var(--accent); }
   .layout, .on-air .layout { padding-inline: var(--s2); }
   .screen { aspect-ratio: 1 / 1.08; --cut: 12px; }
   body:has(.idle:not([hidden])) { padding-bottom: 96px; }
+  body:not(.on-air) .board { display: none; }
   /* largar queda siempre a mano, al pie de la ventana */
   .screen:has(.idle) { clip-path: none; }
   .idle { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; max-width: none; align-items: stretch; padding: var(--s2) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom)); background: var(--bg); border-top: 3px solid var(--accent); }
   .screen.cinema .idle { position: absolute; }
-  .idle p { display: none; }
-  .idle p.shared { display: block; text-align: center; }
+  .idle p.shared { text-align: center; }
   .btn-start { flex: 1; min-height: 56px; font-size: 22px; padding-inline: var(--s3); }
   .btn-surprise { padding-inline: var(--s3); }
   .screen:has(.idle:not([hidden])) .btn-reopen, .btn-reopen { bottom: 64px; }
   .badge { min-width: 0; top: var(--s2); left: var(--s2); padding: var(--s1) var(--s3); }
   .badge strong { font-size: 17px; }
   .badge span { display: none; }
+  .photo-label { top: 52px; }
   .board { top: 48px; left: var(--s2); width: 138px; font-size: 12px; }
   .board li { grid-template-columns: 12px 22px minmax(0, 1fr); gap: var(--s1); height: 22px; }
   .board .gap { display: none; }
@@ -581,6 +586,21 @@ input[type="text"]:focus-visible { outline: 3px solid var(--accent); }
   #review-shot span { display: none; }
   #review-exit { margin-left: auto; }
   .duel strong { top: 50%; }
+}
+
+/* ---------- portátiles bajos: el programa se aprieta para caber sin desplazar ---------- */
+@media (min-width: 1001px) and (max-height: 840px) {
+  .deck { padding: var(--s2) var(--s3); gap: var(--s1) var(--s3); }
+  .deck h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .worlds button .thumb { max-height: 40px; }
+  .worlds button .name { padding-block: 2px; }
+  .stables button { width: 76px; }
+  .stables .art { height: 34px; }
+  .stables .name { padding-bottom: 2px; }
+  .deck-narrator .switch { min-height: 26px; }
+  .deck .seg button, .deck .chip { min-height: 32px; }
+  .deck-narrator .seg button { font-size: 12px; padding-inline: 6px; }
+  .btn-start { min-height: 58px; font-size: 24px; }
 }
 
 /* ---------- menos movimiento ---------- */
