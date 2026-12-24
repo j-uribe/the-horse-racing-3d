@@ -1415,7 +1415,7 @@ export class Scene {
       for (const text of [it.h.name, ""]) {
         const { w, hgt } = this.pillSize(it.h, text, scale);
         const cx = Math.max(w / 2 + 4, Math.min(this.W - w / 2 - 4, it.x)); // sin salirse por los lados
-        for (let level = 0; level < (text ? 3 : 7); level++) {
+        for (let level = 0; level < (text ? 3 : 5); level++) {
           const y = it.y - level * (hgt + 3);
           const box = { x0: cx - w / 2 - 2, x1: cx + w / 2 + 2, y0: y - hgt - 1, y1: y + 1 };
           if (!free(box)) continue;
@@ -1423,8 +1423,8 @@ export class Scene {
           return { ...it, cx, text, scale, top: y, level };
         }
       }
-      return { ...it, cx: it.x, text: "", scale, top: it.y, level: 0 };
-    });
+      return null;
+    }).filter(Boolean);
     const ctx = this.octx;
     for (const it of placed.reverse()) {
       if (it.level) { // una línea hasta su dueño
