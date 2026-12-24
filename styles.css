@@ -286,7 +286,7 @@ select option { color: #111; }
 .cup-table .total { font: 700 15px/1 var(--serif); }
 .cup-table .gained { font-size: 11px; color: #6b665a; }
 .mount-list { display: grid; gap: 6px; margin-top: 10px; }
-.mount-list label { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 8px; align-items: center; font-size: 13px; }
+.mount-list > div { display: grid; grid-template-columns: minmax(0, 1fr) 106px 92px; gap: 5px; align-items: center; font-size: 13px; }
 .mount-list span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mount-list select { padding: 4px 6px; font-size: 13px; }
 

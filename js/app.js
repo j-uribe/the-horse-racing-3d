@@ -219,7 +219,7 @@ function startRace(seed, cfg, round) {
   const lastZoom = cfg?.lastZoom ?? $("opt-last").checked;
   const hour = cfg?.hour ?? $("hour").value;
   const finishReplay = cfg?.finishReplay ?? $("opt-finish").checked;
-  const look = cfg ? { world: cfg.world, stable: cfg.stable, mounts: cfg.mounts } : pickers.config();
+  const look = cfg ? { world: cfg.world, stable: cfg.stable, mounts: cfg.mounts, accessories: cfg.accessories } : pickers.config();
   const antics = cfg?.antics ?? $("opt-antics").checked;
   if (round) look.world = round.world;
 

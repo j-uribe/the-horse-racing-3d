@@ -321,4 +321,19 @@ Ideal para zanjar discusiones sobre quién iba adelante en la curva.
 
 **Pruébalo:** termina una carrera y toca **🎥 Sala VAR**.
 
+**Commit:** `cbfb4d6`
+
+## 20. Corona, capa y lentes: viste a tu corredor
+
+**Qué se puede hacer:** en **Monturas → A elección**, cada participante elige
+además un accesorio: 👑 corona, 🕶️ lentes, 🥳 gorro de fiesta, 🦸 capa que flamea
+al galope, 🥸 bigote, ⛓️ cadena de oro o 🎀 moño. Sirven en cualquier montura
+(sí, un T-Rex con lentes) y viajan en el enlace compartido.
+
+![Accesorios en distintas monturas](docs/changelog/20-accesorios.jpg)
+
+**Pruébalo:** toca **✏️ A elección** y usa los dos selectores junto a cada nombre.
+
 **Commit:** `PENDING`
+
+También: se arregló un parpadeo de la laguna vista desde muy arriba (commit de esta entrada).

@@ -2,6 +2,7 @@
 // así que para largar no hace falta tocarlos.
 import { WORLDS } from "./worlds/index.js";
 import { MOUNTS } from "./mounts.js";
+import { ACCESSORIES } from "./accessories.js";
 
 const STABLES = [
   { key: "horses", label: "Caballos", icon: "🐎" },
@@ -9,6 +10,7 @@ const STABLES = [
   { key: "pick", label: "A elección", icon: "✏️" },
 ];
 const PICKS_KEY = "thr-mounts";
+const WORN_KEY = "thr-accessories";
 
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
@@ -31,29 +33,39 @@ export function createPickers({ names, isBusy, onChange }) {
   let world = "classic", stable = "horses";
   let picks = {};
   try { picks = JSON.parse(store.get(PICKS_KEY)) || {}; } catch {}
+  let worn = {};
+  try { worn = JSON.parse(store.get(WORN_KEY)) || {}; } catch {}
 
   chips(worlds, [...Object.values(WORLDS), { key: "random", label: "Sorpresa", icon: "🎲" }], "world");
   chips(stables, STABLES, "stable");
 
   const mountOf = (name) => (MOUNTS[picks[name]] ? picks[name] : "horse");
+  const wornOf = (name) => (ACCESSORIES[worn[name]] ? worn[name] : "none");
   const options = Object.entries(MOUNTS).map(([key, m]) => `<option value="${key}">${m.icon} ${m.label}</option>`).join("");
+  const accessoryOptions = Object.entries(ACCESSORIES).map(([key, a]) => `<option value="${key}">${a.label}</option>`).join("");
+
+  // un selector que recuerda lo elegido para ese nombre
+  function choice(label, html, chosen, name, saved, key) {
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", `${label} de ${name}`);
+    select.innerHTML = html;
+    select.value = chosen;
+    select.addEventListener("change", () => {
+      saved[name] = select.value;
+      store.set(key, JSON.stringify(saved));
+      onChange();
+    });
+    return select;
+  }
 
   function renderList() {
     list.hidden = stable !== "pick";
     if (list.hidden) return;
     list.replaceChildren(...names().map((name) => {
-      const row = document.createElement("label");
+      const row = document.createElement("div");
       const who = document.createElement("span");
       who.textContent = name;
-      const select = document.createElement("select");
-      select.innerHTML = options;
-      select.value = mountOf(name);
-      select.addEventListener("change", () => {
-        picks[name] = select.value;
-        store.set(PICKS_KEY, JSON.stringify(picks));
-        onChange();
-      });
-      row.append(who, select);
+      row.append(who, choice("Montura", options, mountOf(name), name, picks, PICKS_KEY), choice("Accesorio", accessoryOptions, wornOf(name), name, worn, WORN_KEY));
       return row;
     }));
   }
@@ -83,10 +95,10 @@ export function createPickers({ names, isBusy, onChange }) {
     set,
     renderList,
     /** Lo elegido, en el formato de la configuración de la carrera. */
-    config: () => ({ world, stable, mounts: stable === "pick" ? names().map(mountOf) : [] }),
+    config: () => ({ world, stable, mounts: stable === "pick" ? names().map(mountOf) : [], accessories: stable === "pick" ? names().map(wornOf) : [] }),
     /** Precarga las monturas de un enlace compartido. */
     load(cfg) {
-      if (cfg.stable === "pick") cfg.names.forEach((name, i) => (picks[name] = cfg.mounts[i]));
+      if (cfg.stable === "pick") cfg.names.forEach((name, i) => { picks[name] = cfg.mounts[i]; worn[name] = cfg.accessories?.[i] ?? "none"; });
       set(cfg);
     },
   };

@@ -2,12 +2,13 @@
 // 2D original: reset(race), updateCamera(...), updateParticles(...), draw(t, opts), resize().
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { Glow } from "./glow.js";
+import { accessorize } from "./accessories.js";
 import { Fans } from "./fans.js";
 import { buildHorse, poseHorse, disposeHorse, NOSE } from "./horse3d.js";
 import { DISTANCE, posAt, speedAt } from "./race.js";
 import { R, LOOP, CENTER, LANE, laneOffset, RAIL_OUT, railFrame, trackXZ, headingAngle } from "./track.js";
 import { planLanes } from "./lanes.js";
-import { resolveHour, resolveWorld, resolveMounts } from "./share.js";
+import { resolveHour, resolveWorld, resolveMounts, resolveAccessories } from "./share.js";
 import { buildFlags } from "./scenery.js";
 import { WORLDS } from "./worlds/index.js";
 import { speckle } from "./worlds/common.js";
@@ -136,7 +137,7 @@ export class Scene {
     this.octx = this.overlay.getContext("2d");
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(FOV, 16 / 9, 0.1, 4000);
+    this.camera = new THREE.PerspectiveCamera(FOV, 16 / 9, 0.4, 4000);
     this.glow = new Glow(r, this.scene, this.camera);
     this.skies = new Map();
     this.worlds = new Map();
@@ -648,10 +649,11 @@ export class Scene {
     this.antics?.dispose();
     this.antics = null;
     for (const H of this.horses) { this.scene.remove(H.root); disposeHorse(H); }
-    const mounts = resolveMounts(race);
+    const mounts = resolveMounts(race), worn = resolveAccessories(race);
     this.horses = race.horses.map((h) => {
       const H = buildHorse({ ...h, mount: mounts[h.idx] });
       dress(H, WORLDS[world].outfit);
+      accessorize(H, worn[h.idx], mounts[h.idx]);
       this.scene.add(H.root);
       return H;
     });

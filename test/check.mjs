@@ -6,7 +6,7 @@ import { createRace, posAt } from "../js/race.js";
 import { planAntics } from "../js/antics-plan.js";
 import { story } from "../js/gazette.js";
 import { createCup, addResult, table } from "../js/championship.js";
-import { parseShare, shareParams, resolveHour, resolveWorld, resolveMounts, MOUNT_KEYS } from "../js/share.js";
+import { parseShare, shareParams, resolveHour, resolveWorld, resolveMounts, resolveAccessories, MOUNT_KEYS } from "../js/share.js";
 
 const GOLDEN = new URL("./golden.json", import.meta.url);
 const NAMES = "Ana Benjamín Constanza Diego Elena Felipe Gabi Hugo Inés Juan Karla Luis".split(" ");
@@ -80,9 +80,9 @@ if (chi > 60) fail(`orden no uniforme (chi² = ${chi.toFixed(1)})`);
 
 // mundos y monturas viajan en el enlace y no tocan el orden
 const [plain] = LINKS;
-for (const extra of ["&w=random&st=zoo", "&w=moon&st=pick&m=8-7-0-3", "&w=neon"]) {
+for (const extra of ["&w=random&st=zoo", "&w=moon&st=pick&m=8-7-0-3", "&w=neon", "&st=pick&m=0-1&x=1-4-7"]) {
   const a = open(plain + extra), b = open("?" + shareParams(a.seed, a.cfg));
-  const look = ({ race }) => [resolveWorld(race), ...resolveMounts(race)].join(",");
+  const look = ({ race }) => [resolveWorld(race), ...resolveMounts(race), ...resolveAccessories(race)].join(",");
   if (look(a) !== look(b)) fail(`el enlace no conserva mundo o monturas: ${extra}`);
   if (a.race.order.join() !== open(plain).race.order.join()) fail(`el aspecto cambió el orden: ${extra}`);
   if (resolveMounts(a.race).some((m) => !MOUNT_KEYS.includes(m))) fail("montura desconocida");

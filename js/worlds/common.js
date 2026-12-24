@@ -30,7 +30,7 @@ export function speckle(g, w, h, colors, count, size) {
 
 /** Laguna (o cráter, o piscina de neón) en el césped interior. */
 export function buildLake(parent, shore, water) {
-  for (const [material, grow, y] of [[shore, 4, 0.02], [water, 0, 0.04]]) {
+  for (const [material, grow, y] of [[shore, 4, 0.05], [water, 0, 0.11]]) {
     if (!material) continue;
     const m = add(parent, new THREE.CircleGeometry(1, 72), material, LAKE.x, y, LAKE.z);
     m.rotation.x = -Math.PI / 2;

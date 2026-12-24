@@ -5,6 +5,7 @@ export const HOUR_KEYS = ["day", "dusk", "night"];
 export const DURATIONS = [20, 30, 45];
 export const WORLD_KEYS = ["classic", "xmas", "desert", "moon", "neon", "ocean"];
 export const MOUNT_KEYS = ["horse", "unicorn", "zebra", "cow", "pig", "llama", "ostrich", "trex", "dragon"];
+export const ACCESSORY_KEYS = ["none", "crown", "shades", "party", "cape", "moustache", "chain", "bow"];
 const EVENT_KEYS = ["rain", "incidents", "bolter", "collapse"];
 
 /** Hora del día de la carrera; "random" se decide con la semilla para que un enlace compartido se vea igual. */
@@ -38,6 +39,12 @@ export function resolveMounts(race) {
   return bag.slice(0, race.n);
 }
 
+/** Accesorio de cada competidor; solo cuando las monturas se eligen a mano. */
+export function resolveAccessories(race) {
+  const { stable, accessories = [] } = race.cfg ?? {};
+  return race.horses.map((h) => (stable === "pick" && ACCESSORY_KEYS.includes(accessories[h.idx]) ? accessories[h.idx] : "none"));
+}
+
 /** Lee un enlace compartido (location.search). Devuelve { seed, cfg } o null. */
 export function parseShare(search) {
   const q = new URLSearchParams(search);
@@ -50,6 +57,7 @@ export function parseShare(search) {
   const world = q.get("w");
   const stable = q.get("st");
   const mounts = (q.get("m") || "").split("-").map((i) => MOUNT_KEYS[+i] ?? "horse");
+  const accessories = (q.get("x") || "").split("-").map((i) => ACCESSORY_KEYS[+i] ?? "none");
   const cfg = {
     names,
     duration: DURATIONS.includes(+q.get("d")) ? +q.get("d") : 30,
@@ -61,6 +69,7 @@ export function parseShare(search) {
     stable: ["zoo", "pick"].includes(stable) ? stable : "horses",
     antics: q.get("a") !== "0",
     mounts: stable === "pick" ? mounts : [],
+    accessories: stable === "pick" ? accessories : [],
   };
   return { seed, cfg };
 }
@@ -76,6 +85,8 @@ export function shareParams(seed, cfg) {
   if (cfg.stable && cfg.stable !== "horses") p.set("st", cfg.stable);
   if (cfg.antics === false) p.set("a", "0");
   if (cfg.stable === "pick") p.set("m", cfg.names.map((_, i) => Math.max(0, MOUNT_KEYS.indexOf(cfg.mounts?.[i]))).join("-"));
+  const worn = cfg.stable === "pick" ? cfg.names.map((_, i) => Math.max(0, ACCESSORY_KEYS.indexOf(cfg.accessories?.[i]))) : [];
+  if (worn.some(Boolean)) p.set("x", worn.join("-"));
   if (!cfg.finishReplay) p.set("r", "0");
   p.set("e", EVENT_KEYS.map((k) => Math.round((cfg.events[k] ?? 0) * 100)).join("-"));
   if (cfg.lastZoom) p.set("u", "1");

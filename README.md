@@ -26,6 +26,7 @@ La carrera se transmite en 3D:
 - **Seis mundos:** Cordillera, Navidad, Atacama, la Luna, Neón 1986 y Fondo del mar (o sorpresa), cada uno con su paisaje, clima y disfraces.
 - **Monturas:** caballos, o unicornio, cebra, vaca, chancho, llama, avestruz, T-Rex y dragón, al azar (Zoológico) o elegidas por cada participante.
 - **Sobrevuelo de apertura** por el paisaje del mundo elegido, con rótulo de televisión.
+- **Accesorios** para cada participante (en *A elección*): corona, lentes, gorro de fiesta, capa que flamea, bigote, cadena de oro o moño. Viajan en el enlace compartido.
 - **Presentación** de cada competidor antes de largar, con ficha de televisión (se salta con un toque).
 - **Locuras en carrera** (OVNI, cohete, globos, plátano, perro invasor…): puro espectáculo, no cambian el resultado. Se pueden apagar.
 - **Gran Premio (opcional):** 3, 5 o 6 carreras seguidas, cada una en un mundo distinto, con puntos (10, 8, 6, 5, 4, 3, 2, 1), tabla general, desempate por mejores puestos y copa para el campeón. Cada carrera se sortea por separado y todos tienen la misma probabilidad de ganar la copa. La tabla se pierde al recargar la página.
@@ -76,6 +77,7 @@ js/
   worlds/        un archivo por mundo (paisaje, suelo, cielo, objetos propios)
   scenery.js     cordillera, árboles, flores y banderas
   outfits.js     disfraces de cada mundo
+  accessories.js accesorios a elección
   share.js       enlaces compartidos y lo que se decide con la semilla
   render.js      escena 3D: óvalo, partidor, tribuna con público, cámaras, hora del día, lluvia, podio, nombres y minimapa
   track.js       geometría del óvalo (metros recorridos y distancia a la baranda → mundo)
