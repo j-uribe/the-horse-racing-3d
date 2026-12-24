@@ -6,6 +6,7 @@ import { DISTANCE, posAt, speedAt } from "./race.js";
 import { R, LOOP, CENTER, LANE, laneOffset, RAIL_OUT, railFrame, trackXZ, headingAngle } from "./track.js";
 import { planLanes } from "./lanes.js";
 import { resolveHour } from "./share.js";
+import { buildMountains, buildTrees, buildFlowerBeds, buildFlags } from "./scenery.js";
 
 const TAU = Math.PI * 2;
 const smooth = (a, b, x) => {
@@ -303,6 +304,7 @@ export class Scene {
     });
     bodies.frustumCulled = heads.frustumCulled = false;
     g.add(bodies, heads);
+    this.waveFlags = buildFlags(g, { from: -len / 2 + 6, to: len / 2 - 6, y: 13.5, z: z0 + 1 });
     this.crowd = { people, bodies, heads, z0, lastE: 1 };
     this.scene.add(g);
     this.updateCrowd(0);
@@ -331,56 +333,13 @@ export class Scene {
 
   buildScenery() {
     const s = this.scene;
-    // árboles: por fuera del óvalo y algunos en el césped interior
-    const rnd = rng(11);
-    const N = 520;
-    const crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: "#2f5a2a", roughness: 1, flatShading: true }), N);
-    const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.25, 1, 6), new THREE.MeshStandardMaterial({ color: "#4a3626", roughness: 1 }), N);
-    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new V3(), P = new V3();
     const lake = { x: CENTER.x - 40, z: CENTER.z };
     const podium = trackXZ(PODIUM_S, PODIUM_OFF);
-    let i = 0, guard = 0;
-    while (i < N && guard++ < 20000) {
-      const sAt = rnd() * LOOP;
-      const inside = rnd() < 0.18;
-      const off = inside ? -8 - rnd() * 52 : RAIL_OUT + 26 + rnd() * 140;
-      if (!inside && sAt > STAND_S0 - 30 && sAt < STAND_S1 + 30 && off < RAIL_OUT + 75) continue;
-      const p = trackXZ(sAt, off);
-      if (inside && ((p.x - lake.x) / 74) ** 2 + ((p.z - lake.z) / 32) ** 2 < 1) continue;
-      if (inside && Math.hypot(p.x - podium.x, p.z - podium.z) < 30) continue;
-      const sz = 1.6 + rnd() * 1.8;
-      P.set(p.x, sz * 0.6, p.z); S.set(0.7, sz * 0.6, 0.7); trunks.setMatrixAt(i, M.compose(P, Q, S));
-      P.set(p.x, sz * 1.4, p.z); S.set(sz * (0.8 + rnd() * 0.3), sz * (0.95 + rnd() * 0.35), sz * (0.8 + rnd() * 0.3));
-      crowns.setMatrixAt(i, M.compose(P, Q, S));
-      i++;
-    }
-    crowns.count = trunks.count = i;
-    crowns.castShadow = true;
-    s.add(crowns, trunks);
-
-    // cordillera alrededor, lejos y sin niebla
-    const mrnd = rng(48271);
-    this.mountainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, fog: false });
-    for (let k = 0; k < 44; k++) {
-      const a = (k / 44) * TAU + mrnd() * 0.1;
-      const big = Math.sin(a) > -0.35; // la cordillera alta detrás del césped interior y a los lados
-      const h = big ? 230 + mrnd() * 260 : 90 + mrnd() * 120;
-      const rad = 200 + mrnd() * 220;
-      const geo = new THREE.ConeGeometry(rad, h, 7 + ((mrnd() * 4) | 0), 4);
-      const pos = geo.attributes.position, colors = [];
-      for (let v = 0; v < pos.count; v++) {
-        const y = pos.getY(v) / h + 0.5;
-        pos.setX(v, pos.getX(v) * (0.85 + mrnd() * 0.3)); pos.setZ(v, pos.getZ(v) * (0.85 + mrnd() * 0.3));
-        const snow = big && y > 0.6;
-        colors.push(...(snow ? [0.95, 0.96, 0.98] : [0.55 + y * 0.1, 0.63 + y * 0.1, 0.72 + y * 0.08]));
-      }
-      geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-      geo.computeVertexNormals();
-      const m = new THREE.Mesh(geo, this.mountainMat);
-      const dist = 1350 + mrnd() * 350;
-      m.position.set(CENTER.x + Math.cos(a) * dist, h / 2 - 20, CENTER.z - Math.sin(a) * dist);
-      s.add(m);
-    }
+    buildTrees(s, (sAt, off, x, z) => off < 0
+      ? ((x - lake.x) / 74) ** 2 + ((z - lake.z) / 32) ** 2 < 1 || Math.hypot(x - podium.x, z - podium.z) < 30
+      : sAt > STAND_S0 - 30 && sAt < STAND_S1 + 30 && off < RAIL_OUT + 75);
+    buildFlowerBeds(s);
+    this.mountainMat = buildMountains(s);
     // nubes
     this.cloudMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.8, fog: false });
     const crnd = rng(777);
@@ -533,9 +492,9 @@ export class Scene {
     const night = hour === "night";
     this.scene.fog = new THREE.Fog(rain ? H.rainFog : H.fog, rain ? 80 : night ? 120 : 160, rain ? 600 : night ? 1000 : 1600);
     this.hemi.color.set(H.hemi[0]); this.hemi.groundColor.set(H.hemi[1]);
-    this.hemi.intensity = H.hemi[2] * (rain ? 0.75 : 1);
+    this.hemi.intensity = H.hemi[2] * (rain ? 1.05 : 1);
     this.sun.color.set(H.sun[0]);
-    this.sun.intensity = H.sun[1] * (rain ? (night ? 0.75 : 0.35) : 1);
+    this.sun.intensity = H.sun[1] * (rain ? (night ? 0.85 : 0.6) : 1);
     this.sunDir = new V3(...H.dir).normalize();
     this.turfMat.color.set(rain ? "#7d8466" : "#ffffff");
     this.groundMat.color.set(rain ? "#7f8a6c" : "#ffffff");
@@ -597,7 +556,7 @@ export class Scene {
 
   baseDist() {
     const hv = 2 * Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.aspect;
-    return Math.max(30 / hv, 16 + this.cam.spread * 0.9);
+    return Math.max(24 / hv, 13 + this.cam.spread * 0.9);
   }
 
   frameFor(ha, hb, t, zMax = 1.85) {
@@ -863,6 +822,7 @@ export class Scene {
     }
 
     this.updateCrowd(this.time);
+    this.waveFlags(this.time);
     this.photoPlane.visible = !!opts.photo;
     this.canvas.style.filter = opts.photo ? "grayscale(1) contrast(1.35) brightness(1.05)" : "";
 
