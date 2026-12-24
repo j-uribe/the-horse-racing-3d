@@ -21,7 +21,7 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 - **🎯 ¿Qué está en juego?** (opcional): «paga el café», para el ganador o el último; sale en los resultados, viaja en el enlace y lo escriben los drones.
 - **🎢 Pista loca** (opcional): un tirabuzón gigante, vallas, un aro en llamas y un T-Rex que persigue al pelotón. Es solo imagen: no cambia quién gana.
 - **Locuras en carrera** (OVNI, cohete, globos, plátano, perro invasor…). Se pueden apagar.
-- **Gran Premio:** 3, 5 u 8 carreras, cada una en un mundo distinto, con puntos (10, 8, 6, 5, 4, 3, 2, 1), desempate por mejores puestos y copa. Todos tienen la misma probabilidad de ganarla. La tabla se pierde al recargar la página.
+- **Gran Premio:** 3, 5 u 8 carreras, cada una en un mundo distinto, con puntos (10, 8, 6, 5, 4, 3, 2, 1), desempate por mejores puestos y copa. Todos tienen la misma probabilidad de ganarla. La tabla se pierde al recargar la página. También hay **💀 Eliminación:** el último de cada carrera queda fuera hasta que queda un campeón.
 - **Imprevistos opcionales:** lluvia, trastabillones, salida lenta, caballo desbocado y colapso (el que colapsa ya estaba sorteado último). Después de una carrera con lluvia sale el arcoíris sobre el podio.
 
 **La transmisión**

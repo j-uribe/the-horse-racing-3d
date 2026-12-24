@@ -5,7 +5,15 @@ import { WORLD_KEYS } from "./share.js";
 
 export const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
 
-export const createCup = ({ names, total, startWorld }) => ({ names, total, startWorld, results: [] });
+// En la eliminación no hay puntos: el último de cada carrera queda fuera.
+export const createCup = ({ names, total, startWorld, knockout = false }) =>
+  ({ names, total: knockout ? names.length - 1 : total, startWorld, knockout, results: [] });
+
+/** Quiénes siguen en carrera (índices de la lista original). */
+export function survivors(cup) {
+  const out = cup.knockout ? cup.results.map((r) => r.order[r.order.length - 1]) : [];
+  return cup.names.map((_, i) => i).filter((i) => !out.includes(i));
+}
 
 /** Cada carrera se corre en el mundo siguiente al anterior. */
 export const worldForRound = (cup) =>
@@ -13,7 +21,8 @@ export const worldForRound = (cup) =>
 
 export const isOver = (cup) => cup.results.length >= cup.total;
 
-export const sameEntry = (cup, names, total) => cup.total === total && cup.names.join("\n") === names.join("\n");
+export const sameEntry = (cup, names, total, knockout = false) =>
+  cup.knockout === knockout && (knockout || cup.total === total) && cup.names.join("\n") === names.join("\n");
 
 /** Puntos de una carrera por competidor; quien no termina no suma. */
 export const racePoints = (order, retired = []) =>
@@ -34,8 +43,19 @@ function compare(a, b) {
   return a.last - b.last;
 }
 
+// eliminación: primero los que siguen (como llegaron la última vez), después los
+// eliminados, del último en salir al primero
+function standings(cup) {
+  const row = (idx, out) => ({ idx, name: cup.names[idx], out });
+  const alive = survivors(cup), latest = cup.results[cup.results.length - 1]?.order ?? alive;
+  const still = latest.filter((i) => alive.includes(i)).map((i) => row(i, 0));
+  const gone = cup.results.map((r, k) => row(r.order[r.order.length - 1], k + 1)).reverse();
+  return [...still, ...gone];
+}
+
 /** Tabla general, del primero al último. */
 export function table(cup) {
+  if (cup.knockout) return standings(cup);
   const rows = cup.names.map((name, idx) => ({ idx, name, points: 0, gained: 0, counts: cup.names.map(() => 0), last: 0 }));
   cup.results.forEach(({ order, retired }) => {
     const points = racePoints(order, retired);

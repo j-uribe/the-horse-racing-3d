@@ -25,7 +25,7 @@ import { smooth } from "./math.js";
 import { renderGazette } from "./gazette.js";
 import { createReview } from "./review.js";
 import { addRecord, winTally, loadRecords, saveRecords } from "./history.js";
-import { createCup, addResult, table, racePoints, worldForRound, isOver, sameEntry } from "./championship.js";
+import { createCup, addResult, table, racePoints, worldForRound, isOver, sameEntry, survivors } from "./championship.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -202,13 +202,13 @@ function buildPreview() {
 // Prepara la próxima carrera del Gran Premio; devuelve null si no está activado.
 function nextCupRound() {
   if (!$("opt-cup").checked) { cup = null; return null; }
-  const names = parseNames(), total = parseInt($("cup-total").value, 10);
+  const names = parseNames(), knockout = $("cup-total").value === "ko", total = parseInt($("cup-total").value, 10);
   if (names.length < 2) return null;
-  if (!cup || isOver(cup) || !sameEntry(cup, names, total)) {
+  if (!cup || isOver(cup) || !sameEntry(cup, names, total, knockout)) {
     const picked = pickers.config().world;
-    cup = createCup({ names, total, startWorld: picked === "random" ? "classic" : picked });
+    cup = createCup({ names, total, knockout, startWorld: picked === "random" ? "classic" : picked });
   }
-  return { number: cup.results.length + 1, world: worldForRound(cup) };
+  return { number: cup.results.length + 1, world: worldForRound(cup), keep: knockout ? survivors(cup) : undefined };
 }
 
 // la postal se arma justo después de dibujar, mientras el cuadro 3D sigue en memoria
@@ -246,7 +246,7 @@ function closeReview() {
 }
 
 function startRace(seed, cfg, round) {
-  const names = cfg?.names ?? parseNames();
+  let names = cfg?.names ?? parseNames();
   if (names.length < 2) { toast("Necesitas al menos 2 participantes."); return; }
   const duration = cfg?.duration ?? parseInt($("duration").value, 10);
   const events = cfg?.events ?? getEvents();
@@ -258,6 +258,13 @@ function startRace(seed, cfg, round) {
   const stunts = cfg?.stunts ?? $("opt-stunts").checked;
   const stake = cfg?.stake ?? { text: cleanStake($("stake-text").value), who: $("stake-who").value };
   if (round) look.world = round.world;
+  if (round?.keep) {
+    // en la eliminación solo corren los que siguen, cada uno con su montura
+    const kept = (list) => list && round.keep.map((i) => list[i]);
+    names = kept(names);
+    look.mounts = kept(look.mounts);
+    look.accessories = kept(look.accessories);
+  }
 
   sound.init();
   sound.setMuted(!$("opt-sound").checked);
@@ -274,6 +281,7 @@ function startRace(seed, cfg, round) {
   $("btn-video").disabled = true;
   scene.reset(race);
   race.round = round?.number ?? 0;
+  race.keep = round?.keep;
   comm = new Commentator(race, worldOf(race), { mounts: resolveMounts(race), accessories: resolveAccessories(race) }, $("narrator").value);
 
   modeT = 0; raceT = 0; timeScale = 1;
@@ -302,6 +310,7 @@ function startRace(seed, cfg, round) {
 }
 
 function cupLine(number) {
+  if (cup.knockout) return `Eliminación, carrera ${number} de ${cup.total}. Quedan ${cup.names.length - number + 1}: ¡el último se va!`;
   const title = `Gran Premio, carrera ${number} de ${cup.total}.`;
   if (number === 1) return `${title} ¡Comienza la disputa por la copa!`;
   const [first] = table(cup);
@@ -315,7 +324,8 @@ const isCupFinal = () => race.round > 0 && race.round === cup?.total;
 function scoreCupRound() {
   if (!cup || race.round !== cup.results.length + 1) return;
   const retired = race.order.filter((i) => race.horses[i].collapse);
-  cup = addResult(cup, race.order, retired);
+  const original = (i) => race.keep?.[i] ?? i; // en la eliminación corren menos que la lista
+  cup = addResult(cup, race.order.map(original), retired.map(original));
 }
 
 // en un Gran Premio lo que está en juego se define con la tabla final
@@ -324,6 +334,14 @@ function pickHolder(final) {
   const ranking = race.round ? table(cup).map((r) => r.name) : race.order.map((i) => race.horses[i].name);
   return stakeHolder(race.cfg.stake, ranking);
 }
+
+// en la eliminación, cada carrera (salvo que ya haya algo en juego) dice quién se va
+function pickOut(final) {
+  if (!race.round || !cup?.knockout || (final && race.cfg.stake?.text)) return null;
+  return { name: race.horses[race.order[race.n - 1]].name, text: "queda fuera", icon: "💀" };
+}
+
+const stakeText = () => `${holder.icon ?? "🎯"} ${holder.name}: ${holder.text}`;
 
 // anota el sorteo en el libro de registros
 function record() {
@@ -362,7 +380,7 @@ function setIntroCard(className, html) {
 // rótulo de apertura, sobre el vuelo de la cámara
 function showTitle() {
   const world = worldOf(race);
-  const series = race.round ? `Gran Premio · carrera ${race.round} de ${cup.total}` : "Hoy en el hipódromo";
+  const series = race.round ? `${cup.knockout ? "Eliminación" : "Gran Premio"} · carrera ${race.round} de ${cup.total}` : "Hoy en el hipódromo";
   setIntroCard("intro-card title-card", `<p class="kicker">${series}</p><h3>${world.icon} ${world.label}</h3><p>${DISTANCE} m · ${world.surface} · ${trackState(race)} · ${HOURS[resolveHour(race)].label} · ${race.n} competidores</p>${race.cfg.stake?.text ? `<p><strong>🎯 En juego: ${esc(race.cfg.stake.text)}</strong></p>` : ""}`);
 }
 
@@ -486,11 +504,15 @@ function finish() {
   record();
   scoreCupRound();
   const final = isCupFinal();
-  holder = pickHolder(final);
+  holder = pickHolder(final) ?? pickOut(final);
   scene.stakeMessage = holder && [holder.name, holder.text];
-  if (holder) ticker(`🎯 ${holder.name}: ${holder.text}`, 4);
-  if (final) crownChampion();
+  if (holder) ticker(stakeText(), 4);
+  if (final && !cup.knockout) crownChampion();
   else scene.startPodium();
+  if (final && cup.knockout) {
+    scene.bigScreen.show({ title: "¡EL ÚLTIMO EN PIE!", hero: screenTag(race.horses[race.order[0]]) });
+    ticker(`¡${race.horses[race.order[0]].name} es el último en pie!`, 4);
+  }
   scene.trophy.visible = final;
   scene.fireworks.celebrate({ x: scene.podium.position.x, z: scene.podium.position.z - 25 }, { count: final ? 30 : 14, y0: 5, rise: 7, spread: 36 });
   $("badge-dist").textContent = final ? "Campeón" : "Podio";
@@ -503,7 +525,7 @@ function finish() {
 
 const nextLabel = () => {
   if (!race.round || !cup) return "Nueva carrera";
-  return isOver(cup) ? "Nuevo Gran Premio" : `Carrera ${cup.results.length + 1} de ${cup.total} ▸`;
+  return isOver(cup) ? (cup.knockout ? "Nueva eliminación" : "Nuevo Gran Premio") : `Carrera ${cup.results.length + 1} de ${cup.total} ▸`;
 };
 
 // al cerrar el Gran Premio suben al podio los tres primeros de la tabla
@@ -520,12 +542,20 @@ function showCupTable() {
   const box = $("cup-table");
   box.hidden = !race.round || !cup;
   if (box.hidden) return;
+  if (cup.knockout) return showKnockout(box);
   // una repetición muestra la tabla vigente sin volver a sumar
   const done = cup.results.length, final = isOver(cup);
   const gained = race.round === done ? racePoints(cup.results[done - 1].order, cup.results[done - 1].retired) : [];
   const rows = table(cup).map((r, k) =>
     `<li><span>${final && k === 0 ? "🏆" : `${k + 1}°`}</span><span>${esc(r.name)}</span><span class="gained">${gained[r.idx] ? `+${gained[r.idx]}` : ""}</span><span class="total">${r.points}</span></li>`);
   box.innerHTML = `<h3>${final ? `Campeón del Gran Premio: ${esc(table(cup)[0].name)}` : `Gran Premio · tras ${done} de ${cup.total}`}</h3><ol>${rows.join("")}</ol>`;
+}
+
+function showKnockout(box) {
+  const final = isOver(cup), left = survivors(cup).length;
+  const rows = table(cup).map((r, k) =>
+    `<li><span>${final && k === 0 ? "🏆" : r.out ? "💀" : "🏇"}</span><span>${esc(r.name)}</span><span class="gained"></span><span class="total">${r.out ? `carrera ${r.out}` : final ? "campeón" : "sigue"}</span></li>`);
+  box.innerHTML = `<h3>${final ? `El último en pie: ${esc(table(cup)[0].name)}` : `Eliminación · quedan ${left}`}</h3><ol>${rows.join("")}</ol>`;
 }
 
 // zona mixta: las declaraciones quedan en la tarjeta y van pasando por el relato
@@ -611,7 +641,7 @@ function showResults() {
   });
   $("results-list").innerHTML = rows.join("");
   $("stake-line").hidden = !holder;
-  $("stake-line").textContent = holder ? `🎯 ${holder.name}: ${holder.text}` : "";
+  $("stake-line").textContent = holder ? stakeText() : "";
   $("seed-line").textContent = `Carrera n.º ${race.seed.toString(36).toUpperCase()} · ${trackState(race).toLowerCase()}`;
   showCupTable();
   showInterviews();
@@ -620,8 +650,8 @@ function showResults() {
 
 function orderText() {
   const lines = ["The Horse Racing — resultado oficial", ...race.order.map((i, k) => `${k + 1}. ${race.horses[i].name}`)];
-  if (holder) lines.splice(1, 0, `🎯 ${holder.name}: ${holder.text}`);
-  if (race.round && cup) lines.push("", `Gran Premio (${cup.results.length} de ${cup.total})`, ...table(cup).map((r, k) => `${k + 1}. ${r.name}: ${r.points} puntos`));
+  if (holder) lines.splice(1, 0, stakeText());
+  if (race.round && cup) lines.push("", `${cup.knockout ? "Eliminación" : "Gran Premio"} (${cup.results.length} de ${cup.total})`, ...table(cup).map((r, k) => `${k + 1}. ${r.name}${cup.knockout ? (r.out ? ` (fuera en la carrera ${r.out})` : "") : `: ${r.points} puntos`}`));
   return lines.join("\n");
 }
 
@@ -977,7 +1007,7 @@ function init() {
   try {
     $("opt-cup").checked = !shared && localStorage.getItem("thr-cup") === "1";
     const total = localStorage.getItem("thr-cup-total");
-    if (["3", "5", "7"].includes(total)) $("cup-total").value = total;
+    if (["3", "5", "8", "ko"].includes(total)) $("cup-total").value = total;
   } catch {}
   syncCup();
   $("opt-cup").addEventListener("change", (e) => {

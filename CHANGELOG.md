@@ -683,3 +683,17 @@ interrumpía el tiempo bala.
 barra a los primeros segundos.
 
 **Commit:** `8c2aac8`
+
+## 45. 💀 Eliminación: el último se va
+
+En **Gran Premio** hay una modalidad nueva: en cada carrera **el último queda
+fuera** (los drones lo escriben en el cielo), la siguiente la corren solo los
+que siguen, y así hasta que queda **un campeón**, con copa. Todos tienen la
+misma probabilidad de ser el último en pie. Los números de mandil se reparten
+de nuevo en cada carrera.
+
+![Queda fuera](docs/changelog/45-eliminacion.jpg)
+
+**Pruébalo:** marca **🏆 Gran Premio**, elige **💀 Eliminación** y larga.
+
+**Commit:** `PENDING`

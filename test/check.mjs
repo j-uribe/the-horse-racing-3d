@@ -9,7 +9,7 @@ import { NARRATORS } from "../js/narrators.js";
 import { addRecord, winTally, LIMIT } from "../js/history.js";
 import { story } from "../js/gazette.js";
 import { interviews } from "../js/interviews.js";
-import { createCup, addResult, table } from "../js/championship.js";
+import { createCup, addResult, table, survivors, isOver } from "../js/championship.js";
 import { parseShare, shareParams, resolveHour, resolveWorld, resolveMounts, resolveAccessories, MOUNT_KEYS, ACCESSORY_KEYS } from "../js/share.js";
 
 const GOLDEN = new URL("./golden.json", import.meta.url);
@@ -192,6 +192,23 @@ for (const link of LINKS) {
   const expected = CUPS / names.length;
   const spread = wins.reduce((a, w) => a + (w - expected) ** 2 / expected, 0);
   if (spread > 18.5) fail(`el campeonato favorece a alguien (chi² = ${spread.toFixed(1)}): ${wins}`); // p≈0,001 con 4 g.l.
+}
+
+// Eliminación: también ahí todos tienen la misma probabilidad de quedar en pie
+{
+  const names = NAMES.slice(0, 5), wins = names.map(() => 0), CUPS = 5000;
+  for (let c = 0; c < CUPS; c++) {
+    let cup = createCup({ names, total: 0, startWorld: "classic", knockout: true });
+    for (let r = 0; !isOver(cup); r++) {
+      const keep = survivors(cup);
+      const { order } = createRace({ names: keep.map((i) => names[i]), seed: c * 7 + r + 1, duration: 20, events: {} });
+      cup = addResult(cup, order.map((i) => keep[i]));
+    }
+    if (table(cup)[0].idx !== survivors(cup)[0] || new Set(table(cup).map((row) => row.idx)).size !== names.length) fail("la eliminación arma mal la tabla");
+    wins[table(cup)[0].idx]++;
+  }
+  const spread = wins.reduce((a, w) => a + (w - CUPS / names.length) ** 2 / (CUPS / names.length), 0);
+  if (spread > 18.5) fail(`la eliminación favorece a alguien (chi² = ${spread.toFixed(1)}): ${wins}`);
 }
 
 console.log(`✓ ${LINKS.length} enlaces iguales, reproducibles y sorteo uniforme (chi² = ${chi.toFixed(1)}, 23 g.l.)`);
