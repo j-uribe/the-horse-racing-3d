@@ -18,6 +18,7 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 - **Nueve monturas:** caballo, unicornio, cebra, vaca, chancho, llama, avestruz, T-Rex y dragón, al azar (Zoológico) o a elección.
 - **Accesorios** (en *A elección*): corona, lentes, gorro de fiesta, capa, bigote, cadena de oro o moño.
 - **Fotos:** opcionalmente, cada participante lleva su foto en un medallón (se queda en el navegador).
+- **✨ Show de drones:** al premiar, el nombre del ganador se escribe en el cielo y después la figura de su montura.
 - **⚔️ Duelo final:** si llegan pegados a la meta, el tiempo se frena y entran los primeros planos al estilo anime (cámara Director).
 - **🎢 Pista loca** (opcional): un tirabuzón gigante, vallas, un aro en llamas y un T-Rex que persigue al pelotón. Es solo imagen: no cambia quién gana.
 - **Locuras en carrera** (OVNI, cohete, globos, plátano, perro invasor…). Se pueden apagar.

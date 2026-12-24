@@ -615,4 +615,19 @@ recta final se planta y se queda mirando.
 **Pruébalo:** marca **🎢 Pista loca**, deja la cámara **Director** y espera la
 curva final.
 
+**Commit:** `8f23e30`
+
+## 40. ✨ Show de drones
+
+Al premiar se atenúan las luces y **más de mil drones** despegan del césped:
+escriben en el cielo el **nombre del ganador** y después se reagrupan en la
+figura de su montura. Sale siempre, sin tocar nada.
+
+![El nombre del ganador en el cielo](docs/changelog/40-drones.jpg)
+
+![Y la figura de su montura](docs/changelog/40-drones-montura.jpg)
+
+**Pruébalo:** corre una carrera y mira arriba del podio (en el teléfono, cierra
+los resultados con ✕).
+
 **Commit:** `PENDING`

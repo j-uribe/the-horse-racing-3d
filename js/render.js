@@ -6,6 +6,7 @@ import { LOOKS } from "./looks.js";
 import { faceImage } from "./faces.js";
 import { COURSE, warp } from "./obstacles.js";
 import { REX, buildRex, poseRex } from "./rex.js";
+import { createDrones } from "./drones.js";
 import { buildCourse, onPath, alignTo } from "./course.js";
 import { createRainbow } from "./rainbow.js";
 import { accessorize } from "./accessories.js";
@@ -15,6 +16,7 @@ import { DISTANCE, posAt, speedAt } from "./race.js";
 import { R, LOOP, CENTER, LANE, laneOffset, RAIL_OUT, railFrame, trackXZ, headingAngle } from "./track.js";
 import { planLanes } from "./lanes.js";
 import { resolveHour, resolveWorld, resolveMounts, resolveAccessories } from "./share.js";
+import { MOUNTS } from "./mounts.js";
 import { buildFlags } from "./scenery.js";
 import { WORLDS } from "./worlds/index.js";
 import { speckle } from "./worlds/common.js";
@@ -163,6 +165,7 @@ export class Scene {
     this.buildShowcase();
     this.bigScreen = new BigScreen(this.scene, -22, -50);
     this.fireworks = new Fireworks(this.scene);
+    this.drones = createDrones(this.scene);
     this.buildEffects();
     this.buildMiniMap();
     this.setEnvironment("day", false, "classic");
@@ -625,7 +628,7 @@ export class Scene {
     this.lampMat.emissiveIntensity = H.lamps * 3;
     for (const g of this.glows) { g.visible = H.lamps > 0; g.material.opacity = H.lamps; }
     this.rain.visible = rain && !def.weather;
-    this.renderer.toneMappingExposure = night ? 1.15 : 1.05;
+    this.exposure = this.renderer.toneMappingExposure = night ? 1.15 : 1.05;
     this.glow.setMood(hour, def.glow);
   }
 
@@ -665,7 +668,10 @@ export class Scene {
   sharp(take) {
     const ratio = this.renderer.getPixelRatio();
     this.renderer.setPixelRatio(this.dpr);
+    const dimmed = this.renderer.toneMappingExposure;
+    this.renderer.toneMappingExposure = this.exposure ?? dimmed; // las fotos, con la luz normal
     const result = take();
+    this.renderer.toneMappingExposure = dimmed;
     this.renderer.setPixelRatio(ratio);
     return result;
   }
@@ -701,6 +707,7 @@ export class Scene {
     this.cam = { s: 2, z: 1, off: mid, spread: (race.n - 1) * LANE };
     this.stopPodium();
     this.fireworks.clear();
+    this.drones.clear();
     this.followIdx = null;
     this.shot = "";
     this.snap = true;
@@ -1001,6 +1008,7 @@ export class Scene {
 
   podiumCamera(dt) {
     this.podiumT += dt;
+    this.drones.update(dt);
     this.trophy.rotation.y = this.podiumT * 1.3;
     const P = this.podium.position;
     // frente del podio: hacia la recta (+z local)
@@ -1009,8 +1017,9 @@ export class Scene {
     const r = 22 - Math.min(3, this.podiumT * 0.6);
     // +z local del podio en el mundo es (sin θ, cos θ)
     this.camera.position.set(P.x + Math.sin(ang) * r, 5.4, P.z + Math.cos(ang) * r);
-    this.camLook = new V3(P.x, 2.9, P.z);
+    this.camLook = new V3(P.x, 4.5, P.z); // algo alto: arriba escriben los drones
     this.camera.lookAt(this.camLook);
+    this.drones.face(P, ang);
     if (this.podiumShift > 0) this.camera.setViewOffset(this.W, this.H, this.W * this.podiumShift, 0, this.W, this.H);
     else this.camera.clearViewOffset();
   }
@@ -1028,6 +1037,13 @@ export class Scene {
     });
     this.confetti.count = this.confData.length;
     this.placeRainbow();
+    this.launchDrones(this.race.horses[this.podiumOrder[0]]);
+  }
+
+  // detrás del podio y en lo alto, de cara a la cámara de la premiación
+  launchDrones(winner) {
+    const icon = MOUNTS[resolveMounts(this.race)[winner.idx]]?.icon ?? "🏆";
+    this.drones.launch({ name: winner.name, icon, height: 10.2 });
   }
 
   // detrás del podio, visto desde la cámara de la premiación
@@ -1035,6 +1051,12 @@ export class Scene {
     const P = this.podium.position, base = this.podium.rotation.y + 0.15;
     this.rainbow.group.position.set(P.x - Math.sin(base) * 190, -18, P.z - Math.cos(base) * 190);
     this.rainbow.group.rotation.y = base;
+  }
+
+  // Al premiar bajan las luces para que se vea el show de drones.
+  houseLights() {
+    const k = this.podiumOn ? smooth(0.2, 2, this.podiumT) : 0;
+    this.renderer.toneMappingExposure = this.exposure * (1 - k * (this.hour === "night" ? 0.15 : 0.5));
   }
 
   // Si llovió, al premiar escampa, vuelve el sol y sale el arcoíris (de noche, apenas un reflejo de luna).
@@ -1051,6 +1073,7 @@ export class Scene {
     this.trophy.visible = false;
     this.podiumOn = false; this.podiumShift = 0; this.confetti.count = 0;
     this.showIdx = null; this.showcase.visible = false;
+    this.drones.clear();
     this.camera.clearViewOffset();
     for (const H of this.horses) H.root.visible = true;
   }
@@ -1105,6 +1128,7 @@ export class Scene {
     const dtReal = opts.dtReal || 0.016;
     this.time += dtReal;
     this.clearSky();
+    this.houseLights();
     const podium = this.podiumOn;
     const top = podium ? this.podiumOrder : [];
 
