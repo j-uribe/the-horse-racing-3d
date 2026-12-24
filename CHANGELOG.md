@@ -382,4 +382,17 @@ La apertura parte mirando el cráter.
 
 **Pruébalo:** elige el mundo **🌋 Volcán** y toca **Largar**.
 
+**Commit:** `2aea34a`
+
+## 25. Después de la lluvia, arcoíris
+
+Si la carrera se corre con pista pesada, en la premiación escampa: la lluvia se
+va apagando, vuelve el sol y sale un **arcoíris doble** detrás del podio (de
+noche, apenas un arco de luna). De paso, el hipódromo de la Cordillera ganó
+**árboles frondosos** de varias copas y **pasto en matas** junto a las barandas.
+
+![El arcoíris sobre el podio](docs/changelog/25-arcoiris.jpg)
+
+**Pruébalo:** en «Imprevistos» sube «Lluvia» al máximo, larga y espera el podio.
+
 **Commit:** `PENDING`

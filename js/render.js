@@ -2,6 +2,7 @@
 // 2D original: reset(race), updateCamera(...), updateParticles(...), draw(t, opts), resize().
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { Glow } from "./glow.js";
+import { createRainbow } from "./rainbow.js";
 import { accessorize } from "./accessories.js";
 import { Fans } from "./fans.js";
 import { buildHorse, poseHorse, disposeHorse, NOSE } from "./horse3d.js";
@@ -150,6 +151,8 @@ export class Scene {
     this.buildSky();
     this.buildLamps();
     this.buildPodium();
+    this.rainbow = createRainbow();
+    this.scene.add(this.rainbow.group);
     this.buildShowcase();
     this.bigScreen = new BigScreen(this.scene, -22, -50);
     this.fireworks = new Fireworks(this.scene);
@@ -605,6 +608,7 @@ export class Scene {
     this.hemi.intensity = H.hemi[2] * (rain ? 1.05 : 1);
     this.sun.color.set(H.sun[0]);
     this.sun.intensity = H.sun[1] * (rain ? (night ? 0.85 : 0.6) : 1);
+    this.rainSun = this.sun.intensity;
     this.sunDir = new V3(...H.dir).normalize();
     this.turfMat.color.set(rain ? def.rainTint ?? "#7d8466" : "#ffffff");
     this.groundMat.color.set(rain ? def.rainTint ?? "#7f8a6c" : "#ffffff");
@@ -903,6 +907,24 @@ export class Scene {
       d.r = Math.random() * TAU; d.w = 2 + Math.random() * 6;
     });
     this.confetti.count = this.confData.length;
+    this.placeRainbow();
+  }
+
+  // detrás del podio, visto desde la cámara de la premiación
+  placeRainbow() {
+    const P = this.podium.position, base = this.podium.rotation.y + 0.15;
+    this.rainbow.group.position.set(P.x - Math.sin(base) * 190, -18, P.z - Math.cos(base) * 190);
+    this.rainbow.group.rotation.y = base;
+  }
+
+  // Si llovió, al premiar escampa, vuelve el sol y sale el arcoíris (de noche, apenas un reflejo de luna).
+  clearSky() {
+    const { def } = this.world;
+    const rained = this.isRain && !def.weather && !def.stars;
+    const k = rained && this.podiumOn ? smooth(0.4, 3.2, this.podiumT) : 0;
+    this.rainbow.show(k * (this.hour === "night" ? 0.3 : 1));
+    this.rain.material.opacity = 0.45 * (1 - k);
+    if (rained) this.sun.intensity = this.rainSun * (1 + k * 0.9);
   }
 
   stopPodium() {
@@ -953,6 +975,7 @@ export class Scene {
     const pre = opts.mode === "pre";
     const dtReal = opts.dtReal || 0.016;
     this.time += dtReal;
+    this.clearSky();
     const podium = this.podiumOn;
     const top = podium ? this.podiumOrder : [];
 

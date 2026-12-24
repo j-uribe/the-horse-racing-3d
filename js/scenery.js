@@ -83,6 +83,58 @@ function crownGeometry(rnd, detail, lumps) {
   return g;
 }
 
+// Copa redonda hecha de varios copos: la silueta deja de ser una pelota.
+function clusterGeometry(rnd) {
+  const lobes = [[0, 0.06, 0, 0.74], [0.56, -0.2, 0.1, 0.5], [-0.52, -0.14, -0.2, 0.54], [0.06, -0.2, -0.55, 0.46], [-0.12, -0.24, 0.55, 0.48], [0.1, 0.56, 0.04, 0.48]];
+  const pos = [], normals = [], colors = [];
+  for (const [x, y, z, r] of lobes) {
+    const lobe = crownGeometry(rnd, 1, 0.3).scale(r, r, r).translate(x, y, z);
+    const p = lobe.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      pos.push(p.getX(i), p.getY(i), p.getZ(i));
+      normals.push(...lobe.attributes.normal.array.slice(i * 3, i * 3 + 3));
+      const shade = 0.5 + 0.58 * Math.max(0, Math.min(1, (p.getY(i) + 0.55) / 1.45));
+      colors.push(shade, shade, shade);
+    }
+    lobe.dispose();
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  return g;
+}
+
+// mata de pasto: tres hojas finas abiertas en abanico
+function tuftGeometry() {
+  const pos = [];
+  for (let k = 0; k < 5; k++) {
+    const a = (k / 5) * TAU, c = Math.cos(a), s = Math.sin(a), lean = 0.3 + (k % 2) * 0.2, h = 1 - (k % 3) * 0.18;
+    pos.push(c * 0.1 - s * 0.07, 0, s * 0.1 + c * 0.07, c * 0.1 + s * 0.07, 0, s * 0.1 - c * 0.07, c * lean, h, s * lean);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(Array.from({ length: pos.length / 3 }, () => [0, 1, 0]).flat(), 3));
+  return g;
+}
+
+/** Matas de pasto a los dos lados de la pista, para que el borde no se vea liso. */
+export function buildGrass(parent, tones = ["#6fa040", "#86b04a", "#5b8c36", "#9cba58"]) {
+  const rnd = mulberry32(907);
+  const items = [];
+  const bands = [[RAIL_OUT + 0.6, 6, 7000], [-7.5, 4.6, 6000]];
+  for (const [from, width, count] of bands) {
+    for (let i = 0; i < count; i++) {
+      const s = rnd() * LOOP, off = from + rnd() * width;
+      const p = trackXZ(s, off);
+      const size = 0.32 + rnd() * rnd() * 0.55;
+      items.push({ x: p.x, z: p.z, sx: size * 1.2, sy: size, turn: rnd() * TAU, color: tones[Math.floor(rnd() * tones.length)] });
+    }
+  }
+  const material = new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide });
+  return instances(parent, tuftGeometry(), material, items, false);
+}
+
 // alto del tronco, centro y escala de la copa, por unidad de tamaño
 const SPECIES = [
   { name: "round", trunk: 0.9, y: 1.45, sx: 1.05, sy: 0.95, colors: ["#3f7a32", "#55903a", "#356b30", "#6a9a3c"] },
@@ -108,7 +160,7 @@ export function buildTrees(scene, palette = {}) {
   });
   scene.add(trunks);
 
-  const geos = [crownGeometry(rnd, 2, 0.34), crownGeometry(rnd, 2, 0.16), pineGeometry()];
+  const geos = [clusterGeometry(rnd), crownGeometry(rnd, 2, 0.16), pineGeometry()];
   const leaves = new THREE.MeshStandardMaterial({ roughness: 1, vertexColors: true, flatShading: true });
   species.forEach((sp, kind) => {
     const list = spots.filter((t) => t.kind === kind);

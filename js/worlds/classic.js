@@ -1,5 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import { buildMountains, buildTrees, buildFlowerBeds } from "../scenery.js";
+import { buildMountains, buildTrees, buildFlowerBeds, buildGrass } from "../scenery.js";
 import { std, add, buildLake, flyby, canvasTexture } from "./common.js";
 import { CENTER } from "../track.js";
 
@@ -27,6 +27,7 @@ export default {
     buildLake(group, std("#b9a47a", 1), std("#3f6f8a", 0.12, { metalness: 0.2 }));
     buildTrees(group);
     buildFlowerBeds(group);
+    buildGrass(group);
     const mountains = buildMountains(group);
     const balloons = [
       balloon(group, ["#d7263d", "#f4f1e8"], CENTER.x - 260, -520, 62, 16),

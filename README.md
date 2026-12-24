@@ -19,7 +19,7 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 - **Accesorios** (en *A elección*): corona, lentes, gorro de fiesta, capa, bigote, cadena de oro o moño.
 - **Locuras en carrera** (OVNI, cohete, globos, plátano, perro invasor…). Se pueden apagar.
 - **Gran Premio:** 3, 5 o 7 carreras, cada una en un mundo distinto, con puntos (10, 8, 6, 5, 4, 3, 2, 1), desempate por mejores puestos y copa. Todos tienen la misma probabilidad de ganarla. La tabla se pierde al recargar la página.
-- **Imprevistos opcionales:** lluvia, trastabillones, salida lenta, caballo desbocado y colapso (el que colapsa ya estaba sorteado último).
+- **Imprevistos opcionales:** lluvia, trastabillones, salida lenta, caballo desbocado y colapso (el que colapsa ya estaba sorteado último). Después de una carrera con lluvia sale el arcoíris sobre el podio.
 
 **La transmisión**
 
@@ -84,6 +84,7 @@ js/
   outfits.js     disfraces de cada mundo
   accessories.js accesorios a elección
   share.js       enlaces compartidos y lo que se decide con la semilla
+  rainbow.js     arcoíris de la premiación
   render.js      escena 3D: óvalo, partidor, tribuna con público, cámaras, hora del día, lluvia, podio, nombres y minimapa
   track.js       geometría del óvalo (metros recorridos y distancia a la baranda → mundo)
   lanes.js       trayectoria lateral de cada caballo: cerrarse, abrirse para adelantar, no montarse
