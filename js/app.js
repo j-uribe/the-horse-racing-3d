@@ -124,7 +124,7 @@ function updateBoard(t) {
         gap = s.done && list[0].done ? "" : `+${g < 10 ? g.toFixed(1) : Math.round(g)}`;
       }
       if (s.out) gap = "retirado";
-      return `<li class="${s.out ? "out" : ""}"><span class="pos">${showGap ? i + 1 : ""}</span>${clothHTML(s.h)}<span class="name">${esc(s.h.name)}</span><span class="gap">${gap}</span></li>`;
+      return `<li data-idx="${s.h.idx}" class="${s.out ? "out" : ""}${scene.followIdx === s.h.idx ? " followed" : ""}"><span class="pos">${showGap ? i + 1 : ""}</span>${clothHTML(s.h)}<span class="name">${esc(s.h.name)}</span><span class="gap">${gap}</span></li>`;
     })
     .join("");
 
@@ -644,7 +644,7 @@ function init() {
   };
   try {
     const v = localStorage.getItem("thr-view");
-    if (["tv", "close", "back"].includes(v)) setView(v);
+    if (["auto", "tv", "close", "back", "jockey"].includes(v)) setView(v);
     if (localStorage.getItem("thr-labels") === "0") $("opt-labels").checked = false;
   } catch {}
   scene.labels = $("opt-labels").checked;
@@ -653,6 +653,18 @@ function init() {
     if (!b) return;
     setView(b.dataset.view);
     try { localStorage.setItem("thr-view", b.dataset.view); } catch {}
+  });
+  // tocar un nombre de la tabla: las cámaras lo siguen (otra vez para soltarlo)
+  $("board").addEventListener("pointerdown", (e) => {
+    const row = e.target.closest("li[data-idx]");
+    if (!row || mode !== "running") return;
+    e.preventDefault();
+    const idx = +row.dataset.idx;
+    scene.followIdx = scene.followIdx === idx ? null : idx;
+    if (scene.followIdx != null && !["close", "jockey"].includes(scene.view)) setView("close");
+    else if (scene.followIdx == null) setView("auto");
+    toast(scene.followIdx == null ? "Cámara libre." : `Las cámaras siguen a ${race.horses[idx].name}.`);
+    updateBoard(raceT);
   });
   $("opt-labels").addEventListener("change", (e) => {
     scene.labels = e.target.checked;
@@ -667,7 +679,7 @@ function init() {
   document.addEventListener("keydown", (e) => {
     if (e.target !== document.body) return;
     if (e.code === "Space") { e.preventDefault(); onStart(); }
-    const views = { Digit1: "tv", Digit2: "close", Digit3: "back" };
+    const views = { Digit1: "auto", Digit2: "tv", Digit3: "close", Digit4: "back", Digit5: "jockey" };
     if (views[e.code]) $("views").querySelector(`[data-view="${views[e.code]}"]`).click();
   });
 

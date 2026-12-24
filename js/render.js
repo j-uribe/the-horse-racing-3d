@@ -11,6 +11,7 @@ import { WORLDS } from "./worlds/index.js";
 import { speckle } from "./worlds/common.js";
 import { dress } from "./outfits.js";
 import { Antics } from "./antics.js";
+import { directorShot } from "./director.js";
 
 const TAU = Math.PI * 2;
 const smooth = (a, b, x) => {
@@ -93,7 +94,9 @@ function placeOnTrack(obj, s, off = 0, y = 0) {
 export class Scene {
   constructor(canvas) {
     this.canvas = canvas;
-    this.view = "tv";
+    this.view = "auto";
+    this.followIdx = null; // competidor elegido en la tabla
+    this.shot = "";
     this.labels = true;
     this.excitement = 0;
     this.cam = { s: 2, z: 1, off: 8, spread: 8 };
@@ -153,7 +156,9 @@ export class Scene {
     Object.assign(this.sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 160 });
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.02;
-    this.scene.add(this.hemi, this.sun, this.sun.target);
+    // relleno suave desde la cámara, para que nada quede a contraluz
+    this.fill = new THREE.DirectionalLight("#e8efff", 0.55);
+    this.scene.add(this.hemi, this.sun, this.sun.target, this.fill, this.fill.target);
   }
 
   buildGround() {
@@ -628,6 +633,8 @@ export class Scene {
     const mid = (laneOffset(0) + laneOffset(race.n - 1)) / 2;
     this.cam = { s: 2, z: 1, off: mid, spread: (race.n - 1) * LANE };
     this.stopPodium();
+    this.followIdx = null;
+    this.shot = "";
     this.snap = true;
   }
 
@@ -703,7 +710,21 @@ export class Scene {
       c.spread += (field.spread - c.spread) * lerpK(1.5, dtReal);
     }
 
-    const view = mode === "pre" ? "gate" : mode === "headon" ? "headon" : mode === "race" && !winnerDone ? this.view : "tv";
+    let view = mode === "pre" ? "gate" : mode === "headon" ? "headon" : mode === "race" && !winnerDone ? this.view : "tv";
+    let star = lead; // competidor que siguen las tomas cortas
+    if (mode === "race" && !winnerDone && lead) {
+      let idx = this.followIdx;
+      if (view === "auto") {
+        // el jinete de la cámara subjetiva cambia cada tanto
+        const shot = directorShot({ t, leadX: lead.x, antics: this.antics, fallback: (race.seed + Math.floor(t / 9)) % race.n });
+        view = shot.view;
+        idx = shot.idx;
+      }
+      if (idx != null && race.horses[idx] && (view === "close" || view === "side" || view === "jockey")) star = { h: race.horses[idx], x: posAt(race.horses[idx], t) };
+      // al cambiar de toma se corta en seco
+      const key = `${view}-${view === "tv" || view === "back" ? "" : idx}`;
+      if (key !== this.shot) { this.shot = key; this.snap = true; }
+    } else if (view === "auto") view = "tv";
     let want, look;
     if (view === "gate") {
       const span = (race.n - 1) * LANE;
@@ -712,10 +733,19 @@ export class Scene {
     } else if (view === "headon") {
       want = { s: DISTANCE + 13, off: c.off + 1.2, y: 1.9 };
       look = { s: DISTANCE - 10, off: c.off, y: 1.3 };
-    } else if (view === "close" && lead) {
-      const lo = this.offsetOf(lead.h.idx, t);
-      want = { s: lead.x + 4.2, off: lo + 6.2, y: 1.75 };
-      look = { s: lead.x - 1.6, off: lo, y: 1.25 };
+    } else if (view === "close" && star) {
+      const lo = this.offsetOf(star.h.idx, t), lift = this.liftOf(star.h.idx, t);
+      want = { s: star.x + 4.2, off: lo + 6.2, y: 1.75 + lift * 0.5 };
+      look = { s: star.x - 1.6, off: lo, y: 1.25 + lift };
+    } else if (view === "side" && star) {
+      const lo = this.offsetOf(star.h.idx, t), lift = this.liftOf(star.h.idx, t);
+      // algo en alto para mirar por encima de los que van por fuera
+      want = { s: star.x + 2.6, off: lo + 8.6 + lift * 1.4, y: 4.3 };
+      look = { s: star.x - 1.1, off: lo, y: 1.25 + lift * 0.85 };
+    } else if (view === "jockey" && star) {
+      const lo = this.offsetOf(star.h.idx, t), lift = this.liftOf(star.h.idx, t);
+      want = { s: star.x - 6.6, off: lo + 0.35, y: 4.3 + lift };
+      look = { s: star.x + 6, off: lo, y: 0.7 + lift };
     } else if (view === "back") {
       want = { s: c.s - 16, off: c.off + 9, y: 7 };
       look = { s: c.s + 4, off: c.off, y: 0.9 };
@@ -740,6 +770,8 @@ export class Scene {
     this.camLook = world(this.cl.s, this.cl.off, this.cl.y);
     this.camera.lookAt(this.camLook);
   }
+
+  liftOf(i, t) { return this.antics?.effect(i, t).lift ?? 0; }
 
   podiumCamera(dt) {
     this.podiumT += dt;
@@ -936,6 +968,8 @@ export class Scene {
     const L = this.camLook;
     this.sun.position.set(L.x + this.sunDir.x * 70, this.sunDir.y * 70, L.z + this.sunDir.z * 70);
     this.sun.target.position.set(L.x, 0, L.z);
+    this.fill.position.copy(this.camera.position);
+    this.fill.target.position.copy(L);
 
     this.renderer.render(this.scene, this.camera);
     this.drawOverlay(t, opts);

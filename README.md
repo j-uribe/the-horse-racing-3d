@@ -6,7 +6,7 @@ La carrera se transmite en 3D:
 
 - **Óvalo completo**: largada en la recta opuesta, curva y recta final frente a la tribuna, con laguna en el césped interior y cordillera alrededor.
 - **Caballos y jinetes 3D** armados por código (sin modelos externos). Se cierran hacia la baranda y abren por fuera para adelantar; es solo escenificación, el orden de llegada sigue siendo el sorteado.
-- **Tres cámaras** (Transmisión, Cerca y Aérea; teclas 1, 2 y 3) y nombres flotando sobre cada caballo.
+- **Cámaras** Director (automática), Transmisión, Cerca, Aérea y Jinete (teclas 1 a 5); tocar un nombre de la tabla hace que lo sigan.
 - **Repetición de la llegada** vista de frente y en cámara lenta (opcional).
 - **Podio** con los tres primeros, el ganador celebrando y papel picado.
 - **Público animado** que se levanta y salta en la recta final.
@@ -74,6 +74,7 @@ js/
   intro.js       fichas de la presentación
   antics-plan.js qué locuras pasan y cuándo (sale de la semilla)
   antics.js      su puesta en escena
+  director.js    cámara automática
   commentary.js  relator
   audio.js       sonido (Web Audio) y voz
 ```

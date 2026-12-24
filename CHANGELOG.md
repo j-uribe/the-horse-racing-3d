@@ -113,7 +113,28 @@ apagan con un clic bajo Monturas.
 
 **Pruébalo:** **Largar** y mirar el relato.
 
-**Commit:** `PENDING`
+**Commit:** `19235ac`
 
 ![Un cohete amarrado](docs/changelog/05-cohete.jpg)
 ![Perro invasor](docs/changelog/05-perro.jpg)
+
+---
+
+## 6. 🎬 Cámara "Director" y vista del jinete
+
+La transmisión ahora se dirige sola: alterna el plano general con tomas
+laterales, aéreas y **subjetivas desde el jinete**, y cuando pasa una locura
+corta en seco al afectado. En los últimos 230 metros vuelve al plano general
+para que la definición se vea limpia. Además se puede **tocar un nombre en la
+tabla de posiciones** para que las cámaras sigan a ese competidor. Se agregó una
+luz de relleno para que nada quede a contraluz.
+
+Botones bajo la pantalla (o teclas 1 a 5): Director, Transmisión, Cerca, Aérea,
+Jinete.
+
+**Pruébalo:** **Largar** y, en plena carrera, tocar tu nombre en la tabla.
+
+**Commit:** `PENDING`
+
+![El director corta a los globos](docs/changelog/06-director.jpg)
+![Desde la montura del jinete](docs/changelog/06-jinete.jpg)
