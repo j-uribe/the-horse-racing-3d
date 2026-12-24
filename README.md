@@ -28,7 +28,7 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 - **Sobrevuelo de apertura** y **presentación** de cada competidor con ficha de televisión (se saltan con un toque).
 - **Cámaras** Director (automática), Transmisión, Cerca, Aérea, Jinete y **Montado** (primera persona, entre las orejas; teclas 1 a 6); tocar un nombre de la tabla hace que lo sigan.
 - **Relato en vivo** en pantalla y, si quieres, por voz (Web Speech API); el relator nombra la montura y el accesorio de cada uno.
-- **Relatores a elección:** clásico, documental de naturaleza, telenovela, gol eufórico o la abuelita (también cambian el tono del relato por voz).
+- **Relatores a elección:** clásico, documental de naturaleza, telenovela, gol eufórico o la abuelita (también cambian el tono del relato por voz). Se eligen en **⚙️ Ajustes**, bajo la pantalla, junto con sonido, música e imagen.
 - **Estilos de imagen:** normal, cine mudo 1920, videojuego 8 bits o cinta VHS, cambiables a media carrera.
 - **La tribuna:** durante la carrera se puede aplaudir, celebrar o tirar zanahorias y tomates a la pantalla.
 - **Hinchada** con nombre propio, público que salta, pantalla gigante, fuegos artificiales y resplandor de luces.

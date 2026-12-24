@@ -577,4 +577,14 @@ los mundos. Es solo imagen: el orden, los tiempos y la llegada son los mismos.
 
 **Pruébalo:** marca **🎢 Pista loca** (o toca **🎲 Sorpréndeme**) y larga.
 
+**Commit:** `5fe7e91`
+
+## 37. ⚙️ Menos botones a la vista
+
+Nombres, sonido, música, relato, relator e imagen se guardan ahora en
+**⚙️ Ajustes**: bajo la pantalla quedan solo **Largar**, las cámaras y ese botón.
+En el panel, Pista loca, Locuras y Gran Premio van juntas en **Espectáculo**.
+
+**Pruébalo:** toca **⚙️ Ajustes**.
+
 **Commit:** `PENDING`
