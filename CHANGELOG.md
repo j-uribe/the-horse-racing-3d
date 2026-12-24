@@ -601,4 +601,18 @@ tres. Toque de clarín y a correr. Sale con la cámara **Director** (la de fábr
 **Pruébalo:** larga con la cámara Director; no pasa en todas las carreras, solo
 en las apretadas.
 
+**Commit:** `d18101d`
+
+## 39. 🦖 Un T-Rex suelto
+
+Con **Pista loca**, en la curva final brota un **T-Rex de trece metros** que
+persigue al pelotón: ruge, cada pisada levanta tierra y la cámara del director
+tiembla mirando hacia atrás. No alcanza a nadie ni cambia nada: al llegar a la
+recta final se planta y se queda mirando.
+
+![El T-Rex persiguiendo al pelotón](docs/changelog/39-trex.jpg)
+
+**Pruébalo:** marca **🎢 Pista loca**, deja la cámara **Director** y espera la
+curva final.
+
 **Commit:** `PENDING`

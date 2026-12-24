@@ -19,7 +19,7 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 - **Accesorios** (en *A elección*): corona, lentes, gorro de fiesta, capa, bigote, cadena de oro o moño.
 - **Fotos:** opcionalmente, cada participante lleva su foto en un medallón (se queda en el navegador).
 - **⚔️ Duelo final:** si llegan pegados a la meta, el tiempo se frena y entran los primeros planos al estilo anime (cámara Director).
-- **🎢 Pista loca** (opcional): un tirabuzón gigante, vallas y un aro en llamas. Es solo imagen: no cambia quién gana.
+- **🎢 Pista loca** (opcional): un tirabuzón gigante, vallas, un aro en llamas y un T-Rex que persigue al pelotón. Es solo imagen: no cambia quién gana.
 - **Locuras en carrera** (OVNI, cohete, globos, plátano, perro invasor…). Se pueden apagar.
 - **Gran Premio:** 3, 5 u 8 carreras, cada una en un mundo distinto, con puntos (10, 8, 6, 5, 4, 3, 2, 1), desempate por mejores puestos y copa. Todos tienen la misma probabilidad de ganarla. La tabla se pierde al recargar la página.
 - **Imprevistos opcionales:** lluvia, trastabillones, salida lenta, caballo desbocado y colapso (el que colapsa ya estaba sorteado último). Después de una carrera con lluvia sale el arcoíris sobre el podio.

@@ -14,6 +14,7 @@ import { createStands } from "./stands.js";
 import { renderPostcard } from "./postcard.js";
 import { planAntics } from "./antics-plan.js";
 import { COURSE } from "./obstacles.js";
+import { REX } from "./rex.js";
 import { createDuel, DUEL_SECONDS } from "./duel.js";
 import { LOOKS } from "./looks.js";
 import { NARRATORS } from "./narrators.js";
@@ -841,6 +842,7 @@ const STUNT_CALLS = [
   { at: COURSE.hurdles[0], text: "🚧 ¡Vallas! ¡A saltar se ha dicho!" },
   { at: COURSE.loop.from, text: "🎢 ¡El rizo! ¡Se van todos para arriba!" },
   { at: COURSE.ring.at - 18, text: "🔥 ¡El aro de fuego! ¡Que no se chamusque nadie!" },
+  { at: REX.from, text: "🦖 ¡UN T-REX! ¡Se escapó un T-Rex! ¡CORRAN!", roar: true },
   { at: COURSE.hurdles[2], text: "🚧 Últimas vallas antes de la recta final" },
 ];
 
@@ -850,7 +852,8 @@ function callStunts(t) {
   if (Math.max(...race.horses.map((h) => posAt(h, t))) < next.at) return;
   stuntsCalled++;
   ticker(next.text, 3);
-  sound.boing();
+  if (next.roar) { sound.animal("trex"); setTimeout(() => sound.animal("trex"), 1500); }
+  else sound.boing();
 }
 
 function surpriseMe() {

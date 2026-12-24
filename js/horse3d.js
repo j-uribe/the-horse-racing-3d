@@ -95,8 +95,10 @@ export function buildHorse(h) {
 
   // mandil (parches que envuelven el torso)
   const clothM = std("#ffffff", 0.75, { map: clothTexture(h.cloth, h.num) });
+  const gear = [];
   for (const geo of [CLOTH_L, CLOTH_R]) {
     const patch = mesh(inner, geo, clothM);
+    gear.push(patch);
     patch.castShadow = false;
     patch.position.set(...body.cloth.at); patch.scale.set(...body.cloth.size);
   }
@@ -109,7 +111,8 @@ export function buildHorse(h) {
   const reins = new THREE.LineSegments(reinGeo, new THREE.LineBasicMaterial({ color: "#1a120c" }));
   reins.frustumCulled = false; inner.add(reins);
 
-  return { ...body, ...rider, root, pivot, inner, reins, textures: [...rider.textures, clothM.map, ...(body.textures ?? [])] };
+  return { ...body, ...rider, root, pivot, inner, reins, gear: [...gear, seat, reins], // lo que sobra si va suelto
+     textures: [...rider.textures, clothM.map, ...(body.textures ?? [])] };
 }
 
 export function disposeHorse(H) {

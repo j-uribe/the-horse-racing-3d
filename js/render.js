@@ -5,6 +5,7 @@ import { Glow } from "./glow.js";
 import { LOOKS } from "./looks.js";
 import { faceImage } from "./faces.js";
 import { COURSE, warp } from "./obstacles.js";
+import { REX, buildRex, poseRex } from "./rex.js";
 import { buildCourse, onPath, alignTo } from "./course.js";
 import { createRainbow } from "./rainbow.js";
 import { accessorize } from "./accessories.js";
@@ -676,6 +677,7 @@ export class Scene {
     this.antics?.dispose();
     this.antics = null;
     for (const H of this.horses) { this.scene.remove(H.root); disposeHorse(H); }
+    if (this.rex) { this.scene.remove(this.rex.root); disposeHorse(this.rex); this.rex = null; }
     const mounts = resolveMounts(race), worn = resolveAccessories(race);
     this.horses = race.horses.map((h) => {
       const H = buildHorse({ ...h, mount: mounts[h.idx] });
@@ -684,6 +686,7 @@ export class Scene {
       this.scene.add(H.root);
       return H;
     });
+    if (race.cfg?.stunts) { this.rex = buildRex(race.horses[0]); this.scene.add(this.rex.root); }
     this.lanes = planLanes(race);
     this.course.group.visible = this.stunts = !!race.cfg?.stunts;
     if (race.cfg?.antics) this.antics = new Antics(this.scene, race, this.horses, (i, t) => this.offsetOf(i, t));
@@ -863,6 +866,11 @@ export class Scene {
       // desde adelante, a ras de pista: vienen atravesando las llamas
       want = { s: COURSE.ring.at + 27, off: RAIL_OUT / 2 - 3, y: 3.4 };
       look = { s: COURSE.ring.at, off: RAIL_OUT / 2, y: 4.8 };
+    } else if (view === "rex") {
+      // delante del pelotón mirando atrás: el T-Rex llena el cielo y la cámara tiembla
+      const rex = this.rexAt(t);
+      want = { s: rex.lead + 15, off: RAIL_OUT + 1, y: 4.2 + Math.sin(this.time * 15.7) * 0.14 };
+      look = { s: (rex.lead + rex.s) / 2 - 2, off: RAIL_OUT / 2, y: 5.2 };
     } else if (view === "close" && star) {
       const lo = this.offsetOf(star.h.idx, t), lift = this.liftOf(star.h.idx, t);
       want = { s: star.x + 4.2, off: lo + 6.2, y: 1.75 + lift * 0.5 };
@@ -895,7 +903,7 @@ export class Scene {
       want = { s: c.s + 1.2, off: c.off + d, y };
       look = { s: c.s + 0.3, off: c.off, y: y - d * 0.118 };
     }
-    if (this.snap || ["tv", "gate", "headon", "loop", "ring"].includes(view)) {
+    if (this.snap || ["tv", "gate", "headon", "loop", "ring", "rex"].includes(view)) {
       Object.assign(this.cw, want); Object.assign(this.cl, look);
       this.snap = false;
     } else {
@@ -942,6 +950,27 @@ export class Scene {
     this.camera.lookAt(this.camLook);
   }
 
+  // dónde va el T-Rex en el instante t: detrás del último, hasta plantarse antes de la recta
+  rexAt(t) {
+    const running = this.race.horses.filter((h) => !(h.collapse && t > h.collapse.t)).map((h) => posAt(h, t) - NOSE);
+    const lead = Math.max(...running), s = Math.min(Math.min(...running) - REX.gap, REX.until);
+    return { lead, s, born: smooth(REX.from, REX.from + 24, lead) };
+  }
+
+  chase(t, mode) {
+    if (!this.rex) return;
+    const { s, born } = this.rexAt(t);
+    const { root } = this.rex;
+    root.visible = born > 0 && (mode === "race" || mode === "photo" || mode === "headon");
+    if (!root.visible) return;
+    const off = RAIL_OUT / 2, p = trackXZ(s, off), standing = s >= REX.until;
+    const phase = poseRex(this.rex, { time: this.time, born, standing });
+    root.position.set(p.x, 0, p.z);
+    root.rotation.y = headingAngle(s);
+    // cada pisada levanta tierra
+    if (!standing && phase % 0.5 < 0.07) this.emitDirt(s + 1, off + (phase < 0.5 ? 1.5 : -1.5), 26);
+  }
+
   // planos propios de la pista loca: el rizo mientras haya gente, el aro al cruzarlo
   setPiece(t) {
     if (this.view === "pov") return null;
@@ -949,8 +978,10 @@ export class Scene {
     const running = this.race.horses.filter((h) => !(h.collapse && t > h.collapse.t)).map((h) => posAt(h, t) - NOSE).sort((a, b) => b - a);
     const lead = running[0], pack = running[Math.floor(running.length * 0.7)];
     if (lead > from - 16 && pack < from + length) return "loop";
+    if (this.view !== "auto" && this.view !== "tv") return null;
     const { at } = COURSE.ring;
-    return (this.view === "auto" || this.view === "tv") && lead > at - 16 && lead < at + 17 ? "ring" : null;
+    if (lead > at - 16 && lead < at + 17) return "ring";
+    return lead > REX.from + 8 && lead < REX.from + 100 ? "rex" : null;
   }
 
   zoomLens(k) {
@@ -1025,6 +1056,15 @@ export class Scene {
   }
 
   // ---- partículas --------------------------------------------------------------
+  // terrones que saltan bajo una pisada gigante
+  emitDirt(s, off, count) {
+    const p = trackXZ(s, off), f = railFrame(s);
+    for (let j = 0; j < count && this.particles.length < MAX_PARTICLES - 8; j++) {
+      const lat = (Math.random() - 0.5) * 9, fw = (Math.random() - 0.3) * 8;
+      this.particles.push({ x: p.x, z: p.z, y: 0.1, vx: f.hx * fw + f.nx * lat, vz: f.hz * fw + f.nz * lat, vy: 3 + Math.random() * 6, life: 1, c: Math.random() < 0.6 ? "#3f5a22" : "#5b4a2c", s: 0.14 + Math.random() * 0.2, r: Math.random() * TAU });
+    }
+  }
+
   updateParticles(t, dt, rain) {
     const race = this.race;
     const clods = this.world.def.clods;
@@ -1188,6 +1228,7 @@ export class Scene {
     this.updateCrowd(this.time);
     this.updateFans(t, opts.mode === "pre");
     if (this.stunts) this.course.update(this.time);
+    this.chase(t, opts.mode);
     this.fireworks.update(opts.photo ? 0 : dtReal);
     this.waveFlags(this.time);
     this.photoPlane.visible = !!opts.photo;
