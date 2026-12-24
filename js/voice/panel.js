@@ -10,8 +10,9 @@ const metered = () => !!(navigator.connection?.saveData || navigator.connection?
 export function createVoicePanel({ neural, system, announcer, sound, isBusy, narrator, names, onReady }) {
   const switches = [$("opt-voice"), $("opt-voice-bar")];
   const status = $("voice-status"), text = $("voice-status-text"), bar = $("voice-progress"), action = $("voice-action");
-  let size = 0, stored = false, was = neural.state;
+  let size = 0, missing = null, was = neural.state;
   neural.size().then((bytes) => { size = bytes; update(); });
+  const count = () => neural.missing().then((bytes) => { missing = bytes; update(); return bytes; });
 
   function update() {
     const on = announcer.enabled, state = neural.state;
@@ -19,9 +20,10 @@ export function createVoicePanel({ neural, system, announcer, sound, isBusy, nar
     bar.hidden = state !== "loading" || neural.progress >= 1;
     bar.value = neural.progress;
     action.hidden = state === "ready" || neural.unfit;
-    action.textContent = state === "loading" ? "Cancelar" : stored ? "Activar voz neuronal" : `Descargar ${megas(size)}`;
+    const stored = missing === 0, partial = missing > 0 && missing < size;
+    action.textContent = state === "loading" ? "Cancelar" : stored ? "Activar voz neuronal" : partial ? `Seguir: faltan ${megas(missing)}` : `Descargar ${megas(size)}`;
     if (state === "ready") {
-      stored = true;
+      missing = 0;
       text.textContent = "Voz neuronal lista. Se genera en este equipo.";
     } else if (state === "loading") {
       text.textContent = neural.progress >= 1 ? "Preparando la voz neuronal…" : `Descargando voz neuronal: ${Math.round(neural.progress * 100)} % de ${megas(size)}. Mientras, voz del sistema.`;
@@ -29,10 +31,12 @@ export function createVoicePanel({ neural, system, announcer, sound, isBusy, nar
       const fallback = system.ok ? "Se usa la voz del sistema." : "Este navegador no tiene voz del sistema.";
       const offer = stored ? "La voz neuronal ya está guardada." : `Voz neuronal opcional: ${megas(size)}, una sola vez.`;
       const warning = !stored && metered() ? " Estás con datos móviles o ahorro de datos: mejor con Wi-Fi." : "";
-      text.textContent = neural.message ? `${neural.message} ${fallback}` : `${offer} ${on ? fallback : ""}${warning}`.trim();
+      text.textContent = neural.message ? `${neural.message} ${fallback}` : [offer, on ? fallback : "", warning.trim()].filter(Boolean).join(" ");
     }
     if (state === "ready" && was !== "ready") onReady();
+    const ended = was === "loading" && state === "off";
     was = state;
+    if (ended) count(); // lo que alcanzó a bajar ya no se vuelve a pedir
   }
 
   function setVoice(on) {
@@ -59,7 +63,7 @@ export function createVoicePanel({ neural, system, announcer, sound, isBusy, nar
     setVoice(box.checked);
     if (!box.checked) return;
     // lo ya descargado se carga solo; lo demás espera al botón
-    if (stored) neural.enable();
+    if (missing === 0) neural.enable();
     else sample();
   }));
   action.addEventListener("click", () => {
@@ -75,11 +79,7 @@ export function createVoicePanel({ neural, system, announcer, sound, isBusy, nar
 
   // segunda visita: solo se carga sola si ya está entera en el equipo
   setVoice(read("thr-voice") === "1");
-  neural.isStored().then((yes) => {
-    stored = yes;
-    update();
-    if (yes && announcer.enabled) neural.enable();
-  });
+  count().then((bytes) => { if (bytes === 0 && announcer.enabled) neural.enable(); });
 
   return { update, sample };
 }

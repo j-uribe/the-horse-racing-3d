@@ -2,12 +2,13 @@
 // sigue donde quedó.
 import { CACHE, PART, partCount, partKey } from "./model.js";
 
-/** ¿Están guardados todos los trozos de todos los archivos? */
-export async function isStored(files) {
-  if (!("caches" in globalThis)) return false;
-  const cache = await caches.open(CACHE);
-  const keys = new Set((await cache.keys()).map((r) => r.url));
-  return Object.values(files).every((f) => Array.from({ length: partCount(f) }, (_, i) => partKey(f, i)).every((k) => keys.has(k)));
+/** Cuántos bytes faltan por bajar: 0 si todos los trozos están guardados. */
+export async function missingBytes(files) {
+  const all = Object.values(files);
+  const cache = "caches" in globalThis ? await caches.open(CACHE).catch(() => null) : null;
+  const keys = new Set((await cache?.keys())?.map((r) => r.url));
+  const size = (file, i) => Math.min(PART, file.bytes - i * PART);
+  return all.reduce((sum, f) => sum + Array.from({ length: partCount(f) }, (_, i) => (keys.has(partKey(f, i)) ? 0 : size(f, i))).reduce((a, b) => a + b, 0), 0);
 }
 
 async function fetchPart(file, i, signal) {

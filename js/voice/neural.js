@@ -1,7 +1,7 @@
 // Voz neuronal vista desde el juego: descarga, estado y una cola de síntesis en
 // la que lo más urgente pasa primero.
 import { manifest, totalBytes } from "./model.js";
-import { isStored } from "./download.js";
+import { missingBytes } from "./download.js";
 
 const BUSY_FLAG = "thr-voice-loading"; // si la pestaña muere cargando, no se insiste
 const KEEP = 400; // frases sintetizadas que se guardan en memoria
@@ -49,7 +49,7 @@ export class NeuralVoice {
 
   async size() { return totalBytes(await detectBackend()); }
 
-  async isStored() { return isStored(manifest(await detectBackend())); }
+  async missing() { return missingBytes(manifest(await detectBackend())); }
 
   async enable() {
     if (this.state === "loading" || this.ready) return;
