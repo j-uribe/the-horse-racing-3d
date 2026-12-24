@@ -1,5 +1,6 @@
 // Paisaje alrededor del óvalo: cordillera, arboledas, macizos de flores y banderas.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import { DISTANCE } from "./race.js";
 import { LOOP, CENTER, RAIL_OUT, trackXZ } from "./track.js";
 import { mulberry32 } from "./rng.js";
 
@@ -52,12 +53,15 @@ function mountainRing(rnd, { radius, depth, height, snowLine, low, rock, snow })
   return flat;
 }
 
-export function buildMountains(scene) {
+const CORDILLERA = [
+  { radius: 1500, depth: 420, height: 430, snowLine: 0.55, low: "#7b8da6", rock: "#8c93a6", snow: "#f4f6fb" },
+  { radius: 1120, depth: 260, height: 170, snowLine: 2, low: "#5f7a55", rock: "#8b8473", snow: "#ffffff" },
+];
+
+export function buildMountains(scene, layers = CORDILLERA) {
   const rnd = mulberry32(48271);
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, fog: false, side: THREE.DoubleSide });
-  const far = mountainRing(rnd, { radius: 1500, depth: 420, height: 430, snowLine: 0.55, low: "#7b8da6", rock: "#8c93a6", snow: "#f4f6fb" });
-  const near = mountainRing(rnd, { radius: 1120, depth: 260, height: 170, snowLine: 2, low: "#5f7a55", rock: "#8b8473", snow: "#ffffff" });
-  scene.add(new THREE.Mesh(far, material), new THREE.Mesh(near, material));
+  for (const layer of layers) scene.add(new THREE.Mesh(mountainRing(rnd, layer), material));
   return material;
 }
 
@@ -86,35 +90,27 @@ const SPECIES = [
   { name: "pine", trunk: 0.7, y: 1.85, sx: 0.85, sy: 1.6, colors: ["#24523a", "#2c6040", "#1f4a33"] },
 ];
 
-/** forbidden(s, off, x, z) marca los lugares donde no puede haber árboles. */
-export function buildTrees(scene, forbidden) {
+export function buildTrees(scene, palette = {}) {
   const rnd = mulberry32(11);
-  const N = 620;
-  const spots = [];
-  let guard = 0;
-  while (spots.length < N && guard++ < 30000) {
-    const s = rnd() * LOOP;
-    const inside = rnd() < 0.14;
-    const off = inside ? -8 - rnd() * 52 : RAIL_OUT + 26 + rnd() * 170;
-    const p = trackXZ(s, off);
-    if (forbidden(s, off, p.x, p.z)) continue;
+  const species = SPECIES.map((sp, i) => ({ ...sp, colors: palette.colors?.[i] ?? sp.colors }));
+  const spots = scatter(rnd, palette.count ?? 620).map((spot) => {
     // afuera, los álamos forman cortinas; adentro solo árboles bajos sueltos
-    const row = Math.sin(s * 0.021) > 0.55;
-    const kind = inside ? 0 : row && off > RAIL_OUT + 40 ? 1 : rnd() < 0.34 ? 2 : 0;
-    spots.push({ x: p.x, z: p.z, kind, size: (inside ? 1.1 : 1.7) + rnd() * 1.7, shade: rnd(), turn: rnd() * TAU });
-  }
+    const row = Math.sin(spot.s * 0.021) > 0.55;
+    const kind = spot.inside ? 0 : row && spot.off > RAIL_OUT + 40 ? 1 : rnd() < 0.34 ? 2 : 0;
+    return { ...spot, kind, size: (spot.inside ? 1.1 : 1.7) + rnd() * 1.7 };
+  });
 
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new V3(), P = new V3(), C = new THREE.Color();
   const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.24, 1, 6), new THREE.MeshStandardMaterial({ color: "#4a3626", roughness: 1 }), spots.length);
   spots.forEach((t, i) => {
-    const h = SPECIES[t.kind].trunk * t.size;
+    const h = species[t.kind].trunk * t.size;
     trunks.setMatrixAt(i, M.compose(P.set(t.x, h / 2, t.z), Q.identity(), S.set(0.75, h, 0.75)));
   });
   scene.add(trunks);
 
   const geos = [crownGeometry(rnd, 2, 0.34), crownGeometry(rnd, 2, 0.16), pineGeometry()];
   const leaves = new THREE.MeshStandardMaterial({ roughness: 1, vertexColors: true, flatShading: true });
-  SPECIES.forEach((sp, kind) => {
+  species.forEach((sp, kind) => {
     const list = spots.filter((t) => t.kind === kind);
     const crowns = new THREE.InstancedMesh(geos[kind], leaves, list.length);
     list.forEach((t, i) => {
@@ -127,8 +123,48 @@ export function buildTrees(scene, forbidden) {
   });
 }
 
+// zonas que deben quedar despejadas: tribuna, laguna y podio
+const STAND_FROM = DISTANCE - 250, STAND_TO = DISTANCE + 75;
+export const LAKE = { x: CENTER.x - 40, z: CENTER.z, rx: 62, rz: 22 };
+const PODIUM_SPOT = trackXZ(DISTANCE + 14, -32);
+function blocked(s, off, x, z) {
+  if (off >= 0) return s > STAND_FROM && s < STAND_TO && off < RAIL_OUT + 75;
+  return ((x - LAKE.x) / (LAKE.rx + 12)) ** 2 + ((z - LAKE.z) / (LAKE.rz + 10)) ** 2 < 1
+    || Math.hypot(x - PODIUM_SPOT.x, z - PODIUM_SPOT.z) < 30;
+}
+
+/** Lugares al azar (deterministas) para sembrar objetos fuera de la pista. */
+export function scatter(rnd, count, { insideShare = 0.14, near = 26, reach = 170 } = {}) {
+  const spots = [];
+  let guard = 0;
+  while (spots.length < count && guard++ < count * 50) {
+    const s = rnd() * LOOP;
+    const inside = rnd() < insideShare;
+    const off = inside ? -8 - rnd() * 52 : RAIL_OUT + near + rnd() * reach;
+    const p = trackXZ(s, off);
+    if (blocked(s, off, p.x, p.z)) continue;
+    spots.push({ s, off, inside, x: p.x, z: p.z, shade: rnd(), turn: rnd() * TAU });
+  }
+  return spots;
+}
+
+/** InstancedMesh a partir de una lista de {x, y, z, sx, sy, sz, turn, color}. */
+export function instances(parent, geometry, material, items, shadows = true) {
+  const mesh = new THREE.InstancedMesh(geometry, material, items.length);
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new V3(), P = new V3(), C = new THREE.Color();
+  items.forEach((it, i) => {
+    Q.setFromAxisAngle(UP, it.turn ?? 0);
+    const sx = it.sx ?? 1;
+    mesh.setMatrixAt(i, M.compose(P.set(it.x, it.y ?? 0, it.z), Q, S.set(sx, it.sy ?? sx, it.sz ?? sx)));
+    if (it.color) mesh.setColorAt(i, C.set(it.color));
+  });
+  mesh.castShadow = shadows;
+  parent.add(mesh);
+  return mesh;
+}
+
 // pino: tres conos encimados, en una sola geometría
-function pineGeometry() {
+export function pineGeometry() {
   const tiers = [[1, 0.9, -0.45], [0.78, 0.8, 0.05], [0.52, 0.75, 0.55]];
   const pos = [], colors = [];
   for (const [r, h, y] of tiers) {
@@ -149,9 +185,8 @@ function pineGeometry() {
 }
 
 // macizos de flores en el césped interior, junto al seto de la baranda
-export function buildFlowerBeds(scene) {
+export function buildFlowerBeds(scene, tones = ["#e5484d", "#f4c542", "#f7f3e8", "#b86adf", "#ff8a3d"], leaf = "#3f7a32") {
   const rnd = mulberry32(2024);
-  const tones = ["#e5484d", "#f4c542", "#f7f3e8", "#b86adf", "#ff8a3d"];
   const beds = 26, per = 70;
   const flowers = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.16, 0), new THREE.MeshStandardMaterial({ roughness: 0.8 }), beds * per);
   const M = new THREE.Matrix4(), C = new THREE.Color();
@@ -162,7 +197,7 @@ export function buildFlowerBeds(scene) {
       const u = rnd() * 2 - 1, v = rnd() * 2 - 1;
       const p = trackXZ(s0 + u * 6, -5.2 + v * 1.3 * Math.sqrt(1 - u * u));
       flowers.setMatrixAt(b * per + i, M.makeTranslation(p.x, 0.12 + rnd() * 0.14, p.z));
-      flowers.setColorAt(b * per + i, C.set(rnd() < 0.82 ? tone : "#3f7a32"));
+      flowers.setColorAt(b * per + i, C.set(rnd() < 0.82 ? tone : leaf));
     }
   }
   scene.add(flowers);

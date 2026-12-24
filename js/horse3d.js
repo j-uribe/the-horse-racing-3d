@@ -224,7 +224,7 @@ export function disposeHorse(H) {
   H.root.traverse((o) => {
     if (!o.isMesh && !o.isLineSegments) return;
     if (o.isLineSegments) o.geometry.dispose();
-    if (!SHARED_MATS.has(o.material)) o.material.dispose();
+    if (!SHARED_MATS.has(o.material) && !o.material.userData.shared) o.material.dispose();
   });
   H.textures.forEach((t) => t.dispose());
 }

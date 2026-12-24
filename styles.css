@@ -249,3 +249,15 @@ select option { color: #111; }
 .results.side .results-card { width: min(440px, 46%); }
 .btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
 #hour { margin-bottom: 12px; }
+
+/* ---------- mundos ---------- */
+.worlds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.worlds button {
+  display: flex; align-items: center; gap: 8px; text-align: left; font-size: 13px; padding: 8px 10px;
+  background: rgba(0,0,0,0.22); color: var(--ivory-2); border: 1px solid rgba(245,239,224,0.18); border-radius: 8px;
+}
+.worlds button span { font-size: 18px; line-height: 1; }
+.worlds button:hover { border-color: var(--gold); }
+.worlds button[aria-pressed="true"] { background: rgba(201,165,75,0.24); border-color: var(--gold); color: var(--ivory); font-weight: 700; }
+.worlds button:last-child:nth-child(odd) { grid-column: 1 / -1; justify-content: center; }
+.panel.locked .worlds { opacity: 0.55; pointer-events: none; }

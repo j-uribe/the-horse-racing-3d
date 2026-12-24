@@ -1,7 +1,8 @@
 import { createRace, DISTANCE, LENGTH_M, posAt, speedAt, marginText } from "./race.js";
 import { newSeed } from "./rng.js";
 import { Scene, HOURS } from "./render.js";
-import { parseShare, shareParams, resolveHour } from "./share.js";
+import { parseShare, shareParams, resolveHour, resolveWorld } from "./share.js";
+import { WORLDS } from "./worlds/index.js";
 import { Recorder } from "./recorder.js";
 import { Commentator } from "./commentary.js";
 import { Sound, Voice } from "./audio.js";
@@ -53,6 +54,29 @@ function getEvents() {
   const v = (id) => ($(`ev-${id}`).checked ? parseFloat($(`ev-${id}-p`).value) : 0);
   return { rain: v("rain"), incidents: v("inc"), bolter: v("bolt"), collapse: v("col") };
 }
+
+// ---------------------------------------------------------------- selector de mundo
+let worldChoice = "classic";
+function pickWorld(key) {
+  worldChoice = key === "random" || WORLDS[key] ? key : "classic";
+  $("worlds").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.world === worldChoice)));
+}
+
+function buildWorldPicker() {
+  const options = [...Object.values(WORLDS), { key: "random", label: "Sorpresa", icon: "🎲" }];
+  $("worlds").innerHTML = options.map((w) => `<button type="button" data-world="${w.key}"><span aria-hidden="true">${w.icon}</span>${w.label}</button>`).join("");
+  $("worlds").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-world]");
+    if (!b || isBusy()) return;
+    pickWorld(b.dataset.world);
+    shared = null;
+    try { localStorage.setItem("thr-world", worldChoice); } catch {}
+    if (mode === "podium") { mode = "idle"; $("results").hidden = true; $("idle").hidden = false; }
+    if (mode === "idle") buildPreview();
+  });
+}
+
+function worldOf(r) { return WORLDS[resolveWorld(r)]; }
 
 function updateNamesHint() {
   const raw = $("names").value.split(/[\n;,]+/).map((s) => s.trim()).filter(Boolean);
@@ -126,16 +150,19 @@ function updateBoard(t) {
   else if (lead.x >= DISTANCE) dist = "Llegada";
   else dist = `Faltan ${Math.max(10, Math.ceil((DISTANCE - lead.x) / 10) * 10)} m`;
   $("badge-dist").textContent = dist;
-  $("badge-info").textContent = `${DISTANCE} m · Pasto · ${race.rain ? "Pista pesada" : "Pista ligera"} · ${HOURS[resolveHour(race)].label} · ${race.n} competidores`;
+  const world = worldOf(race);
+  $("badge-info").textContent = `${DISTANCE} m · ${world.surface} · ${trackState(race)} · ${HOURS[resolveHour(race)].label} · ${race.n} competidores`;
 }
 
 // ---------------------------------------------------------------- carrera
+const trackState = (r) => (r.rain ? worldOf(r).weather ?? "Pista pesada" : "Pista ligera");
+
 function buildPreview() {
   const names = parseNames();
   if (names.length < 2) return;
   race = createRace({ names, seed: 1, duration: 30, events: {} });
   const hour = $("hour").value;
-  race.cfg = { hour: hour === "random" ? "day" : hour };
+  race.cfg = { hour: hour === "random" ? "day" : hour, world: worldChoice === "random" ? "classic" : worldChoice };
   scene.reset(race);
   updateBoard(0);
 }
@@ -148,17 +175,18 @@ function startRace(seed, cfg) {
   const lastZoom = cfg?.lastZoom ?? $("opt-last").checked;
   const hour = cfg?.hour ?? $("hour").value;
   const finishReplay = cfg?.finishReplay ?? $("opt-finish").checked;
+  const world = cfg?.world ?? worldChoice;
 
   sound.init();
   sound.setMuted(!$("opt-sound").checked);
   voice.stop();
 
   race = createRace({ names, seed, duration, events });
-  race.cfg = { names, duration, events, lastZoom, hour, finishReplay };
+  race.cfg = { names, duration, events, lastZoom, hour, finishReplay, world };
   recorder.cancel(); recStarted = false; resultsShown = false;
   $("btn-video").disabled = true;
   scene.reset(race);
-  comm = new Commentator(race);
+  comm = new Commentator(race, worldOf(race));
 
   mode = "pre"; modeT = 0; raceT = 0; timeScale = 1;
   winnerCalled = false; closeCalled = false; announced = false; lastDecided = false; lastAnnounced = false;
@@ -296,7 +324,7 @@ function showResults() {
     return `<li style="animation-delay:${k * 0.07}s"><span class="place">${k + 1}°</span>${clothHTML(h)}<span class="rname">${esc(h.name)}</span><span class="rmargin">${m}</span></li>`;
   });
   $("results-list").innerHTML = rows.join("");
-  $("seed-line").textContent = `Carrera n.º ${race.seed.toString(36).toUpperCase()} · ${race.rain ? "pista pesada" : "pista ligera"}`;
+  $("seed-line").textContent = `Carrera n.º ${race.seed.toString(36).toUpperCase()} · ${trackState(race).toLowerCase()}`;
   $("results").hidden = false;
 }
 
@@ -508,6 +536,7 @@ function loadShared() {
   $("duration").value = String(cfg.duration);
   $("opt-last").checked = cfg.lastZoom;
   $("hour").value = cfg.hour;
+  pickWorld(cfg.world);
   $("opt-finish").checked = cfg.finishReplay;
   shared = link;
   $("idle-note").textContent = "Carrera compartida: presiona Largar para verla exactamente como fue.";
@@ -515,6 +544,8 @@ function loadShared() {
 }
 
 function init() {
+  buildWorldPicker();
+  try { pickWorld(localStorage.getItem("thr-world") || "classic"); } catch { pickWorld("classic"); }
   if (!loadShared()) {
     let saved = null;
     try { saved = localStorage.getItem(STORE_KEY); } catch {}

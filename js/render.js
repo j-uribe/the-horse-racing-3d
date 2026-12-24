@@ -5,8 +5,11 @@ import { buildHorse, poseHorse, disposeHorse, NOSE } from "./horse3d.js";
 import { DISTANCE, posAt, speedAt } from "./race.js";
 import { R, LOOP, CENTER, LANE, laneOffset, RAIL_OUT, railFrame, trackXZ, headingAngle } from "./track.js";
 import { planLanes } from "./lanes.js";
-import { resolveHour } from "./share.js";
-import { buildMountains, buildTrees, buildFlowerBeds, buildFlags } from "./scenery.js";
+import { resolveHour, resolveWorld } from "./share.js";
+import { buildFlags } from "./scenery.js";
+import { WORLDS } from "./worlds/index.js";
+import { speckle } from "./worlds/common.js";
+import { dress } from "./outfits.js";
 
 const TAU = Math.PI * 2;
 const smooth = (a, b, x) => {
@@ -122,18 +125,19 @@ export class Scene {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(FOV, 16 / 9, 0.1, 4000);
     this.skies = new Map();
+    this.worlds = new Map();
 
     this.buildLights();
     this.buildGround();
     this.buildRails();
     this.buildMarkers();
     this.buildStand();
-    this.buildScenery();
+    this.buildSky();
     this.buildLamps();
     this.buildPodium();
     this.buildEffects();
     this.buildMiniMap();
-    this.setEnvironment("day", false);
+    this.setEnvironment("day", false, "classic");
     this.resize();
   }
 
@@ -151,42 +155,18 @@ export class Scene {
 
   buildGround() {
     const s = this.scene;
-    const rough = canvasTex(256, 256, (g, w, h) => {
-      g.fillStyle = "#4b7130"; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 4000; i++) {
-        g.fillStyle = `rgba(${20 + Math.random() * 50},${50 + Math.random() * 60},${10 + Math.random() * 20},.3)`;
-        g.fillRect(Math.random() * w, Math.random() * h, 3, 3);
-      }
-    }, [200, 200]);
-    this.groundMat = new THREE.MeshStandardMaterial({ map: rough, roughness: 1 });
+    this.groundMat = new THREE.MeshStandardMaterial({ roughness: 1 });
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), this.groundMat);
     ground.rotation.x = -Math.PI / 2; ground.position.set(CENTER.x, 0, CENTER.z);
     ground.receiveShadow = true; s.add(ground);
 
-    // pasto de la pista con franjas de corte de 7 m
-    const turf = canvasTex(256, 256, (g, w, h) => {
-      g.fillStyle = "#64923f"; g.fillRect(0, 0, w, h);
-      g.fillStyle = "#72a249"; g.fillRect(0, 0, w / 2, h);
-      for (let i = 0; i < 3000; i++) {
-        g.fillStyle = `rgba(${30 + Math.random() * 40},${70 + Math.random() * 60},${15 + Math.random() * 25},.22)`;
-        g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
-      }
-    });
-    turf.wrapS = turf.wrapT = THREE.RepeatWrapping;
-    this.turfMat = new THREE.MeshStandardMaterial({ map: turf, roughness: 0.95, side: THREE.DoubleSide });
+    this.turfMat = new THREE.MeshStandardMaterial({ roughness: 0.95, side: THREE.DoubleSide });
     const track = new THREE.Mesh(stripGeometry(-0.4, RAIL_OUT + 0.4, 0.01, 14), this.turfMat);
     track.receiveShadow = true; s.add(track);
 
-    const wear = new THREE.Mesh(stripGeometry(0.4, 2.2, 0.015, 14),
-      new THREE.MeshStandardMaterial({ color: "#8a7a4c", roughness: 1, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }));
+    this.wearMat = new THREE.MeshStandardMaterial({ color: "#8a7a4c", roughness: 1, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide });
+    const wear = new THREE.Mesh(stripGeometry(0.4, 2.2, 0.015, 14), this.wearMat);
     wear.receiveShadow = true; s.add(wear);
-
-    // laguna del césped interior
-    const sand = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshStandardMaterial({ color: "#b9a47a", roughness: 1 }));
-    sand.rotation.x = -Math.PI / 2; sand.scale.set(66, 25, 1); sand.position.set(CENTER.x - 40, 0.02, CENTER.z); s.add(sand);
-    const water = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshStandardMaterial({ color: "#3f6f8a", roughness: 0.12, metalness: 0.2 }));
-    water.rotation.x = -Math.PI / 2; water.scale.set(62, 22, 1); water.position.set(CENTER.x - 40, 0.04, CENTER.z);
-    water.receiveShadow = true; s.add(water);
   }
 
   buildRails() {
@@ -195,7 +175,9 @@ export class Scene {
     const gap = 2.5, per = Math.floor(LOOP / gap);
     const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 1.0, 0.08), white, per * 2);
     const bars = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 8), white, per * 2);
-    const hedge = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "#37552f", roughness: 1 }), per);
+    this.railMat = white;
+    this.hedgeMat = new THREE.MeshStandardMaterial({ color: "#37552f", roughness: 1 });
+    const hedge = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), this.hedgeMat, per);
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new V3(1, 1, 1), P = new V3(), E = new THREE.Euler();
     const UP = new V3(0, 1, 0), D = new V3();
     let k = 0;
@@ -267,7 +249,7 @@ export class Scene {
     // tribuna por fuera de la recta final, frente a la meta
     const g = placeOnTrack(new THREE.Group(), (STAND_S0 + STAND_S1) / 2, 0);
     const len = STAND_S1 - STAND_S0, z0 = STAND_Z0, TIERS = 9;
-    const concrete = new THREE.MeshStandardMaterial({ color: "#e7e1d2", roughness: 0.9 });
+    const concrete = (this.concreteMat = new THREE.MeshStandardMaterial({ color: "#e7e1d2", roughness: 0.9 }));
     for (let k = 0; k < TIERS; k++) {
       const top = 0.9 * (k + 1);
       const step = new THREE.Mesh(new THREE.BoxGeometry(len, top, 1.4), concrete);
@@ -275,7 +257,8 @@ export class Scene {
     }
     const back = new THREE.Mesh(new THREE.BoxGeometry(len, 13, 0.6), concrete);
     back.position.set(0, 6.5, z0 + TIERS * 1.4); back.castShadow = true; g.add(back);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(len + 4, 0.35, 17), new THREE.MeshStandardMaterial({ color: "#1f4a34", roughness: 0.7 }));
+    this.roofMat = new THREE.MeshStandardMaterial({ color: "#1f4a34", roughness: 0.7 });
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(len + 4, 0.35, 17), this.roofMat);
     roof.position.set(0, 13.4, z0 + 5.6); roof.rotation.x = 0.06; roof.castShadow = true; g.add(roof);
     const trim = new THREE.Mesh(new THREE.BoxGeometry(len + 4, 0.7, 0.2), new THREE.MeshStandardMaterial({ color: "#c9a54b", roughness: 0.5 }));
     trim.position.set(0, 12.9, z0 - 2.9); g.add(trim);
@@ -331,15 +314,10 @@ export class Scene {
     bodies.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = true;
   }
 
-  buildScenery() {
+  buildSky() {
     const s = this.scene;
-    const lake = { x: CENTER.x - 40, z: CENTER.z };
-    const podium = trackXZ(PODIUM_S, PODIUM_OFF);
-    buildTrees(s, (sAt, off, x, z) => off < 0
-      ? ((x - lake.x) / 74) ** 2 + ((z - lake.z) / 32) ** 2 < 1 || Math.hypot(x - podium.x, z - podium.z) < 30
-      : sAt > STAND_S0 - 30 && sAt < STAND_S1 + 30 && off < RAIL_OUT + 75);
-    buildFlowerBeds(s);
-    this.mountainMat = buildMountains(s);
+    this.clouds = new THREE.Group();
+    s.add(this.clouds);
     // nubes
     this.cloudMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.8, fog: false });
     const crnd = rng(777);
@@ -353,7 +331,7 @@ export class Scene {
       const a = crnd() * TAU, dist = 1900 + crnd() * 300;
       c.position.set(CENTER.x + Math.cos(a) * dist, 260 + crnd() * 140, CENTER.z + Math.sin(a) * dist);
       c.rotation.y = -a + Math.PI / 2;
-      s.add(c);
+      this.clouds.add(c);
     }
     // estrellas
     const sp = [];
@@ -366,6 +344,54 @@ export class Scene {
     this.stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: "#ffffff", size: 2, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.85 }));
     this.stars.position.set(CENTER.x, 0, CENTER.z);
     s.add(this.stars);
+  }
+
+  // Cada mundo se arma la primera vez que se usa y después solo se muestra u oculta.
+  worldFor(key) {
+    if (!this.worlds.has(key)) {
+      const def = WORLDS[key];
+      const group = new THREE.Group();
+      this.scene.add(group);
+      const api = def.build(group);
+      const surface = (spec, repeat) => {
+        const tex = canvasTex(256, 256, (g, w, h) => {
+          g.fillStyle = spec.base; g.fillRect(0, 0, w, h);
+          if (spec.stripe) { g.fillStyle = spec.stripe; g.fillRect(0, 0, w / 2, h); }
+          speckle(g, w, h, spec.specks, repeat ? 4000 : 3000, repeat ? 3 : 2);
+          if (spec.grid) {
+            g.strokeStyle = spec.grid; g.lineWidth = 5; g.strokeRect(0, 0, w, h);
+            g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+          }
+        }, repeat || [1, 1]);
+        return tex;
+      };
+      const turf = def.turf ?? { base: "#64923f", stripe: "#72a249", specks: ["rgba(45,95,20,.22)", "rgba(65,120,35,.22)"] };
+      const ground = def.ground ?? { base: "#4b7130", specks: ["rgba(30,60,15,.3)", "rgba(65,105,28,.3)"] };
+      this.worlds.set(key, { def, group, api, turf: surface(turf), ground: surface(ground, [200, 200]) });
+    }
+    return this.worlds.get(key);
+  }
+
+  applyWorld(key) {
+    const world = this.worldFor(key);
+    for (const w of this.worlds.values()) w.group.visible = w === world;
+    const { def } = world;
+    for (const [mat, tex, spec] of [[this.turfMat, world.turf, def.turf], [this.groundMat, world.ground, def.ground]]) {
+      mat.map = tex;
+      mat.emissiveMap = spec?.grid ? tex : null;
+      mat.emissive.set(spec?.grid ? "#ffffff" : "#000000");
+      mat.emissiveIntensity = spec?.glow ?? 1;
+      mat.needsUpdate = true;
+    }
+    this.wearMat.color.set(def.wear ?? "#8a7a4c");
+    this.railMat.color.set(def.rail ?? "#f4f2ec");
+    this.railMat.emissive.set(def.railGlow ? def.rail : "#000000");
+    this.railMat.emissiveIntensity = def.railGlow ?? 1;
+    this.hedgeMat.color.set(def.hedge ?? "#37552f");
+    this.roofMat.color.set(def.roof ?? "#1f4a34");
+    this.concreteMat.color.set(def.concrete ?? "#e7e1d2");
+    this.clouds.visible = !def.noClouds && !def.stars;
+    this.world = world;
   }
 
   buildLamps() {
@@ -483,28 +509,30 @@ export class Scene {
     this.scene.add(g);
   }
 
-  setEnvironment(hour, rain) {
-    const H = HOURS[hour] || HOURS.day;
+  setEnvironment(hour, rain, worldKey) {
+    this.applyWorld(worldKey);
+    const { def, api } = this.world;
+    const H = { ...(HOURS[hour] || HOURS.day), ...def.hours?.[hour] };
     this.hour = hour; this.isRain = rain;
-    const key = `${hour}-${rain}`;
-    if (!this.skies.has(key)) this.skies.set(key, gradient(rain ? H.rainSky : H.sky));
+    const key = `${worldKey}-${hour}-${rain}`;
+    if (!this.skies.has(key)) this.skies.set(key, gradient(rain ? def.rainSky ?? H.rainSky : H.sky));
     this.scene.background = this.skies.get(key);
     const night = hour === "night";
-    this.scene.fog = new THREE.Fog(rain ? H.rainFog : H.fog, rain ? 80 : night ? 120 : 160, rain ? 600 : night ? 1000 : 1600);
+    const [near, far] = def.fogRange ?? [night ? 120 : 160, night ? 1000 : 1600];
+    this.scene.fog = new THREE.Fog(rain ? def.rainFog ?? H.rainFog : H.fog, rain ? Math.min(80, near) : near, rain ? Math.min(600, far) : far);
     this.hemi.color.set(H.hemi[0]); this.hemi.groundColor.set(H.hemi[1]);
     this.hemi.intensity = H.hemi[2] * (rain ? 1.05 : 1);
     this.sun.color.set(H.sun[0]);
     this.sun.intensity = H.sun[1] * (rain ? (night ? 0.85 : 0.6) : 1);
     this.sunDir = new V3(...H.dir).normalize();
-    this.turfMat.color.set(rain ? "#7d8466" : "#ffffff");
-    this.groundMat.color.set(rain ? "#7f8a6c" : "#ffffff");
-    this.mountainMat.color.set(H.tint);
-    if (rain) this.mountainMat.color.multiplyScalar(0.7);
+    this.turfMat.color.set(rain ? def.rainTint ?? "#7d8466" : "#ffffff");
+    this.groundMat.color.set(rain ? def.rainTint ?? "#7f8a6c" : "#ffffff");
+    api.tint?.(H.tint, rain);
     this.cloudMat.color.set(rain ? (night ? "#1a2030" : "#7d868d") : H.cloud);
-    this.stars.visible = H.stars && !rain;
+    this.stars.visible = (H.stars || !!def.stars) && !rain;
     this.lampMat.emissiveIntensity = H.lamps * 3;
     for (const g of this.glows) { g.visible = H.lamps > 0; g.material.opacity = H.lamps; }
-    this.rain.visible = rain;
+    this.rain.visible = rain && !def.weather;
     this.renderer.toneMappingExposure = night ? 1.15 : 1.05;
   }
 
@@ -533,16 +561,18 @@ export class Scene {
   // ---- carrera -------------------------------------------------------------------
   reset(race) {
     this.race = race;
+    const world = resolveWorld(race);
     for (const H of this.horses) { this.scene.remove(H.root); disposeHorse(H); }
     this.horses = race.horses.map((h) => {
       const H = buildHorse(h);
+      dress(H, WORLDS[world].outfit);
       this.scene.add(H.root);
       return H;
     });
     this.lanes = planLanes(race);
     this.buildGate(race.n);
     this.gateK = 0;
-    this.setEnvironment(resolveHour(race), !!race.rain);
+    this.setEnvironment(resolveHour(race), !!race.rain, world);
     this.particles = [];
     this.phases = race.horses.map((h) => h.phase0);
     this.lastPhase = this.phases.slice();
@@ -643,7 +673,7 @@ export class Scene {
       const d = this.baseDist() / c.z;
       const y = 1.2 + d * 0.21;
       want = { s: c.s + 1.2, off: c.off + d, y };
-      look = { s: c.s + 0.3, off: c.off, y: y - d * 0.15 };
+      look = { s: c.s + 0.3, off: c.off, y: y - d * 0.118 };
     }
     if (this.snap || view === "tv" || view === "gate" || view === "headon") {
       Object.assign(this.cw, want); Object.assign(this.cl, look);
@@ -697,6 +727,7 @@ export class Scene {
   // ---- partículas --------------------------------------------------------------
   updateParticles(t, dt, rain) {
     const race = this.race;
+    const clods = this.world.def.clods;
     race.horses.forEach((h, i) => {
       const v = speedAt(h, t);
       this.phases[i] += (dt * v) / 6.8;
@@ -712,7 +743,7 @@ export class Scene {
           this.particles.push({
             x: p.x + f.nx * (Math.random() - 0.5) * 0.4, z: p.z + f.nz * (Math.random() - 0.5) * 0.4, y: 0.05,
             vx: f.hx * fw + f.nx * lat, vz: f.hz * fw + f.nz * lat, vy: 1.2 + Math.random() * 2.6, life: 1,
-            c: rain ? (Math.random() < 0.7 ? "#3b2a1a" : "#5a4128") : (Math.random() < 0.6 ? "#3f5a22" : "#5b4a2c"),
+            c: clods ? clods[j % clods.length] : rain ? (Math.random() < 0.7 ? "#3b2a1a" : "#5a4128") : (Math.random() < 0.6 ? "#3f5a22" : "#5b4a2c"),
             s: 0.05 + Math.random() * 0.07, r: Math.random() * TAU,
           });
         }
@@ -767,7 +798,8 @@ export class Scene {
       const sBody = x - NOSE;
       const off = pre ? laneOffset(h.lane) : this.offsetOf(i, t);
       const p = trackXZ(sBody, off);
-      H.root.position.set(p.x, 0, p.z);
+      const hop = (WORLDS[this.world.def.key].bounce ?? 0) * run * Math.max(0, Math.sin(TAU * (this.phases[i] ?? 0)));
+      H.root.position.set(p.x, hop, p.z);
       const yaw = pre ? 0 : Math.atan2(this.lanes.drift(i, t), Math.max(4, v)) * 0.9;
       H.root.rotation.y = headingAngle(sBody) - yaw;
       poseHorse(H, { phase: this.phases[i] ?? 0, run, pitch, headDrop, slump, drive });
@@ -805,7 +837,8 @@ export class Scene {
     }
 
     // lluvia alrededor de la cámara
-    if (this.isRain) {
+    this.world.api.update?.(this.time, dtReal, this.camLook, this.isRain);
+    if (this.isRain && !this.world.def.weather) {
       this.rain.visible = !opts.photo;
       if (!opts.photo) {
         const pos = this.rain.geometry.attributes.position;

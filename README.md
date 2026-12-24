@@ -55,6 +55,10 @@ js/
   app.js         interfaz, bucle principal, resultados y enlaces
   race.js        sorteo del orden y coreografía de la carrera (determinista por semilla)
   rng.js         generador con semilla y barajado uniforme
+  worlds/        un archivo por mundo (paisaje, suelo, cielo, objetos propios)
+  scenery.js     cordillera, árboles, flores y banderas
+  outfits.js     disfraces de cada mundo
+  share.js       enlaces compartidos y lo que se decide con la semilla
   render.js      escena 3D: óvalo, partidor, tribuna con público, cámaras, hora del día, lluvia, podio, nombres y minimapa
   track.js       geometría del óvalo (metros recorridos y distancia a la baranda → mundo)
   lanes.js       trayectoria lateral de cada caballo: cerrarse, abrirse para adelantar, no montarse

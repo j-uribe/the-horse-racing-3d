@@ -13,8 +13,9 @@ function bodies(m) {
 
 // Relator: observa la carrera y emite frases con prioridad.
 export class Commentator {
-  constructor(race) {
+  constructor(race, world = {}) {
     this.race = race;
+    this.world = world;
     this.leader = null;
     this.leaderSince = 0;
     this.lastLeadCall = -10;
@@ -35,7 +36,8 @@ export class Commentator {
       "Todo listo en las gateras. Ingresa el último ejemplar.",
       "Los competidores se acomodan en los partidores.",
     ])];
-    if (r.rain) lines.push("Pista pesada tras la lluvia de la tarde.");
+    if (this.world.welcome) lines.unshift(this.world.welcome);
+    if (r.rain) lines.push(this.world.rainLine ?? "Pista pesada tras la lluvia de la tarde.");
     return lines;
   }
 
