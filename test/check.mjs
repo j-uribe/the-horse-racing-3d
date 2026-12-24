@@ -128,6 +128,27 @@ for (const link of LINKS) {
   if (told.some((q) => !q.quote || race.order[q.place - 1] !== q.idx)) fail(`declaración mal puesta: ${link}`);
 }
 
+// relato por voz: frases enteras, sin emojis, y solo lo mayor interrumpe
+{
+  const heard = [];
+  let cut = 0;
+  globalThis.window = { speechSynthesis: true };
+  globalThis.speechSynthesis = { getVoices: () => [], speak: (u) => heard.push(u), cancel: () => cut++ };
+  globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  const { Voice } = await import("../js/audio.js");
+  const voice = new Voice();
+  voice.enabled = true;
+  voice.say("🎙️ Ana: «Hola»", 2);
+  voice.say("remonta Beto", 2);
+  voice.say("cierra Caro", 0);
+  if (heard.length !== 1 || cut || heard[0].text !== "Ana: «Hola»") fail("el relato por voz se pisa o lee emojis");
+  heard[0].onend();
+  if (heard[1]?.text !== "remonta Beto") fail("el relato por voz perdió la frase en espera");
+  voice.say("¡Ganó Ana!", 4);
+  if (cut !== 1 || heard[2]?.text !== "¡Ganó Ana!") fail("el ganador no interrumpe");
+  delete globalThis.window;
+}
+
 // libro de registros: sin duplicados, con tope y con la cuenta bien hecha
 {
   let records = [];

@@ -547,3 +547,18 @@ preferencias guardadas) y el orden se sortea igual de justo que siempre.
 **Pruébalo:** abre el juego y tócalo un par de veces.
 
 **Commit:** `294b02d`
+
+---
+
+# Segunda tanda (mañana del 24)
+
+## 35. El relator habla sin pisarse
+
+Con **Relato por voz** activado, las frases ahora se dicen **enteras**: antes
+casi todas quedaban cortadas por la siguiente. Solo la largada, una caída o el
+ganador interrumpen. Y ya no lee los emojis («micrófono de estudio»).
+
+**Pruébalo:** activa **Relato por voz** bajo la pantalla y larga.
+
+**Commit:** `PENDING`
+

@@ -263,6 +263,7 @@ function startRace(seed, cfg, round) {
   race = createRace({ names, seed, duration, events });
   race.cfg = { names, duration, events, lastZoom, hour, finishReplay, antics, ...look };
   recorder.cancel(); recStarted = false; resultsShown = false;
+  voice.stop();
   strip = null; $("finish-strip").hidden = true; $("strip-view").hidden = true;
   $("btn-video").disabled = true;
   scene.reset(race);

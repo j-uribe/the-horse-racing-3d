@@ -184,6 +184,9 @@ export class Sound {
 }
 
 // Relato por voz (Web Speech API), opcional.
+const STALE_MS = 6000;
+// los emojis son para la pantalla: leídos en voz alta suenan a "micrófono de estudio"
+export const spoken = (text) => text.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/\s+/g, " ").trim();
 export class Voice {
   constructor() {
     this.enabled = false;
@@ -198,17 +201,39 @@ export class Voice {
       speechSynthesis.onvoiceschanged = choose;
     }
   }
+  /**
+   * Una frase a la vez, entera. Mientras se habla queda en espera una sola (la
+   * más importante y reciente); solo un grito mayor (largada, caída, ganador) corta.
+   */
   say(text, pri) {
     if (!this.ok || !this.enabled) return;
-    if (speechSynthesis.speaking) {
-      if (pri < 2) return;
+    const line = { text: spoken(text), pri, at: performance.now() };
+    if (!this.current) return this.speak(line);
+    if (pri >= 3 && pri > this.current.pri) {
+      this.pending = null;
       speechSynthesis.cancel();
+      return this.speak(line);
     }
-    const u = new SpeechSynthesisUtterance(text);
+    if (!this.pending || pri >= this.pending.pri) this.pending = line;
+  }
+  speak(line) {
+    const u = new SpeechSynthesisUtterance(line.text);
     u.lang = this.voice?.lang || "es-CL";
     if (this.voice) u.voice = this.voice;
     Object.assign(u, this.style ?? { rate: 1.15, pitch: 1 });
+    const done = () => {
+      if (this.current?.utterance !== u) return; // ya la reemplazó otra
+      const next = this.pending;
+      this.current = this.pending = null;
+      // lo que esperó demasiado ya no viene al caso
+      if (next && performance.now() - next.at < STALE_MS) this.speak(next);
+    };
+    u.onend = u.onerror = done;
+    this.current = { ...line, utterance: u };
     speechSynthesis.speak(u);
   }
-  stop() { if (this.ok) speechSynthesis.cancel(); }
+  stop() {
+    this.current = this.pending = null;
+    if (this.ok) speechSynthesis.cancel();
+  }
 }
