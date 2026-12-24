@@ -13,6 +13,7 @@ import { Music } from "./music.js";
 import { smooth } from "./math.js";
 import { renderGazette } from "./gazette.js";
 import { createReview } from "./review.js";
+import { addRecord, winTally, loadRecords, saveRecords } from "./history.js";
 import { createCup, addResult, table, racePoints, worldForRound, isOver, sameEntry } from "./championship.js";
 
 const $ = (id) => document.getElementById(id);
@@ -278,6 +279,23 @@ function scoreCupRound() {
   cup = addResult(cup, race.order, retired);
 }
 
+// anota el sorteo en el libro de registros
+function record() {
+  saveRecords(addRecord(loadRecords(), { when: Date.now(), link: `?${shareParams(race.seed, race.cfg)}`, order: race.order.map((i) => race.horses[i].name) }));
+  showHistory();
+}
+
+function showHistory() {
+  const records = loadRecords();
+  $("history-summary").textContent = records.length ? `${records.length} ${records.length === 1 ? "sorteo" : "sorteos"} en este navegador` : "todavía no hay sorteos";
+  $("history-tally").textContent = records.length > 1 ? `Triunfos: ${winTally(records).slice(0, 6).map(([name, n]) => `${name} ${n}`).join(" · ")}` : "";
+  $("history-clear").hidden = !records.length;
+  $("history-list").innerHTML = records.map((r) => {
+    const when = new Date(r.when).toLocaleString("es", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    return `<li><small>${when} · <a href="${esc(r.link)}">volver a verla</a></small>${r.order.map((name, k) => `${k + 1}. ${esc(name)}`).join("  ")}</li>`;
+  }).join("");
+}
+
 function startIntro() {
   const mounts = resolveMounts(race);
   intro = { mounts, traits: introTraits(race, mounts), step: introStep(race.n), idx: -1 };
@@ -405,6 +423,7 @@ function finish() {
     const top = race.order.slice(0, 3).map((i, k) => `${k + 1}° ${race.horses[i].name}`).join(" · ");
     ticker(`Podio: ${top}`, 2);
   }
+  record();
   scoreCupRound();
   const final = isCupFinal();
   if (final) crownChampion();
@@ -828,6 +847,12 @@ function init() {
   $("btn-reopen").addEventListener("click", () => showCard(true));
   $("btn-strip").addEventListener("click", showStrip);
   $("btn-paper").addEventListener("click", showPaper);
+  showHistory();
+  $("history-clear").addEventListener("click", () => {
+    if (!confirm("¿Borrar todos los sorteos guardados en este navegador?")) return;
+    saveRecords([]);
+    showHistory();
+  });
   review = createReview({ scene, onExit: closeReview, isActive: () => mode === "review" });
   $("btn-review").addEventListener("click", openReview);
   $("btn-strip-save").addEventListener("click", downloadSheet);

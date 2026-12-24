@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRace, posAt } from "../js/race.js";
 import { planAntics } from "../js/antics-plan.js";
 import { Commentator } from "../js/commentary.js";
+import { addRecord, winTally, LIMIT } from "../js/history.js";
 import { story } from "../js/gazette.js";
 import { createCup, addResult, table } from "../js/championship.js";
 import { parseShare, shareParams, resolveHour, resolveWorld, resolveMounts, resolveAccessories, MOUNT_KEYS, ACCESSORY_KEYS } from "../js/share.js";
@@ -113,6 +114,15 @@ for (const link of LINKS) {
   const said = [...comm.pre()];
   for (let t = 0; t < race.endT; t += 0.05) said.push(...comm.update(t).map((l) => l.text));
   if (said.some((line) => !line || /undefined|NaN/.test(line))) fail(`relato roto: ${link}`);
+}
+
+// libro de registros: sin duplicados, con tope y con la cuenta bien hecha
+{
+  let records = [];
+  for (let i = 0; i < LIMIT + 5; i++) records = addRecord(records, { link: `?${i}`, order: [i % 3 ? "Ana" : "Beto"] });
+  records = addRecord(records, records[3]);
+  const total = winTally(records).reduce((sum, [, n]) => sum + n, 0);
+  if (records.length !== LIMIT || total !== LIMIT || winTally(records)[0][0] !== "Ana") fail("libro de registros mal llevado");
 }
 
 // Gran Premio: todos tienen la misma probabilidad de ser campeón

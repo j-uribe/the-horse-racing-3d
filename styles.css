@@ -285,6 +285,12 @@ select option { color: #111; }
 .cup-table li:first-child { font-weight: 700; }
 .cup-table .total { font: 700 15px/1 var(--serif); }
 .cup-table .gained { font-size: 11px; color: #6b665a; }
+.history-tally { margin: 10px 0 6px; font-size: 13px; color: var(--gold-2); }
+.history-list { list-style: none; margin: 0 0 10px; padding: 0; max-height: 260px; overflow: auto; display: grid; gap: 8px; font-size: 13px; }
+.history-list li { border-left: 2px solid rgba(201,165,75,0.5); padding-left: 8px; overflow-wrap: anywhere; }
+.history-list small { display: block; color: rgba(233,224,201,0.65); font-size: 11px; }
+.history-list a { color: var(--gold-2); }
+.history .btn-ghost { font-size: 12px; padding: 6px 12px; }
 .mount-list { display: grid; gap: 6px; margin-top: 10px; }
 .mount-list > div { display: grid; grid-template-columns: minmax(0, 1fr) 106px 92px; gap: 5px; align-items: center; font-size: 13px; }
 .mount-list span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

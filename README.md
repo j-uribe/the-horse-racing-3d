@@ -35,6 +35,7 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 **Después de la llegada**
 
 - **Podio** y **resultado oficial** con márgenes (nariz, cabeza, cuerpos), botón para copiar el orden y enlace que reproduce la misma carrera.
+- **Libro de registros:** los últimos 30 sorteos hechos en el navegador, con la cuenta de triunfos y un enlace para volver a ver cada uno.
 - **Sala VAR:** recorre la carrera adelante y atrás, sigue a quien quieras y gira la cámara con el dedo o el mouse (espacio y flechas en el teclado).
 - **La Gaceta del Hipódromo:** la portada de diario de la carrera, descargable como imagen.
 - **Fotofinish** hecha como la real (rendija sobre el disco), descargable.
@@ -71,6 +72,7 @@ styles.css
 js/
   app.js         interfaz, bucle principal, resultados y enlaces
   championship.js puntos y tabla del Gran Premio
+  history.js     libro de registros (últimos sorteos y triunfos)
   fans.js        lienzos y vallas de la hinchada
   gazette.js     la portada de diario de la carrera
   review.js      Sala VAR: controles y gestos de cámara

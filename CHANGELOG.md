@@ -356,4 +356,16 @@ amenaza con escupir al que se acerque»*.
 
 **Pruébalo:** elige **🎪 Zoológico**, marca **Relato por voz** y toca **Largar**.
 
+**Commit:** `f91b781`
+
+## 23. Libro de registros
+
+**Qué se puede hacer:** si usas la carrera para sortear turnos seguido, ahora
+queda anotado cada sorteo (fecha y orden completo), quién lleva más triunfos y un
+enlace para volver a ver cualquiera. Se guarda solo en tu navegador y se puede borrar.
+
+![Libro de registros](docs/changelog/23-registros.jpg)
+
+**Pruébalo:** corre un par de carreras y abre **Libro de registros** en el panel.
+
 **Commit:** `PENDING`
