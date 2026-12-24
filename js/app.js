@@ -948,7 +948,7 @@ function init() {
   };
   try {
     const v = localStorage.getItem("thr-view");
-    if (["auto", "tv", "close", "back", "jockey"].includes(v)) setView(v);
+    if (["auto", "tv", "close", "back", "jockey", "pov"].includes(v)) setView(v);
     if (localStorage.getItem("thr-labels") === "0") $("opt-labels").checked = false;
   } catch {}
   scene.labels = $("opt-labels").checked;
