@@ -3,8 +3,8 @@
 // parte de NECK y "head" es el punto de la cabeza donde se ponen los disfraces.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {
-  SPHERE, SPHERE_X, std, mesh, piece, blob, capsule, group, cone, box, cylinder, torus,
-  BLACK, TACK, HOOF, IVORY, PINK, GOLD,
+  std, mesh, piece, blob, capsule, group, cone, box, cylinder, torus,
+  BLACK, TACK, HOOF, IVORY, PINK, GOLD, loft,
 } from "./primitives.js";
 import { canvasTexture } from "./canvas-texture.js";
 
@@ -20,14 +20,15 @@ const NECK = [0.72, 1.5];
 function leg(parent, hip, front, spec) {
   const { l1 = 0.6, l2 = 0.66, r = 0.075, upper, lower, foot = "hoof", footM = HOOF, muscle = 1, stance = 0.08, off } = spec;
   const g = group(parent, hip);
-  const bulk = front ? [0.15, 0.3, 0.12] : [0.19, 0.34, 0.14];
-  blob(g, [front ? 0.02 : -0.02, front ? -0.12 : -0.14, 0], bulk.map((v) => v * muscle), upper);
-  capsule(g, [0, 0, 0], [0, -l1, 0], front ? r : r + 0.005, upper);
+  const k = r / 0.075, m = muscle * Math.sqrt(k);
+  // muslo: estaciones de arriba abajo [x, fracción de l1, fondo, ancho]
+  const thigh = front
+    ? [[0.02, -0.08, 0.1, 0.08], [0.03, 0.22, 0.135, 0.1], [0.005, 0.55, 0.09, 0.07], [0, 0.86, 0.062, 0.055], [0, 1.02, 0.064, 0.058]]
+    : [[0.04, -0.14, 0.14, 0.09], [-0.02, 0.2, 0.2, 0.13], [-0.05, 0.52, 0.125, 0.085], [-0.01, 0.85, 0.068, 0.06], [0, 1.02, 0.07, 0.06]];
+  loft(g, thigh.map(([x, v, d, w]) => [x, -v * l1, 0, d * (v > 0.8 ? k : m), w * (v > 0.8 ? k : m)]), upper, { sides: 12 });
   const knee = group(g, [0, -l1, 0]);
-  blob(knee, [0, 0, 0], [r, r * 1.07, r * 0.9], lower);
-  capsule(knee, [0, 0, 0], [0, -l2 + 0.09, 0], r * 0.56, lower);
-  blob(knee, [0, -l2 + 0.09, 0], [r * 0.77, r * 0.8, r * 0.74], lower);
-  capsule(knee, [0, -l2 + 0.09, 0], [0.03, -l2 + 0.05, 0], r * 0.6, lower);
+  const shin = [[0, -0.07, 0.05, 0.045], [0, 0.02, 0.075, 0.064], [0, 0.18, 0.046, 0.04], [0, 0.6, 0.036, 0.034], [0, 0.84, 0.056, 0.05], [0.02, 0.92, 0.042, 0.04], [0.035, 0.97, 0.05, 0.048]];
+  loft(knee, shin.map(([x, v, d, w]) => [x, -v * l2, 0, d * k, w * k]), lower, { sides: 10, steps: 3 });
   if (foot === "hoof") piece(knee, HOOF_GEO, footM, [0.035, -l2 + 0.025, 0]);
   else {
     piece(knee, FOOT, footM, [0.09, -l2 + 0.035, 0]);
@@ -66,42 +67,64 @@ function mouthPiece(neck, at) {
 const nl = (x, y, z = 0) => [x - NECK[0], y - NECK[1], z];
 
 // Cuerpo equino: sirve para caballo, unicornio, cebra y vaca.
-function equine(inner, { coat, mane, lower = coat, pattern, manes, blinkers }) {
-  const geo = pattern ? SPHERE_X : SPHERE;
-  blob(inner, [-0.02, 1.34, 0], [0.92, 0.36, 0.32], coat, geo);
-  blob(inner, [0.56, 1.3, 0], [0.42, 0.4, 0.3], coat, geo);
-  blob(inner, [-0.62, 1.37, 0], [0.47, 0.41, 0.34], coat, geo);
-  blob(inner, [-0.05, 1.14, 0], [0.62, 0.2, 0.26], coat, geo);
-  blob(inner, [0.04, 1.69, 0], [0.25, 0.05, 0.19], TACK);
+const TORSO = [
+  [-1.07, 1.46, 0, 0.05, 0.05], [-0.98, 1.43, 0, 0.27, 0.22], [-0.73, 1.39, 0, 0.405, 0.335], [-0.42, 1.34, 0, 0.375, 0.31],
+  [-0.06, 1.29, 0, 0.352, 0.29], [0.3, 1.31, 0, 0.368, 0.285], [0.6, 1.34, 0, 0.41, 0.3], [0.84, 1.35, 0, 0.31, 0.23], [0.97, 1.35, 0, 0.06, 0.06],
+];
+// cuello y cabeza, en coordenadas del caballo (se restan las del nacimiento del cuello)
+const NECK_PATH = [[0.5, 1.33, 0.27, 0.17], [0.72, 1.5, 0.29, 0.17], [0.94, 1.74, 0.2, 0.12], [1.12, 1.93, 0.16, 0.098], [1.27, 2.04, 0.13, 0.09], [1.34, 2.07, 0.05, 0.05]];
+const HEAD_PATH = [[1.19, 2.04, 0.06, 0.06], [1.31, 2.0, 0.155, 0.112], [1.45, 1.9, 0.15, 0.108], [1.62, 1.79, 0.093, 0.074], [1.76, 1.7, 0.083, 0.066], [1.85, 1.64, 0.092, 0.078], [1.91, 1.59, 0.03, 0.03]];
+const onNeck = (path) => path.map(([x, y, ry, rz]) => [x - NECK[0], y - NECK[1], 0, ry, rz]);
+
+// mechón: nace en "from" y cae hacia atrás hasta "to"
+function lock(parent, from, to, width, mat, lift = 0.05) {
+  const mid = [0, 1, 2].map((i) => (from[i] + to[i]) / 2);
+  mid[1] += lift;
+  const stations = [[...to, 0.004, 0.004], [...mid, width, width * 0.55], [...from, width * 0.8, width * 0.5]];
+  loft(parent, stations, mat, { sides: 7, steps: 4 });
+}
+
+function equine(inner, { coat, mane, lower = coat, manes, blinkers }) {
+  loft(inner, TORSO, coat, { sides: 22 });
+  // silla y cincha
+  blob(inner, [0.04, 1.665, 0], [0.26, 0.06, 0.19], TACK);
+  piece(inner, torus(0.33, 0.022), TACK, [0.3, 1.31], 0, 0).rotation.y = Math.PI / 2;
 
   const neck = group(inner, [NECK[0], NECK[1], 0]);
-  capsule(neck, nl(0.6, 1.42), nl(1.12, 1.95), 0.21, coat, 0.82);
-  capsule(neck, nl(0.92, 1.78), nl(1.26, 2.04), 0.14, coat, 0.9);
-  capsule(neck, nl(1.27, 2.03), nl(1.78, 1.69), 0.115, coat);
-  blob(neck, nl(1.34, 1.92), [0.16, 0.15, 0.11], coat);
-  blob(neck, nl(1.79, 1.68), [0.1, 0.09, 0.085], coat);
-  for (const z of [0.06, -0.06]) piece(neck, EAR, coat, nl(1.2, 2.17, z), 0.35);
-  for (const z of [0.105, -0.105]) {
-    blob(neck, nl(1.43, 1.97, z), [0.03, 0.03, 0.02], BLACK);
-    if (blinkers) blob(neck, nl(1.42, 1.98, z * 1.08), [0.055, 0.045, 0.02], blinkers);
-    blob(neck, nl(1.86, 1.67, z * 0.5), [0.022, 0.018, 0.02], BLACK);
-    capsule(neck, nl(1.3, 2.06, z * 1.05), nl(1.6, 1.66, z * 0.9), 0.012, TACK);
+  loft(neck, onNeck(NECK_PATH), coat);
+  loft(neck, onNeck(HEAD_PATH), coat);
+  const hair = (i) => manes?.[i % manes.length] ?? mane;
+  for (const z of [0.062, -0.062]) {
+    const ear = piece(neck, EAR, coat, nl(1.22, 2.19, z), 0.3, z * 2.2);
+    ear.scale.set(1.1, 1.15, 0.8);
   }
-  for (let i = 0; i < 9; i++) {
-    const t = i / 8;
-    piece(neck, MANE, manes?.[i % manes.length] ?? mane, nl(0.62 + t * 0.58, 1.66 + t * 0.42), -0.8 + Math.sin(i * 2.1) * 0.15);
+  for (const z of [0.104, -0.104]) {
+    blob(neck, nl(1.42, 1.965, z), [0.032, 0.027, 0.018], BLACK);
+    blob(neck, nl(1.43, 1.975, z * 1.14), [0.008, 0.008, 0.006], IVORY);
+    if (blinkers) piece(neck, torus(0.052, 0.014, TAU * 0.6), blinkers, nl(1.41, 1.965, z * 1.08), 1.1);
+    blob(neck, nl(1.86, 1.645, z * 0.55), [0.022, 0.016, 0.018], BLACK);
+    capsule(neck, nl(1.33, 2.07, z), nl(1.66, 1.68, z * 0.76), 0.012, TACK);
   }
+  capsule(neck, nl(1.66, 1.82, 0.082), nl(1.66, 1.82, -0.082), 0.012, TACK);
+  // crin: mechones a lo largo de la cresta, y el copete
+  for (let i = 0; i < 11; i++) {
+    const t = i / 10, side = (i % 3) - 1;
+    const x = 0.64 + t * 0.6, y = 1.71 + t * 0.47;
+    lock(neck, nl(x, y, side * 0.02), nl(x - 0.24 + (i % 2) * 0.04, y - 0.1 - (i % 3) * 0.04, 0.08 + side * 0.05), 0.045, hair(i), 0.07);
+  }
+  lock(neck, nl(1.25, 2.17, 0.02), nl(1.45, 2.04, 0.07), 0.035, hair(2), 0.04);
   const head = group(neck, nl(1.34, 1.92));
-  const bit = mouthPiece(neck, nl(1.66, 1.64));
+  const bit = mouthPiece(neck, nl(1.7, 1.63));
 
-  const { tail, tail2 } = tailGroups(inner, [-1.02, 1.5]);
-  capsule(tail, [0, 0, 0], [-0.18, -0.08, 0], 0.06, mane);
-  if (manes) {
-    manes.forEach((m, i) => capsule(tail2, [0, 0, (i - 2.5) * 0.025], [-0.12 - (i % 3) * 0.06, -0.5 - (i % 2) * 0.14, (i - 2.5) * 0.05], 0.035, m));
-  } else piece(tail2, TAIL_HAIR, mane, [-0.05, -0.32], -0.15);
+  const { tail, tail2 } = tailGroups(inner, [-1.02, 1.52]);
+  loft(tail, [[-0.2, -0.1, 0, 0.05, 0.05], [-0.09, -0.02, 0, 0.075, 0.065], [0.04, 0, 0, 0.07, 0.06]], hair(0), { sides: 9 });
+  for (let i = 0; i < 9; i++) {
+    const side = (i % 3) - 1, len = 0.55 + ((i * 7) % 5) * 0.07;
+    lock(tail2, [0.03, 0.01, side * 0.035], [-0.12 - (i % 4) * 0.07, -len, side * 0.09 + ((i % 2) - 0.5) * 0.05], 0.052, hair(i), 0.09);
+  }
 
   const legs = fourLegs(inner, { upper: coat, lower });
-  return { neck, head, bit, tail, tail2, legs, horseBody: true, seat: [0.04, 1.69], cloth: { at: [0.02, 1.34, 0], size: [0.935, 0.372, 0.334] } };
+  return { neck, head, bit, tail, tail2, legs, horseBody: true, seat: [0.04, 1.69], cloth: { at: [0.02, 1.33, 0], size: [0.935, 0.377, 0.322] } };
 }
 
 // ala membranosa del dragón
@@ -148,13 +171,13 @@ function zebra(inner) {
     for (let y = 6; y < w; y += 34) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 32) g.lineTo(x, y + Math.sin(x * 0.07 + y) * 6); for (let x = w; x >= 0; x -= 32) g.lineTo(x, y + 15 + Math.sin(x * 0.09 + y) * 6); g.fill(); }
   });
   const coat = std("#ffffff", 0.5, { map: stripes });
-  return { ...equine(inner, { coat, mane: std("#1a1612", 0.9), pattern: true }), textures: [stripes] };
+  return { ...equine(inner, { coat, mane: std("#1a1612", 0.9) }), textures: [stripes] };
 }
 
 function cow(inner, h) {
   const spots = patched("#f6f3ea", h.num % 3 === 0 ? "#6b3a1f" : "#191613", h.num);
   const coat = std("#ffffff", 0.6, { map: spots });
-  const parts = equine(inner, { coat, mane: std("#2a2420", 0.9), pattern: true });
+  const parts = equine(inner, { coat, mane: std("#2a2420", 0.9) });
   blob(parts.head, [0.42, -0.25, 0], [0.14, 0.12, 0.13], PINK);
   for (const s of [1, -1]) {
     piece(parts.head, STUB, IVORY, [-0.12, 0.2, s * 0.13], 0.2, s * 0.8);
@@ -201,10 +224,10 @@ function llama(inner, h) {
   }
   blob(inner, [0.04, 1.73, 0], [0.25, 0.05, 0.19], TACK);
   const neck = group(inner, [NECK[0] - 0.08, 1.45, 0]);
-  capsule(neck, [0, 0, 0], [0.34, 0.92, 0], 0.15, wool);
+  loft(neck, [[-0.08, -0.12, 0, 0.23, 0.2], [0.1, 0.24, 0, 0.165, 0.155], [0.24, 0.64, 0, 0.125, 0.12], [0.34, 0.93, 0, 0.125, 0.115], [0.4, 1.06, 0, 0.1, 0.09]], wool);
   for (let i = 0; i < 6; i++) blob(neck, [0.05 + i * 0.056, 0.12 + i * 0.15, 0], [0.18, 0.13, 0.17], wool);
   blob(neck, [0.4, 1.04, 0], [0.17, 0.15, 0.13], wool);
-  capsule(neck, [0.45, 1.0, 0], [0.68, 0.94, 0], 0.085, face);
+  loft(neck, [[0.3, 1.04, 0, 0.13, 0.11], [0.52, 1.02, 0, 0.11, 0.095], [0.68, 0.945, 0, 0.078, 0.078], [0.78, 0.92, 0, 0.03, 0.04]], face);
   eyes(neck, [0.53, 1.09], 0.11);
   for (const s of [1, -1]) {
     piece(neck, cone(0.045, 0.26, 8), wool, [0.33, 1.27, s * 0.09], 0.15, s * 0.2);
@@ -240,8 +263,8 @@ function ostrich(inner, h) {
     return w;
   });
   const neck = group(inner, [0.42, 1.5, 0]);
-  capsule(neck, [0, 0, 0], [0.34, 0.2, 0], 0.11, plumes);
-  capsule(neck, [0.3, 0.17, 0], [0.62, 1.05, 0], 0.055, skin);
+  loft(neck, [[-0.1, -0.06, 0, 0.19, 0.17], [0.16, 0.08, 0, 0.12, 0.11], [0.36, 0.24, 0, 0.07, 0.065]], plumes);
+  loft(neck, [[0.3, 0.19, 0, 0.068, 0.065], [0.45, 0.45, 0, 0.047, 0.047], [0.51, 0.75, 0, 0.042, 0.042], [0.6, 1.03, 0, 0.055, 0.052], [0.68, 1.13, 0, 0.07, 0.065]], skin, { sides: 12, steps: 6 });
   blob(neck, [0.68, 1.13, 0], [0.14, 0.11, 0.1], skin);
   for (const z of [0.075, -0.075]) { blob(neck, [0.73, 1.17, z], [0.042, 0.048, 0.025], white); blob(neck, [0.75, 1.17, z * 1.25], [0.022, 0.026, 0.012], BLACK); }
   piece(neck, cone(0.06, 0.24, 8), beak, [0.9, 1.1], -Math.PI / 2 - 0.12);
@@ -263,15 +286,13 @@ function ostrich(inner, h) {
 function trex(inner, h) {
   const tone = ["#4f8a3c", "#8a6a2f", "#3c7a74", "#7a4a7d"][h.num % 4];
   const skin = std(tone, 0.8), belly = std("#e3d59a", 0.85), ridge = std("#d95f2b", 0.7);
-  blob(inner, [-0.08, 1.38, 0], [0.72, 0.48, 0.38], skin);
-  blob(inner, [0.02, 1.22, 0], [0.6, 0.36, 0.34], belly);
+  loft(inner, [[-0.86, 1.43, 0, 0.19, 0.17], [-0.6, 1.4, 0, 0.36, 0.29], [-0.2, 1.36, 0, 0.47, 0.37], [0.2, 1.37, 0, 0.45, 0.36], [0.5, 1.5, 0, 0.36, 0.29], [0.68, 1.66, 0, 0.21, 0.18]], skin, { sides: 22 });
+  loft(inner, [[-0.62, 1.22, 0, 0.05, 0.05], [-0.25, 1.17, 0, 0.31, 0.34], [0.2, 1.18, 0, 0.3, 0.34], [0.52, 1.36, 0, 0.22, 0.25], [0.76, 1.62, 0, 0.05, 0.05]], belly, { sides: 18 });
   blob(inner, [0.02, 1.84, 0], [0.24, 0.05, 0.19], TACK);
   const neck = group(inner, [0.48, 1.55, 0]);
-  capsule(neck, [0, 0, 0], [0.4, 0.42, 0], 0.21, skin);
-  blob(neck, [0.55, 0.53, 0], [0.34, 0.25, 0.22], skin);
-  capsule(neck, [0.62, 0.55, 0], [1.02, 0.5, 0], 0.14, skin);
+  loft(neck, [[-0.1, -0.06, 0, 0.27, 0.22], [0.18, 0.2, 0, 0.21, 0.17], [0.38, 0.46, 0, 0.23, 0.19], [0.58, 0.55, 0, 0.23, 0.215], [0.82, 0.52, 0, 0.15, 0.15], [1.03, 0.5, 0, 0.125, 0.125], [1.14, 0.48, 0, 0.05, 0.06]], skin, { sides: 18 });
   const jaw = group(neck, [0.5, 0.38, 0]);
-  capsule(jaw, [0, 0, 0], [0.48, -0.03, 0], 0.075, belly);
+  loft(jaw, [[-0.08, 0.03, 0, 0.1, 0.13], [0.16, -0.005, 0, 0.085, 0.12], [0.4, -0.025, 0, 0.06, 0.085], [0.54, -0.02, 0, 0.02, 0.03]], belly, { sides: 12 });
   for (let i = 0; i < 6; i++) {
     for (const z of [0.11, -0.11]) {
       piece(neck, TOOTH, IVORY, [0.68 + i * 0.07, 0.38, z * (1 - i * 0.07)], Math.PI);
@@ -287,9 +308,9 @@ function trex(inner, h) {
     capsule(inner, [0.7, 1.18, s * 0.33], [0.88, 1.24, s * 0.31], 0.038, skin);
   }
   const { tail, tail2 } = tailGroups(inner, [-0.66, 1.42], [-0.55, -0.02]);
-  capsule(tail, [0.1, 0, 0], [-0.55, -0.02, 0], 0.22, skin);
-  capsule(tail2, [0, 0, 0], [-0.45, 0.03, 0], 0.13, skin);
-  capsule(tail2, [-0.45, 0.03, 0], [-0.85, 0.14, 0], 0.06, skin);
+  // se avanza de la punta al nacimiento
+  loft(tail, [[-0.66, -0.01, 0, 0.12, 0.11], [-0.35, 0, 0, 0.18, 0.15], [0, 0, 0, 0.25, 0.21], [0.24, 0, 0, 0.27, 0.22]], skin, { sides: 16 });
+  loft(tail2, [[-0.92, 0.17, 0, 0.006, 0.006], [-0.62, 0.07, 0, 0.055, 0.045], [-0.3, 0.015, 0, 0.095, 0.08], [0.02, -0.01, 0, 0.13, 0.115]], skin, { sides: 14 });
   for (let i = 0; i < 4; i++) { piece(tail, SPIKE, ridge, [-0.05 - i * 0.14, 0.24], 0.3); piece(tail2, SPIKE, ridge, [-0.05 - i * 0.17, 0.16 - i * 0.02], 0.3).scale.setScalar(0.75 - i * 0.1); }
   const spec = { upper: skin, lower: skin, foot: "claw", footM: skin, muscle: 1.35, l1: 0.6, l2: 0.64, r: 0.12, stance: 0.16 };
   const legs = [
@@ -303,14 +324,11 @@ function trex(inner, h) {
 function dragon(inner, h) {
   const tone = ["#b4202c", "#1f8a5b", "#3a47b8", "#7a2a9c", "#c96a12"][h.num % 5];
   const scales = std(tone, 0.35, { metalness: 0.35 }), belly = std("#f0c96a", 0.55, { metalness: 0.2 }), membrane = std(tone, 0.6, { side: THREE.DoubleSide, emissive: tone, emissiveIntensity: 0.25 });
-  blob(inner, [-0.04, 1.34, 0], [0.9, 0.36, 0.3], scales);
-  blob(inner, [0.02, 1.17, 0], [0.75, 0.22, 0.25], belly);
+  loft(inner, [[-0.96, 1.38, 0, 0.12, 0.11], [-0.66, 1.36, 0, 0.32, 0.27], [-0.2, 1.32, 0, 0.33, 0.28], [0.3, 1.33, 0, 0.37, 0.31], [0.66, 1.4, 0, 0.31, 0.25], [0.86, 1.52, 0, 0.14, 0.12]], scales, { sides: 22 });
+  loft(inner, [[-0.72, 1.24, 0, 0.04, 0.04], [-0.35, 1.13, 0, 0.17, 0.24], [0.2, 1.14, 0, 0.21, 0.26], [0.62, 1.24, 0, 0.17, 0.21], [0.9, 1.45, 0, 0.04, 0.05]], belly, { sides: 16 });
   blob(inner, [0.04, 1.69, 0], [0.25, 0.05, 0.19], TACK);
   const neck = group(inner, [0.66, 1.42, 0]);
-  capsule(neck, [0, 0, 0], [0.35, 0.5, 0], 0.16, scales);
-  capsule(neck, [0.35, 0.5, 0], [0.62, 0.66, 0], 0.12, scales);
-  blob(neck, [0.7, 0.68, 0], [0.19, 0.14, 0.14], scales);
-  capsule(neck, [0.75, 0.68, 0], [1.08, 0.57, 0], 0.085, scales);
+  loft(neck, [[-0.08, -0.08, 0, 0.22, 0.19], [0.14, 0.2, 0, 0.16, 0.14], [0.32, 0.47, 0, 0.12, 0.11], [0.52, 0.65, 0, 0.105, 0.1], [0.72, 0.69, 0, 0.14, 0.14], [0.9, 0.63, 0, 0.09, 0.09], [1.09, 0.58, 0, 0.075, 0.075], [1.17, 0.55, 0, 0.02, 0.03]], scales, { sides: 16 });
   for (const s of [1, -1]) {
     piece(neck, cone(0.045, 0.36, 8), IVORY, [0.52, 0.88, s * 0.09], 0.9);
     blob(neck, [0.8, 0.75, s * 0.11], [0.038, 0.032, 0.022], std("#ffe14a", 0.3, { emissive: "#b08000" }));
@@ -337,8 +355,8 @@ function dragon(inner, h) {
     return w;
   });
   const { tail, tail2 } = tailGroups(inner, [-0.85, 1.38], [-0.45, -0.05]);
-  capsule(tail, [0, 0, 0], [-0.45, -0.05, 0], 0.13, scales);
-  capsule(tail2, [0, 0, 0], [-0.55, -0.02, 0], 0.06, scales);
+  loft(tail, [[-0.52, -0.06, 0, 0.09, 0.08], [-0.2, -0.02, 0, 0.13, 0.115], [0.1, 0.01, 0, 0.17, 0.15]], scales, { sides: 14 });
+  loft(tail2, [[-0.66, -0.02, 0, 0.025, 0.025], [-0.35, -0.02, 0, 0.055, 0.05], [0.04, 0, 0, 0.095, 0.085]], scales, { sides: 12 });
   piece(tail2, cone(0.14, 0.3, 4), belly, [-0.68, -0.02], Math.PI / 2);
   for (let i = 0; i < 4; i++) piece(tail, SPIKE, belly, [-0.02 - i * 0.12, 0.14 - i * 0.015], 0.4).scale.setScalar(0.65);
   const legs = fourLegs(inner, { upper: scales, lower: scales, foot: "claw", footM: scales, r: 0.09 });

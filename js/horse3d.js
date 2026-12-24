@@ -3,7 +3,7 @@
 // La nariz queda en x ≈ NOSE. Los cuerpos de cada especie están en mounts.js.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { MOUNTS } from "./mounts.js";
-import { std, mesh, blob, capsule, group, SHARED_MATS, SKIN, BLACK, PANTS, GLOVE } from "./primitives.js";
+import { std, mesh, blob, capsule, group, loft, piece, torus, SHARED_MATS, SKIN, BLACK, PANTS, GLOVE, GOLD } from "./primitives.js";
 import { canvasTexture } from "./canvas-texture.js";
 
 const TAU = Math.PI * 2;
@@ -52,29 +52,34 @@ function buildJockey(seat, h) {
   const jacketM = std("#ffffff", 0.55, { map: jacketTexture(h.silks) });
 
   const jockey = group(seat, [0, 0, 0]);
-  blob(jockey, [0.02, 1.9, 0], [0.13, 0.1, 0.15], PANTS);
+  // montura corta: el jinete va en cuclillas sobre los estribos
+  blob(jockey, [0.04, 1.87, 0], [0.13, 0.095, 0.125], PANTS);
   for (const s of [1, -1]) {
-    capsule(jockey, [0.02, 1.88, 0.11 * s], [0.36, 1.8, 0.24 * s], 0.06, PANTS);
-    capsule(jockey, [0.36, 1.8, 0.24 * s], [0.24, 1.56, 0.3 * s], 0.045, BLACK);
+    loft(jockey, [[0, 1.86, 0.08 * s, 0.085, 0.08], [0.18, 1.84, 0.17 * s, 0.072, 0.066], [0.34, 1.78, 0.235 * s, 0.05, 0.048]], PANTS, { sides: 10 });
+    loft(jockey, [[0.34, 1.79, 0.235 * s, 0.052, 0.05], [0.29, 1.69, 0.29 * s, 0.047, 0.045], [0.2, 1.55, 0.31 * s, 0.033, 0.033]], BLACK, { sides: 10 });
+    capsule(jockey, [0.19, 1.54, 0.31 * s], [0.3, 1.53, 0.31 * s], 0.033, BLACK);
+    piece(jockey, torus(0.06, 0.008), GOLD, [0.25, 1.52, 0.31 * s]);
   }
-  const upper = group(jockey, [0.04, 1.95, 0]);
-  capsule(upper, [0, 0, 0], [0.38, 0.13, 0], 0.13, jacketM, 1.15);
-  blob(upper, [0.58, 0.2, 0], [0.075, 0.08, 0.07], SKIN);
+  const upper = group(jockey, [0.04, 1.91, 0]);
+  loft(upper, [[-0.07, -0.02, 0, 0.04, 0.05], [0.01, 0.01, 0, 0.11, 0.115], [0.14, 0.085, 0, 0.11, 0.12], [0.3, 0.14, 0, 0.13, 0.165], [0.41, 0.155, 0, 0.09, 0.13], [0.47, 0.17, 0, 0.035, 0.04]], jacketM);
+  capsule(upper, [0.43, 0.16, 0], [0.52, 0.2, 0], 0.038, SKIN);
+  blob(upper, [0.54, 0.23, 0], [0.072, 0.08, 0.068], SKIN);
   const helmet = mesh(upper, HELMET, capM);
-  helmet.position.set(0.56, 0.22, 0); helmet.rotation.z = -0.35;
+  helmet.position.set(0.535, 0.248, 0); helmet.rotation.z = -0.3;
   const peak = mesh(upper, PEAK, capM);
-  peak.position.set(0.66, 0.25, 0); peak.rotation.z = -0.25;
+  peak.position.set(0.63, 0.268, 0); peak.rotation.z = -0.25;
+  // antiparras
+  blob(upper, [0.604, 0.234, 0], [0.018, 0.024, 0.064], BLACK);
   const arms = [];
   for (const s of [1, -1]) {
-    const sh = group(upper, [0.36, 0.11, 0.16 * s]);
-    capsule(sh, [0, 0, 0], [0.17, -0.15, 0.04 * s], 0.045, sleeveM);
+    const sh = group(upper, [0.34, 0.13, 0.15 * s]);
+    loft(sh, [[-0.03, 0.02, -0.01 * s, 0.045, 0.045], [0.02, -0.02, 0.005 * s, 0.062, 0.06], [0.17, -0.15, 0.04 * s, 0.038, 0.038]], sleeveM, { sides: 10 });
     const el = group(sh, [0.17, -0.15, 0.04 * s]);
-    capsule(el, [0, 0, 0], [0.25, -0.02, -0.08 * s], 0.04, sleeveM);
+    loft(el, [[-0.02, 0.005, 0, 0.036, 0.036], [0.05, 0, -0.016 * s, 0.045, 0.043], [0.24, -0.02, -0.08 * s, 0.027, 0.027]], sleeveM, { sides: 10 });
     const hand = new THREE.Object3D(); hand.position.set(0.27, -0.02, -0.08 * s); el.add(hand);
-    blob(el, [0.27, -0.02, -0.08 * s], [0.035, 0.035, 0.035], GLOVE);
+    blob(el, [0.265, -0.02, -0.082 * s], [0.038, 0.032, 0.032], GLOVE);
     arms.push({ sh, el, hand });
   }
-  // fusta en la mano del lado de la cámara
   const whip = mesh(arms[0].el, WHIP, BLACK);
   whip.position.set(0.2, 0.18, -0.08); whip.rotation.z = 0.5;
   return { jockey, upper, arms, textures: [jacketM.map] };

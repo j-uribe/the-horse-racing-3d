@@ -206,4 +206,19 @@ descarga como PNG, con las monturas que hayan corrido.
 
 **Pruébalo:** al terminar una carrera, toca ✕ y luego **Ver resultados**.
 
+**Commit:** `748b538`
+
+## 11. Caballos esculpidos
+
+**Qué se ve:** adiós a los caballos hechos de salchichas. Cuerpo, cuello, cabeza y
+patas son ahora una sola silueta continua, con crin y cola de mechones. El jinete
+va en cuclillas sobre los estribos, con botas, antiparras y chaquetilla entallada.
+El T-Rex, el dragón, la llama y el avestruz también se redondearon.
+
+| Antes | Ahora |
+| --- | --- |
+| ![Antes](docs/changelog/11-antes.jpg) | ![Ahora](docs/changelog/11-esculpidos.jpg) |
+
+**Pruébalo:** toca **Largar** y mira la presentación de cada competidor.
+
 **Commit:** `PENDING`
