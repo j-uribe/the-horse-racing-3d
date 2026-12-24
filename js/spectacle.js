@@ -39,19 +39,24 @@ export class BigScreen {
 
   /** info: { title, subtitle?, rows?: [{num, cloth, name}], hero?: {num, cloth, name} } */
   show(info) {
-    const key = JSON.stringify(info);
+    const theme = this.theme ?? { bg: "#0d2018", accent: "#ffc93c", text: "#f7f2e4" };
+    const key = JSON.stringify([info, theme.accent]);
+    this.info = info;
     if (key === this.last) return;
     this.last = key;
     const g = this.ctx;
-    g.fillStyle = "#06140e"; g.fillRect(0, 0, W, H);
-    g.fillStyle = "#c9a54b"; g.fillRect(0, 0, W, 8); g.fillRect(0, H - 8, W, 8);
+    const display = '"Chakra Petch", system-ui, sans-serif';
+    g.fillStyle = theme.bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = theme.accent; g.fillRect(0, 0, W, 10); g.fillRect(0, H - 10, W, 10);
     g.textBaseline = "middle"; g.textAlign = "center";
-    g.fillStyle = "#e0c274"; g.font = "700 52px Georgia, serif";
+    g.fillStyle = theme.accent; g.font = `700 54px ${display}`;
     g.fillText(info.title, W / 2, 52, W - 40);
-    if (info.subtitle) { g.fillStyle = "#f5efe0"; g.font = "34px system-ui, sans-serif"; g.fillText(info.subtitle, W / 2, 104, W - 40); }
+    if (info.subtitle) { g.fillStyle = theme.text; g.font = `600 34px ${display}`; g.fillText(info.subtitle, W / 2, 104, W - 40); }
     const tag = (h, x, y, s) => {
-      g.fillStyle = h.cloth[0]; g.fillRect(x, y - s / 2, s * 1.2, s);
-      g.fillStyle = h.cloth[1]; g.textAlign = "center"; g.font = `700 ${s * 0.72}px Georgia, serif`;
+      g.fillStyle = h.cloth[0];
+      g.beginPath(); g.moveTo(x, y - s / 2); g.lineTo(x + s * 1.2, y - s / 2); g.lineTo(x + s * 1.2, y + s * 0.18);
+      g.lineTo(x + s * 0.92, y + s / 2); g.lineTo(x, y + s / 2); g.fill();
+      g.fillStyle = h.cloth[1]; g.textAlign = "center"; g.font = `700 ${s * 0.72}px ${display}`;
       g.fillText(String(h.num), x + s * 0.6, y + 3);
     };
     if (info.hero) {
@@ -61,17 +66,17 @@ export class BigScreen {
         g.save(); g.beginPath(); g.arc(W / 2 + 80, 214, 96, 0, Math.PI * 2); g.clip();
         g.drawImage(face, W / 2 - 16, 118, 192, 192);
         g.restore();
-        g.strokeStyle = "#c9a54b"; g.lineWidth = 8; g.beginPath(); g.arc(W / 2 + 80, 214, 96, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = theme.accent; g.lineWidth = 8; g.beginPath(); g.arc(W / 2 + 80, 214, 96, 0, Math.PI * 2); g.stroke();
       }
-      g.fillStyle = "#fff"; g.font = "700 130px Georgia, serif"; g.textAlign = "center";
+      g.fillStyle = theme.text; g.font = `700 126px ${display}`; g.textAlign = "center";
       g.fillText(info.hero.name, W / 2, 388, W - 60);
     }
     (info.rows ?? []).slice(0, 5).forEach((h, i) => {
       const y = 172 + i * 70;
-      g.fillStyle = i === 0 ? "rgba(201,165,75,0.28)" : "rgba(255,255,255,0.06)"; g.fillRect(40, y - 31, W - 80, 62);
-      g.fillStyle = "#e0c274"; g.textAlign = "right"; g.font = "700 44px Georgia, serif"; g.fillText(`${i + 1}°`, 140, y + 2);
+      g.fillStyle = i === 0 ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.07)"; g.fillRect(40, y - 31, W - 80, 62);
+      g.fillStyle = theme.accent; g.textAlign = "right"; g.font = `700 44px ${display}`; g.fillText(`${i + 1}°`, 140, y + 2);
       tag(h, 170, y, 48);
-      g.fillStyle = "#fff"; g.textAlign = "left"; g.font = "600 46px system-ui, sans-serif"; g.fillText(h.name, 260, y + 2, W - 320);
+      g.fillStyle = theme.text; g.textAlign = "left"; g.font = `600 46px ${display}`; g.fillText(h.name, 260, y + 2, W - 320);
     });
     this.texture.needsUpdate = true;
   }

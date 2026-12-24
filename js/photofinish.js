@@ -98,14 +98,14 @@ export function renderPhotoFinish(renderer, race, horses, offsetOf, maxHeight) {
     g.beginPath(); g.moveTo(x, 0); g.lineTo(x, height); g.stroke();
     const behind = ((h.finishT - winner.finishT) * speed) / LENGTH_M;
     const label = `${k + 1}° ${h.name}${k ? ` +${behind.toFixed(2)} c.` : ""}`;
-    g.font = "600 13px system-ui, sans-serif";
+    g.font = '600 13px "Chakra Petch", system-ui, sans-serif';
     const w = g.measureText(label).width + 30, y = 6 + (row % 4) * 22;
     const bx = Math.max(2, Math.min(width - w - 2, x - w - 4));
     g.fillStyle = "rgba(10,25,18,0.88)"; g.fillRect(bx, y, w, 19);
     g.fillStyle = h.cloth[0]; g.fillRect(bx + 2, y + 2, 20, 15);
-    g.fillStyle = h.cloth[1]; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 11px Georgia, serif";
+    g.fillStyle = h.cloth[1]; g.textAlign = "center"; g.textBaseline = "middle"; g.font = '700 12px "Chakra Petch", system-ui, sans-serif';
     g.fillText(String(h.num), bx + 12, y + 10);
-    g.fillStyle = "#f5efe0"; g.textAlign = "left"; g.font = "600 13px system-ui, sans-serif";
+    g.fillStyle = "#f7f2e4"; g.textAlign = "left"; g.font = '600 13px "Chakra Petch", system-ui, sans-serif';
     g.fillText(label, bx + 26, y + 10);
   }
   return out;

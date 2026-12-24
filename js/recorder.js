@@ -77,21 +77,25 @@ export class Recorder {
     const ox = sx * (overlay.width / sw), oy = sy * (overlay.height / sh);
     c.drawImage(overlay, ox, oy, cw * (overlay.width / sw), ch * (overlay.height / sh), 0, 0, W, H);
 
-    // franja inferior con el relato
-    c.fillStyle = "rgba(10,25,18,0.9)"; c.fillRect(0, H - 64, W, 64);
-    c.fillStyle = "#c9a54b"; c.fillRect(0, H - 64, W, 3);
-    c.fillStyle = "#7b1e2b"; c.fillRect(0, H - 61, 120, 61);
-    c.fillStyle = "#fff"; c.font = "700 16px system-ui, sans-serif"; c.textBaseline = "middle"; c.textAlign = "center";
-    c.fillText(hud.label || "EN VIVO", 60, H - 31);
-    c.textAlign = "left"; c.fillStyle = "#f5efe0"; c.font = "26px Georgia, serif";
-    c.fillText(hud.ticker || "", 140, H - 31, W - 170);
+    // franja inferior con el relato, como en la pantalla
+    const { bg = "#0d2018", accent = "#ffc93c", accentInk = "#231a00", text = "#f7f2e4" } = hud.theme ?? {};
+    const display = '"Chakra Petch", system-ui, sans-serif';
+    c.fillStyle = bg; c.fillRect(0, H - 64, W, 64);
+    c.fillStyle = accent;
+    c.beginPath(); c.moveTo(0, H - 64); c.lineTo(168, H - 64); c.lineTo(150, H); c.lineTo(0, H); c.fill();
+    c.fillStyle = accentInk; c.font = `700 19px ${display}`; c.textBaseline = "middle"; c.textAlign = "center";
+    c.fillText(hud.label || "EN VIVO", 78, H - 31);
+    c.textAlign = "left"; c.fillStyle = text; c.font = `600 27px ${display}`;
+    c.fillText(hud.ticker || "", 190, H - 31, W - 220);
     // distancia y marca
     if (hud.dist) {
-      c.fillStyle = "rgba(10,25,18,0.8)"; c.fillRect(20, 20, 210, 50);
-      c.fillStyle = "#c9a54b"; c.fillRect(20, 20, 4, 50);
-      c.fillStyle = "#f5efe0"; c.font = "600 26px Georgia, serif"; c.fillText(hud.dist, 36, 46);
+      c.fillStyle = bg; c.fillRect(20, 20, 230, 52);
+      c.fillStyle = accent; c.fillRect(20, 20, 7, 52);
+      c.fillStyle = text; c.font = `700 28px ${display}`; c.fillText(hud.dist, 40, 47);
     }
-    c.textAlign = "right"; c.fillStyle = "rgba(245,239,224,0.85)"; c.font = "600 18px Georgia, serif";
+    c.textAlign = "right"; c.fillStyle = text; c.font = `700 19px ${display}`;
+    c.shadowColor = "rgba(0,0,0,0.7)"; c.shadowBlur = 6;
     c.fillText("The Horse Racing 3D", W - 24, H - 88);
+    c.shadowBlur = 0;
   }
 }

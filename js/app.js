@@ -177,8 +177,18 @@ function updateBoard(t) {
   else dist = `Faltan ${Math.max(10, Math.ceil((DISTANCE - lead.x) / 10) * 10)} m`;
   $("badge-dist").textContent = dist;
   showOnBigScreen(list, dist);
+  reserveHud();
   const world = worldOf(race);
   $("badge-info").textContent = `${world.surface} · ${trackState(race)} · ${HOURS[resolveHour(race)].label} · ${race.n} competidores`;
+}
+
+// los carteles de la escena no se meten bajo la distancia ni la tabla
+function reserveHud() {
+  const screen = $("screen").getBoundingClientRect();
+  scene.reserved = [$("badge"), $("board")]
+    .filter((el) => el.checkVisibility({ checkVisibilityCSS: true }))
+    .map((el) => el.getBoundingClientRect())
+    .map((r) => ({ x0: r.left - screen.left, x1: r.right - screen.left, y0: r.top - screen.top, y1: r.bottom - screen.top }));
 }
 
 // pantalla gigante del césped interior
@@ -228,6 +238,7 @@ function takePostcard() {
   const page = renderPostcard(scene.canvas, scene.overlay, {
     title: who,
     subtitle: `${world.label} · segundo ${raceT.toFixed(1)} · carrera n.º ${race.seed.toString(36).toUpperCase()}`,
+    theme: scene.theme,
   });
   sound.shutter();
   showSheet("Postal desde el hipódromo", page, "postal", true);
@@ -251,6 +262,7 @@ function closeReview() {
   mode = "podium";
   raceT = race.endT;
   review.restore();
+  $("badge-dist").textContent = isCupFinal() ? "Campeón" : "Podio";
   showPodiumResults();
 }
 
@@ -645,6 +657,7 @@ function hud() {
   return {
     ticker: $("ticker-text").textContent,
     dist: $("badge-dist").textContent,
+    theme: scene.theme,
     label: replay ? "REPETICIÓN" : photo ? "FOTO" : mode === "podium" ? "PODIO" : "EN VIVO",
   };
 }
@@ -701,7 +714,7 @@ function syncStage() {
   const world = mode === "idle" && !shared && pickers.world === "random" ? "random" : resolveWorld(race);
   if (world === themed) return;
   themed = world;
-  scene.theme = applyTheme(world);
+  scene.setTheme(applyTheme(world));
 }
 
 // desde el podio: volver al programa para cambiar inscritos, mundo o monturas

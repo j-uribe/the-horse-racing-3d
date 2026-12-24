@@ -116,6 +116,7 @@ export class Scene {
     this.followIdx = null; // competidor elegido en la tabla
     this.shot = "";
     this.labels = true;
+    this.reserved = []; // zonas de la pantalla ya ocupadas por la interfaz
     this.excitement = 0;
     this.cam = { s: 2, z: 1, off: 8, spread: 8 };
     this.cw = { s: 0, off: 30, y: 6 };
@@ -734,6 +735,12 @@ export class Scene {
     let lo = Infinity, hi = -Infinity;
     for (const h of list) { const o = this.offsetOf(h.idx, t); lo = Math.min(lo, o); hi = Math.max(hi, o); }
     return { mid: (lo + hi) / 2, spread: hi - lo };
+  }
+
+  /** Colores del mundo para lo que se dibuja en canvas. */
+  setTheme(theme) {
+    this.theme = this.bigScreen.theme = theme;
+    if (this.bigScreen.info) this.bigScreen.show(this.bigScreen.info);
   }
 
   /** Salta a cualquier instante de la carrera (Sala VAR). */
@@ -1401,30 +1408,31 @@ export class Scene {
     });
     // los más cercanos eligen sitio primero; el resto sube, y si no cabe queda solo el mandil
     items.sort((a, b) => a.dist - b.dist);
-    const taken = [];
+    const taken = [...this.reserved];
     const free = (box) => !taken.some((o) => box.x0 < o.x1 && box.x1 > o.x0 && box.y0 < o.y1 && box.y1 > o.y0);
     const placed = items.map((it) => {
       const scale = Math.max(0.8, Math.min(1.15, 22 / it.dist));
       for (const text of [it.h.name, ""]) {
         const { w, hgt } = this.pillSize(it.h, text, scale);
-        for (let level = 0; level < (text ? 3 : 6); level++) {
+        const cx = Math.max(w / 2 + 4, Math.min(this.W - w / 2 - 4, it.x)); // sin salirse por los lados
+        for (let level = 0; level < (text ? 3 : 7); level++) {
           const y = it.y - level * (hgt + 3);
-          const box = { x0: it.x - w / 2 - 2, x1: it.x + w / 2 + 2, y0: y - hgt - 1, y1: y + 1 };
+          const box = { x0: cx - w / 2 - 2, x1: cx + w / 2 + 2, y0: y - hgt - 1, y1: y + 1 };
           if (!free(box)) continue;
           taken.push(box);
-          return { ...it, text, scale, top: y, level };
+          return { ...it, cx, text, scale, top: y, level };
         }
       }
-      return { ...it, text: "", scale, top: it.y, level: 0 };
+      return { ...it, cx: it.x, text: "", scale, top: it.y, level: 0 };
     });
     const ctx = this.octx;
     for (const it of placed.reverse()) {
       if (it.level) { // una línea hasta su dueño
         ctx.strokeStyle = it.h.cloth[0]; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(it.x, it.top); ctx.lineTo(it.x, it.y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(it.cx, it.top); ctx.lineTo(it.x, it.y); ctx.stroke();
       }
-      this.pill(it.x, it.top, it.h, it.text, it.scale);
-      if (!it.level) this.medallion(it.x, it.top - Math.round(22 * it.scale), it.h, 15 * it.scale);
+      this.pill(it.cx, it.top, it.h, it.text, it.scale);
+      if (!it.level) this.medallion(it.cx, it.top - Math.round(22 * it.scale), it.h, 15 * it.scale);
     }
   }
 

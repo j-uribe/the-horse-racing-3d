@@ -521,8 +521,8 @@ input[type="text"]:focus-visible { outline: 3px solid var(--accent); }
   .layout, .on-air .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto; padding-inline: var(--s3); }
   .layout { grid-template-areas: "stage" "entries" "deck"; }
   .screen { flex: none; height: auto; aspect-ratio: 4 / 3; }
-  .on-air .layout { grid-template-areas: "stage"; }
-  .on-air .screen { aspect-ratio: auto; height: max(calc(100dvh - 180px), 420px); }
+  .on-air .layout { grid-template-areas: "stage"; grid-template-rows: minmax(0, 1fr); height: max(calc(100dvh - 56px), 540px); }
+  .on-air .screen { flex: 1; aspect-ratio: auto; }
   .lineup { min-height: 400px; }
   .deck { grid-template-columns: minmax(0, 1fr); grid-template-areas: "worlds" "mounts" "narrator" "show"; gap: var(--s4); }
   .worlds { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -532,7 +532,6 @@ input[type="text"]:focus-visible { outline: 3px solid var(--accent); }
 @media (max-width: 640px) {
   .layout, .on-air .layout { padding-inline: var(--s2); }
   .screen { aspect-ratio: 1 / 1.08; --cut: 12px; }
-  .on-air .screen { height: max(calc(100dvh - 212px), 400px); }
   body:has(.idle:not([hidden])) { padding-bottom: 96px; }
   /* largar queda siempre a mano, al pie de la ventana */
   .screen:has(.idle) { clip-path: none; }
@@ -564,6 +563,7 @@ input[type="text"]:focus-visible { outline: 3px solid var(--accent); }
   /* la tarjeta de resultados ocupa toda la ventana */
   .results, .results.side { position: fixed; z-index: 13; place-items: stretch center; padding: var(--s2); background: rgba(0, 0, 0, 0.82); pointer-events: auto; }
   .results.side .results-card { width: 100%; }
+  .results-list li:first-child .rname { font-size: 18px; }
   .screen:has(.results) { clip-path: none; }
   .screen:has(.results.side:not([hidden])) .ticker { right: 0; padding-right: 56px; }
   .intro-card.title-card { right: var(--s2); left: var(--s2); bottom: 62px; max-width: none; padding: var(--s3) var(--s4); }
