@@ -207,7 +207,7 @@ export class Voice {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = this.voice?.lang || "es-CL";
     if (this.voice) u.voice = this.voice;
-    u.rate = 1.15; u.pitch = 1.0;
+    Object.assign(u, this.style ?? { rate: 1.15, pitch: 1 });
     speechSynthesis.speak(u);
   }
   stop() { if (this.ok) speechSynthesis.cancel(); }

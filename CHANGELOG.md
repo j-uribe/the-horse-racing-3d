@@ -409,4 +409,19 @@ Director automático también corta a ella de vez en cuando.
 **Pruébalo:** larga, toca **Montado** bajo la pantalla (o la tecla 6) y luego toca
 cualquier nombre de la tabla de posiciones para cambiarte de montura.
 
+**Commit:** `9fe768d`
+
+## 27. Elige relator: documental, telenovela, gol eufórico o la abuelita
+
+La misma carrera, contada de cinco maneras. «Dani ha visto algo. O nada. Con
+esta especie nunca se sabe.» · «¡No puede ser! ¡Beto, el heredero perdido,
+ahora manda!» · «¡Gooool! ¡Digo, ganoooó!» · «Abríguense, mis niños, que
+después refresca.» Con **Relato por voz** activado, cada uno cambia además el
+tono y la velocidad.
+
+![Relato de telenovela](docs/changelog/27-relatores.jpg)
+
+**Pruébalo:** junto a los interruptores bajo la pantalla, elige **Relator** y
+larga. Queda recordado para la próxima.
+
 **Commit:** `PENDING`

@@ -384,3 +384,6 @@ select option { color: #111; }
   .results.side .results-card { width: 100%; }
   .results-card { max-height: none; overflow: visible; }
 }
+
+.narrator { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.narrator select { width: auto; }

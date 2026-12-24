@@ -1,4 +1,5 @@
 import { DISTANCE, LENGTH_M, posAt } from "./race.js";
+import { NARRATORS } from "./narrators.js";
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -11,7 +12,6 @@ function bodies(m) {
   return `${Number.isInteger(h) ? h : Math.floor(h) + " y medio"} cuerpos`;
 }
 
-// Relator: observa la carrera y emite frases con prioridad.
 // lo que se le puede decir a cada montura y a cada accesorio
 const MOUNT_CALLS = {
   unicorn: (n) => [`El unicornio de ${n} va dejando chispas de colores.`, `El unicornio de ${n} insiste en que esto es magia, no dopaje.`],
@@ -33,10 +33,14 @@ const ACCESSORY_CALLS = {
   bow: (n) => `${n} luce un moño impecable.`,
 };
 
+const line = (options) => pick([options].flat());
+
+// Relator: observa la carrera y emite frases con prioridad, con las palabras de su estilo.
 export class Commentator {
   /** looks: { mounts, accessories } de cada competidor, para nombrarlos. */
-  constructor(race, world = {}, looks = {}) {
+  constructor(race, world = {}, looks = {}, style = "classic") {
     this.race = race;
+    this.says = NARRATORS[style] ?? NARRATORS.classic;
     this.looks = looks;
     this.mentioned = new Set();
     this.world = world;
@@ -66,14 +70,15 @@ export class Commentator {
 
   pre() {
     const r = this.race;
-    const lines = [pick([
-      "Los ejemplares ya están en los partidores.",
-      "Todo listo en las gateras. Ingresa el último ejemplar.",
-      "Los competidores se acomodan en los partidores.",
-    ])];
+    const lines = [line(this.says.pre())];
     if (this.world.welcome) lines.unshift(this.world.welcome);
     if (r.rain) lines.push(this.world.rainLine ?? "Pista pesada tras la lluvia de la tarde.");
     return lines;
+  }
+
+  winner(margin) {
+    const { horses, order, photo } = this.race;
+    return this.says.winner(horses[order[0]].name, margin, photo);
   }
 
   update(t) {
@@ -90,23 +95,23 @@ export class Commentator {
     // largada
     if (!this.events.has("start") && t > 0.05) {
       this.events.add("start");
-      say(pick(["¡Largaron!", "¡Y largaron!", "¡Se abren los partidores, largaron!"]), 3);
+      say(line(this.says.start()), 3);
     }
     if (r.events.slowHorse >= 0 && !this.events.has("slow") && t > 0.9) {
       this.events.add("slow");
-      say(`Salió lento ${r.horses[r.events.slowHorse].name}, queda atrás en los primeros metros.`, 2);
+      say(line(this.says.slow(r.horses[r.events.slowHorse].name)), 2);
     }
     const bolt = r.horses.find((h) => h.bolter);
     if (bolt && !this.events.has("bolt") && t > r.duration * 0.09) {
       this.events.add("bolt");
-      say(`¡${bolt.name} sale disparado! Imprime un ritmo durísimo adelante.`, 2);
+      say(line(this.says.bolt(bolt.name)), 2);
     }
 
     // primera mención del puntero
     if (!this.events.has("first") && t > r.duration * 0.13) {
       this.events.add("first");
       const [a, b, c] = sorted;
-      say(`${a.h.name} toma la punta, ${b ? `seguido por ${b.h.name}` : ""}${c ? ` y ${c.h.name}` : ""}.`, 2);
+      say(line(this.says.opening(a.h.name, b?.h.name, c?.h.name)), 2);
       this.leader = a.h.idx; this.lastLeadCall = t;
     }
 
@@ -116,37 +121,26 @@ export class Commentator {
         if (this.pending !== lead.h.idx) { this.pending = lead.h.idx; this.leaderSince = t; }
         if (t - this.leaderSince > 0.45 && t - this.lastLeadCall > 1.8 && remaining > 25) {
           const prev = r.horses[this.leader];
-          say(pick([
-            `¡${lead.h.name} supera a ${prev.name} y pasa a comandar!`,
-            `Cambio en la punta: ahora manda ${lead.h.name}.`,
-            `¡${lead.h.name} se pone adelante!`,
-          ]), 2);
+          say(line(this.says.lead(lead.h.name, prev.name)), 2);
           this.leader = lead.h.idx; this.lastLeadCall = t;
         }
       } else this.pending = null;
     }
 
     // hitos de distancia
+    const second = sorted[1];
+    const within = (m) => !!second && lead.x - second.x < m;
     const ms = [
-      [800, () => `Pasan los primeros 200 metros. ${lead.h.name} adelante.`],
-      [500, () => {
-        const b = sorted[1];
-        return b ? `Mitad de carrera: ${lead.h.name} aventaja por ${bodies(lead.x - b.x)} a ${b.h.name}.` : "Mitad de carrera.";
-      }],
-      [320, () => "¡Entran a la recta final!"],
-      [200, () => {
-        const b = sorted[1];
-        return b && lead.x - b.x < 3 ? `¡Doscientos metros! ${lead.h.name} y ${b.h.name} luchan palmo a palmo.` : `¡Doscientos metros! ${lead.h.name} sigue mandando.`;
-      }],
-      [90, () => {
-        const b = sorted[1];
-        return b && lead.x - b.x < 1.2 ? "¡Últimos cien metros, vienen pegados!" : "¡Últimos cien metros!";
-      }],
+      [800, () => this.says.early(lead.h.name)],
+      [500, () => this.says.half(lead.h.name, second?.h.name, second ? bodies(lead.x - second.x) : "")],
+      [320, () => this.says.stretch()],
+      [200, () => this.says.last200(lead.h.name, second?.h.name, within(3))],
+      [90, () => this.says.last100(within(1.2))],
     ];
     for (const [m, f] of ms) {
       if (remaining <= m && !this.milestones.has(m) && t > 1) {
         this.milestones.add(m);
-        say(f(), m <= 200 ? 3 : 1);
+        say(line(f()), m <= 200 ? 3 : 1);
         break;
       }
     }
@@ -165,11 +159,7 @@ export class Commentator {
           const now = ranks[s.h.idx];
           if (before != null && before - now >= 2 && (this.lastCharge[s.h.idx] ?? -99) < t - 6) {
             this.lastCharge[s.h.idx] = t;
-            say(pick([
-              `¡${s.h.name} viene atropellando por fuera!`,
-              `¡Atención a ${s.h.name}, que avanza con todo!`,
-              `¡${s.h.name} remonta posiciones!`,
-            ]), 2);
+            say(line(this.says.charge(s.h.name)), 2);
             break;
           }
         }
@@ -180,12 +170,12 @@ export class Commentator {
     const st = r.events.stumbleHorse;
     if (st >= 0 && !this.events.has("stumble") && t > r.horses[st].stumbleT + 0.1) {
       this.events.add("stumble");
-      say(`¡Trastabilla ${r.horses[st].name}! Pierde terreno.`, 3);
+      say(line(this.says.stumble(r.horses[st].name)), 3);
     }
     const ch = r.events.collapseHorse;
     if (ch >= 0 && !this.events.has("collapse") && t > r.horses[ch].collapse.t + 0.35) {
       this.events.add("collapse");
-      say(`¡Atención! ${r.horses[ch].name} se detiene de golpe en la recta… sufrió un colapso.`, 3);
+      say(line(this.says.collapse(r.horses[ch].name)), 3);
     }
 
     // relleno: quién cierra
@@ -194,11 +184,7 @@ export class Commentator {
       if (colour) say(colour, 0);
       else if (t - this.lastAny > 4.5 && sorted.length > 3) {
         const last = sorted[sorted.length - 1];
-        say(pick([
-          `Cierra el lote ${last.h.name}.`,
-          `${sorted[1].h.name} se mantiene expectante en el segundo lugar.`,
-          `${sorted[2].h.name} corre tercero, a la espera.`,
-        ]), 0);
+        say(line(this.says.filler(last.h.name, sorted[1].h.name, sorted[2].h.name)), 0);
       }
     }
     return out;

@@ -8,6 +8,7 @@ import { createPickers } from "./pickers.js";
 import { introTraits, introStep } from "./intro.js";
 import { Recorder } from "./recorder.js";
 import { Commentator } from "./commentary.js";
+import { NARRATORS } from "./narrators.js";
 import { Sound, Voice } from "./audio.js";
 import { Music } from "./music.js";
 import { smooth } from "./math.js";
@@ -238,7 +239,7 @@ function startRace(seed, cfg, round) {
   $("btn-video").disabled = true;
   scene.reset(race);
   race.round = round?.number ?? 0;
-  comm = new Commentator(race, worldOf(race), { mounts: resolveMounts(race), accessories: resolveAccessories(race) });
+  comm = new Commentator(race, worldOf(race), { mounts: resolveMounts(race), accessories: resolveAccessories(race) }, $("narrator").value);
 
   modeT = 0; raceT = 0; timeScale = 1;
   winnerCalled = false; closeCalled = false; announced = false; lastDecided = false; lastAnnounced = false;
@@ -353,7 +354,7 @@ function announceWinner() {
   if (!lastReplay()) $("board").style.visibility = "";
   const [a, b, c] = race.order.map((i) => race.horses[i]);
   const m = marginText(race.margins[1]);
-  let text = race.photo ? `Fotografía: ¡ganó ${a.name} ${m}!` : `¡Ganó ${a.name} ${m}!`;
+  let text = comm.winner(m);
   if (b && !b.collapse) text += ` Segundo, ${b.name}${c && !c.collapse ? `; tercero, ${c.name}` : ""}.`;
   ticker(text, 4);
   scene.bigScreen.show({ title: "¡GANADOR!", hero: screenTag(a) });
@@ -920,6 +921,14 @@ function init() {
     if (!e.target.checked) music.stop();
     else if (mode === "running") music.play(resolveWorld(race));
     try { localStorage.setItem("thr-music", e.target.checked ? "1" : "0"); } catch {}
+  });
+  const narrator = $("narrator");
+  narrator.append(...Object.entries(NARRATORS).map(([key, n]) => new Option(n.label, key)));
+  try { const saved = localStorage.getItem("thr-narrator"); if (NARRATORS[saved]) narrator.value = saved; } catch {}
+  voice.style = NARRATORS[narrator.value].voice;
+  narrator.addEventListener("change", () => {
+    voice.style = NARRATORS[narrator.value].voice;
+    try { localStorage.setItem("thr-narrator", narrator.value); } catch {}
   });
   $("opt-voice").addEventListener("change", (e) => {
     voice.enabled = e.target.checked;

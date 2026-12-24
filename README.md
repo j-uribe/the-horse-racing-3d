@@ -36,6 +36,7 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 
 - **Podio** y **resultado oficial** con márgenes (nariz, cabeza, cuerpos), botón para copiar el orden y enlace que reproduce la misma carrera.
 - **Libro de registros:** los últimos 30 sorteos hechos en el navegador, con la cuenta de triunfos y un enlace para volver a ver cada uno.
+- **Relatores a elección:** clásico, documental de naturaleza, telenovela, gol eufórico o la abuelita (también cambian el tono del relato por voz).
 - **Sala VAR:** recorre la carrera adelante y atrás, sigue a quien quieras y gira la cámara con el dedo o el mouse (espacio y flechas en el teclado).
 - **La Gaceta del Hipódromo:** la portada de diario de la carrera, descargable como imagen.
 - **Fotofinish** hecha como la real (rendija sobre el disco), descargable.
@@ -84,6 +85,7 @@ js/
   outfits.js     disfraces de cada mundo
   accessories.js accesorios a elección
   share.js       enlaces compartidos y lo que se decide con la semilla
+  narrators.js   las frases de cada relator
   rainbow.js     arcoíris de la premiación
   render.js      escena 3D: óvalo, partidor, tribuna con público, cámaras, hora del día, lluvia, podio, nombres y minimapa
   track.js       geometría del óvalo (metros recorridos y distancia a la baranda → mundo)
