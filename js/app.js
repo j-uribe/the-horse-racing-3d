@@ -9,6 +9,7 @@ import { introTraits, introStep } from "./intro.js";
 import { Recorder } from "./recorder.js";
 import { Commentator } from "./commentary.js";
 import { interviews } from "./interviews.js";
+import { createStands } from "./stands.js";
 import { planAntics } from "./antics-plan.js";
 import { LOOKS } from "./looks.js";
 import { NARRATORS } from "./narrators.js";
@@ -706,6 +707,8 @@ function frame(now) {
     }
   }
 
+  $("screen").classList.toggle("racing", mode === "running");
+
   if (race) {
     const frozen = mode === "photo" || mode === "photoLast";
     const podium = mode === "podium";
@@ -826,6 +829,7 @@ function init() {
   });
 
   $("btn-skip").addEventListener("click", endIntro);
+  createStands({ bar: $("stands"), layer: $("stands-layer"), onThrow: (emoji) => (emoji === "🍅" ? sound.boing() : sound.cheer()) });
   $("screen").addEventListener("click", (e) => { if (!e.target.closest("button")) endIntro(); });
   try { if (localStorage.getItem("thr-intro") === "0") $("opt-intro").checked = false; } catch {}
   $("opt-intro").addEventListener("change", (e) => { try { localStorage.setItem("thr-intro", e.target.checked ? "1" : "0"); } catch {} });

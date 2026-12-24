@@ -39,6 +39,7 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 - **Relatores a elección:** clásico, documental de naturaleza, telenovela, gol eufórico o la abuelita (también cambian el tono del relato por voz).
 - **Estilos de imagen:** normal, cine mudo 1920, videojuego 8 bits o cinta VHS, cambiables a media carrera.
 - **Zona mixta:** en el podio declaran el ganador, el segundo y el último, con excusas según lo que les pasó.
+- **La tribuna:** durante la carrera se puede aplaudir, celebrar o tirar zanahorias y tomates a la pantalla.
 - **Sala VAR:** recorre la carrera adelante y atrás, sigue a quien quieras y gira la cámara con el dedo o el mouse (espacio y flechas en el teclado).
 - **La Gaceta del Hipódromo:** la portada de diario de la carrera, descargable como imagen.
 - **Fotofinish** hecha como la real (rendija sobre el disco), descargable.
@@ -88,6 +89,7 @@ js/
   accessories.js accesorios a elección
   share.js       enlaces compartidos y lo que se decide con la semilla
   interviews.js  declaraciones después de la carrera
+  stands.js      botones de la tribuna: lo que se le tira a la pantalla
   looks.js       estilos de imagen de la transmisión
   narrators.js   las frases de cada relator
   rainbow.js     arcoíris de la premiación

@@ -394,3 +394,14 @@ select option { color: #111; }
 .interviews strong { font-style: normal; }
 /* con la tarjeta al costado, el relato se queda en el espacio libre */
 @media (min-width: 761px) { .screen:has(.results.side:not([hidden])) .ticker { right: 46%; } }
+
+/* la tribuna: solo mientras se corre */
+.stands { position: absolute; right: 8px; bottom: 56px; z-index: 5; display: none; gap: 6px; }
+.stands button { width: 38px; height: 38px; border-radius: 50%; font-size: 18px; background: rgba(10,25,18,0.72); border: 1px solid rgba(201,165,75,0.55); cursor: pointer; }
+.stands button:active { transform: scale(1.25); }
+.screen.racing .stands { display: flex; }
+.stands-layer { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+.stands-layer span { position: absolute; left: 0; top: 0; line-height: 1; }
+.stands-layer i { position: absolute; width: 96px; height: 80px; background: #c81e1e; border-radius: 45% 55% 40% 60% / 55% 40% 60% 45%;
+  box-shadow: 42px 18px 0 -26px #c81e1e, -34px -14px 0 -30px #c81e1e, 8px 52px 0 -30px #a91515, 30px -36px 0 -34px #c81e1e, inset -14px -10px 0 #a91515; }
+@media (max-width: 640px) { .stands-layer i { scale: 0.5; } }

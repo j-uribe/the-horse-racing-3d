@@ -470,4 +470,17 @@ está activada) y quedan en la tarjeta de resultados, en **🎙️ Zona mixta**.
 
 **Pruébalo:** corre una carrera y quédate en el podio unos segundos.
 
+**Commit:** `ac181b0`
+
+## 31. La tribuna eres tú: aplausos, zanahorias y tomatazos
+
+Mientras corren aparecen cuatro botones: **👏 aplaudir**, **🎉 celebrar**,
+**🥕 tirar zanahorias** y **🍅 tirar tomates**, que vuelan hacia la cámara y se
+revientan en la pantalla. Para que quien mira también participe (y para
+desquitarse cuando va perdiendo).
+
+![Tomatazos en plena carrera](docs/changelog/31-tribuna.jpg)
+
+**Pruébalo:** larga y toca 🍅.
+
 **Commit:** `PENDING`
