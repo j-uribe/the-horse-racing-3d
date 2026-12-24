@@ -110,3 +110,44 @@ export function renderPhotoFinish(renderer, race, horses, offsetOf, maxHeight) {
   }
   return out;
 }
+
+const PORTRAIT = 2.25; // ancho / alto del hueco en el diario
+
+/** Retrato del ganador en pleno galope, para el diario. H: su modelo en Scene. */
+export function renderPortrait(renderer, H) {
+  // se dibuja a tamaño fijo (también en celular) y después se restaura el de pantalla
+  const size = renderer.getSize(new THREE.Vector2()), dpr = renderer.getPixelRatio(), gl = renderer.domElement;
+  const width = 1200, height = Math.round(width / PORTRAIT);
+  const out = document.createElement("canvas");
+  out.width = width; out.height = height;
+
+  const scene = studio();
+  scene.background = new THREE.Color("#a9c8e2");
+  scene.fog = new THREE.Fog("#a9c8e2", 14, 34);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 48), new THREE.MeshStandardMaterial({ color: "#5f7f3a", roughness: 1 }));
+  floor.rotation.x = -Math.PI / 2;
+  scene.add(floor);
+  const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
+  camera.position.set(3.5, 1.75, 4.7);
+  camera.lookAt(0.1, 1.6, 0);
+
+  const { root } = H, parent = root.parent;
+  const saved = { visible: root.visible, position: root.position.clone(), turn: root.rotation.y, scale: root.scale.x };
+  scene.add(root);
+  root.visible = true; root.position.set(0, 0, 0); root.rotation.y = 0; root.scale.setScalar(1);
+  poseHorse(H, { phase: 0.18, run: 1, time: 0, drive: 0, celebrate: 1 });
+
+  try {
+    renderer.setPixelRatio(1);
+    renderer.setSize(width, height, false);
+    renderer.render(scene, camera);
+    out.getContext("2d").drawImage(gl, 0, 0);
+  } finally {
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(size.x, size.y, false);
+    parent.add(root);
+    root.visible = saved.visible; root.position.copy(saved.position); root.rotation.y = saved.turn; root.scale.setScalar(saved.scale);
+    floor.geometry.dispose(); floor.material.dispose();
+  }
+  return out;
+}

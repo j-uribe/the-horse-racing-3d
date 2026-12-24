@@ -68,6 +68,7 @@
               <button class="btn-gold" id="btn-copy">Copiar orden</button>
               <button class="btn-ghost" id="btn-share">Compartir carrera</button>
               <button class="btn-ghost" id="btn-strip">📸 Fotofinish</button>
+              <button class="btn-ghost" id="btn-paper">📰 El diario</button>
               <button class="btn-ghost" id="btn-video" disabled>Descargar video</button>
               <button class="btn-ghost" id="btn-replay">Ver repetición</button>
               <button class="btn-ghost" id="btn-new">Nueva carrera</button>
@@ -188,11 +189,11 @@
     </aside>
   </main>
 
-  <div class="strip-view" id="strip-view" hidden role="dialog" aria-label="Fotofinish">
-    <p class="kicker">Foto de llegada</p>
+  <div class="strip-view" id="strip-view" hidden role="dialog" aria-labelledby="sheet-title">
+    <p class="kicker" id="sheet-title">Foto de llegada</p>
     <div class="strip-image" id="strip-image"></div>
     <div class="results-actions">
-      <button class="btn-gold" id="btn-strip-save">Descargar foto</button>
+      <button class="btn-gold" id="btn-strip-save">Descargar imagen</button>
       <button class="btn-ghost" id="btn-strip-close">Cerrar</button>
     </div>
   </div>

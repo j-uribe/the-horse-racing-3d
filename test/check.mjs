@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRace, posAt } from "../js/race.js";
 import { planAntics } from "../js/antics-plan.js";
+import { story } from "../js/gazette.js";
 import { createCup, addResult, table } from "../js/championship.js";
 import { parseShare, shareParams, resolveHour, resolveWorld, resolveMounts, MOUNT_KEYS } from "../js/share.js";
 
@@ -94,6 +95,13 @@ for (const link of LINKS) {
   if (JSON.stringify(plan) !== JSON.stringify(planAntics(open(link).race))) fail("las locuras no se repiten");
   if (plan.some((a) => a.t0 + a.dur > race.duration * 0.77 || a.horse >= race.n)) fail(`locura fuera de rango: ${link}`);
   if (JSON.stringify(plan) !== JSON.stringify(planAntics({ ...race, order: [...race.order].reverse() }))) fail("las locuras miran el orden");
+}
+
+// el diario se puede armar para cualquier carrera y siempre cuenta lo mismo
+for (const link of LINKS) {
+  const { race } = open(link);
+  const page = JSON.stringify(story(race));
+  if (page !== JSON.stringify(story(open(link).race)) || page.includes("undefined")) fail(`diario inestable o incompleto: ${link}`);
 }
 
 // Gran Premio: todos tienen la misma probabilidad de ser campeón

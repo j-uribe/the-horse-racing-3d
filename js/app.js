@@ -11,6 +11,7 @@ import { Commentator } from "./commentary.js";
 import { Sound, Voice } from "./audio.js";
 import { Music } from "./music.js";
 import { smooth } from "./math.js";
+import { renderGazette } from "./gazette.js";
 import { createCup, addResult, table, racePoints, worldForRound, isOver, sameEntry } from "./championship.js";
 
 const $ = (id) => document.getElementById(id);
@@ -430,17 +431,33 @@ function showPodiumResults() {
   showResults();
 }
 
-// foto de llegada a pantalla completa, con descarga
-function showStrip() {
-  $("strip-image").replaceChildren(photoStrip());
+// hoja a pantalla completa (fotofinish o diario), con descarga
+let sheet = null;
+function showSheet(title, image, suffix, paper = false) {
+  sheet = { image, suffix };
+  $("sheet-title").textContent = title;
+  $("strip-view").classList.toggle("paper", paper);
+  $("strip-image").replaceChildren(image);
   $("strip-view").hidden = false;
-  $("strip-image").scrollLeft = $("strip-image").scrollWidth; // se parte por el ganador
+  $("strip-view").scrollTop = 0;
+  $("strip-image").scrollLeft = $("strip-image").scrollWidth; // la foto se parte por el ganador
 }
 
-function downloadStrip() {
-  photoStrip().toBlob((blob) => {
-    save(blob, `the-horse-racing-${race.seed.toString(36)}-fotofinish.png`);
-    toast("Foto descargada.");
+const showStrip = () => showSheet("Foto de llegada", photoStrip(), "fotofinish");
+
+function showPaper() {
+  const champion = isCupFinal() ? table(cup)[0].name : undefined;
+  const page = renderGazette({
+    race, champion, strip: photoStrip(), portrait: scene.portrait(race.order[0]),
+    place: worldOf(race).label, dateText: new Date().toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" }),
+  });
+  showSheet("Edición extra", page, "diario", true);
+}
+
+function downloadSheet() {
+  sheet.image.toBlob((blob) => {
+    save(blob, `the-horse-racing-${race.seed.toString(36)}-${sheet.suffix}.png`);
+    toast("Imagen descargada.");
   });
 }
 
@@ -781,7 +798,8 @@ function init() {
   $("btn-close").addEventListener("click", () => showCard(false));
   $("btn-reopen").addEventListener("click", () => showCard(true));
   $("btn-strip").addEventListener("click", showStrip);
-  $("btn-strip-save").addEventListener("click", downloadStrip);
+  $("btn-paper").addEventListener("click", showPaper);
+  $("btn-strip-save").addEventListener("click", downloadSheet);
   $("btn-strip-close").addEventListener("click", () => ($("strip-view").hidden = true));
   $("btn-video").hidden = !recorder.supported;
   $("btn-video").addEventListener("click", downloadVideo);

@@ -282,4 +282,18 @@ La del puntero crece y salta; si alguien abandona, su lienzo se cae.
 
 **Pruébalo:** escribe los nombres, toca **Largar** y mira la recta final.
 
+**Commit:** `038b69c`
+
+## 17. La Gaceta del Hipódromo
+
+**Qué se puede hacer:** sacar la **edición extra** de cada carrera: una portada de
+diario con titular según lo que pasó (foto, paliza, temporal, campeón…), retrato
+del ganador, foto de llegada, resultado completo y noticias como *«Peritos
+investigan quién le amarró un cohete a Niebla»*. Se descarga como imagen, lista
+para mandar al grupo.
+
+![La Gaceta del Hipódromo](docs/changelog/17-diario.jpg)
+
+**Pruébalo:** termina una carrera y toca **📰 El diario**.
+
 **Commit:** `PENDING`

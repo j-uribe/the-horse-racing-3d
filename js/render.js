@@ -15,7 +15,7 @@ import { dress } from "./outfits.js";
 import { Antics } from "./antics.js";
 import { directorShot } from "./director.js";
 import { BigScreen, Fireworks } from "./spectacle.js";
-import { renderPhotoFinish } from "./photofinish.js";
+import { renderPhotoFinish, renderPortrait } from "./photofinish.js";
 import { smooth } from "./math.js";
 import { canvasTexture } from "./canvas-texture.js";
 
@@ -831,6 +831,8 @@ export class Scene {
   photoFinish() {
     return renderPhotoFinish(this.renderer, this.race, this.horses, (i, t) => this.offsetOf(i, t), this.H);
   }
+
+  portrait(i) { return renderPortrait(this.renderer, this.horses[i]); }
 
   liftOf(i, t) { return this.antics?.effect(i, t).lift ?? 0; }
 
