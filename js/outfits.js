@@ -76,6 +76,13 @@ const OUTFITS = {
     part(head, G.wide, M.red, [0, 0.27], { rz: -0.5, s: [0.7, 1.6, 0.7] });
     part(head, G.crown, M.red, [0.03, 0.33], { rz: -0.5 });
   },
+  // guindas y crema en la cabeza
+  candy({ upper, head }) {
+    part(upper, G.pom, M.white, [0.53, 0.34], { s: [2.6, 1.7, 2.6] });
+    part(upper, G.nose, M.red, [0.52, 0.43]);
+    part(head, G.pom, M.white, [0, 0.27], { s: [3, 1.8, 3] });
+    part(head, G.nose, M.red, [0.02, 0.38], { s: 1.2 });
+  },
   space({ upper, head }) {
     part(upper, G.bowl, M.glass, [0.59, 0.22]);
     part(upper, G.tank, M.steel, [0.16, 0.24, 0.07], { rz: -1.2 });

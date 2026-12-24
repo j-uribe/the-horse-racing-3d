@@ -441,4 +441,19 @@ descargado; las fotos de llegada salen siempre nítidas.
 **Pruébalo:** bajo la pantalla, elige **Imagen**. Combínalo con el relator de
 la abuelita en la cinta VHS.
 
+**Commit:** `6588b0d`
+
+## 29. Dulcelandia: el octavo mundo
+
+Pista de caramelo, laguna de chocolate, cerros de helado, bosques de paletas y
+algodón de azúcar, bastones de dulce junto a la baranda, donas gigantes en el
+cielo y una torta de tres pisos con velas encendidas. Los jinetes corren con
+crema y guinda, los cascos levantan chispitas de colores, si «llueve» caen
+chispitas, y tiene su propia música.
+
+![La torta, en la vista de apertura](docs/changelog/29-dulcelandia-apertura.jpg)
+![Carrera en Dulcelandia](docs/changelog/29-dulcelandia.jpg)
+
+**Pruébalo:** elige **🍭 Dulcelandia** en «Mundo» y larga.
+
 **Commit:** `PENDING`

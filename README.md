@@ -14,11 +14,11 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 
 **Tu carrera**
 
-- **Siete mundos:** Cordillera, Navidad, Atacama, la Luna, Neón 1986, Fondo del mar y Volcán (o sorpresa), cada uno con su paisaje, clima, disfraces y música.
+- **Ocho mundos:** Cordillera, Navidad, Atacama, la Luna, Neón 1986, Fondo del mar, Volcán y Dulcelandia (o sorpresa), cada uno con su paisaje, clima, disfraces y música.
 - **Nueve monturas:** caballo, unicornio, cebra, vaca, chancho, llama, avestruz, T-Rex y dragón, al azar (Zoológico) o a elección.
 - **Accesorios** (en *A elección*): corona, lentes, gorro de fiesta, capa, bigote, cadena de oro o moño.
 - **Locuras en carrera** (OVNI, cohete, globos, plátano, perro invasor…). Se pueden apagar.
-- **Gran Premio:** 3, 5 o 7 carreras, cada una en un mundo distinto, con puntos (10, 8, 6, 5, 4, 3, 2, 1), desempate por mejores puestos y copa. Todos tienen la misma probabilidad de ganarla. La tabla se pierde al recargar la página.
+- **Gran Premio:** 3, 5 u 8 carreras, cada una en un mundo distinto, con puntos (10, 8, 6, 5, 4, 3, 2, 1), desempate por mejores puestos y copa. Todos tienen la misma probabilidad de ganarla. La tabla se pierde al recargar la página.
 - **Imprevistos opcionales:** lluvia, trastabillones, salida lenta, caballo desbocado y colapso (el que colapsa ya estaba sorteado último). Después de una carrera con lluvia sale el arcoíris sobre el podio.
 
 **La transmisión**

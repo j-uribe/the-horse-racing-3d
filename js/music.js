@@ -45,6 +45,12 @@ export const SONGS = {
       C5:.75 B4:.75 G4:.5 E4:1 G4:.5 A4:.5 B4:1.5 -:.5 D5:.5 E5:1.5`),
     bass: ["E2", "E3", "E2", "E3", "C2", "C3", "D2", "D3"],
   },
+  candy: {
+    bpm: 150, wave: "marimba", beat: "soft",
+    lead: tune(`C5:.5 E5:.5 G5:.5 C6:.5 G5:.5 E5:.5 D5:.5 G5:.5 F5:.5 A5:.5 G5:1 E5:.5 C5:.5 D5:1
+      E5:.5 E5:.5 G5:.5 E5:.5 F5:.5 D5:.5 B4:.5 D5:.5 C5:.5 E5:.5 G5:.5 E5:.5 C6:2`),
+    bass: ["C3", "G2", "F2", "G2", "C3", "F2", "G2", "C3"],
+  },
   volcano: {
     bpm: 140, wave: "square", cutoff: 1500, beat: "drive",
     lead: tune(`D5:.5 D5:.25 D5:.25 F5:.5 D5:.5 C5:.5 A4:.5 D5:1 D5:.5 F5:.5 G5:.5 A5:.5 G5:.5 F5:.5 E5:1
