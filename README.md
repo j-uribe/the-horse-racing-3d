@@ -2,9 +2,17 @@
 
 Sortea turnos y órdenes con una carrera de caballos con estilo de transmisión hípica.
 
-**▶ Jugar:** https://rinorambuena.github.io/the-horse-racing/ (la versión publicada no cambia hasta que se suba esta rama; para ver lo nuevo, mira [Probar en local](#probar-en-local))
+**▶ Jugar:** https://j-uribe.github.io/the-horse-racing-3d/ (es el fork publicado; lo que está en una rama sin subir se ve [en local](#probar-en-local))
 
-**Para largar en segundos:** abre, escribe los nombres (de 2 a 12) y toca **Largar** (o **🎲 Sorpréndeme**, que elige mundo, monturas, hora y relator al azar). Todo lo demás es opcional. El detalle de lo nuevo, con capturas, está en el [CHANGELOG](CHANGELOG.md).
+**Para largar en segundos:** abre, escribe los nombres (de 2 a 12) y toca **Largar** (o **Sorpréndeme**, que elige mundo, monturas, hora y relator al azar). Todo lo demás es opcional. El detalle de lo nuevo, con capturas, está en el [CHANGELOG](CHANGELOG.md).
+
+## La pantalla
+
+- **La escena manda.** La interfaz es la gráfica de una transmisión: placas facetadas, los colores de los mandiles e iconos propios. Toma el ambiente y el acento del mundo elegido.
+- **El programa** (antes de largar): participantes con su número y mandil, mundo y monturas con miniaturas, el relator (voz y estilo, se recuerda) y el espectáculo (pista loca, locuras, Gran Premio). En un computador cabe sin desplazar.
+- **En vivo:** la pantalla ocupa toda la ventana, con la tabla, la distancia, las cámaras y los interruptores de nombres, sonido, música y voz. **Volver al programa** aparece al terminar.
+- **Ajustes** (arriba) guarda lo avanzado: distancia, duración, hora, estilo de imagen e imprevistos. **Registros** abre los últimos sorteos.
+- En el celular, **Largar** queda fijo abajo.
 
 ## Sorteo justo
 
@@ -32,11 +40,11 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 - **⚔️ Duelo final:** si llegan pegados a la meta, el tiempo se frena y entran los primeros planos al estilo anime (cámara Director).
 - **⏱️ Tiempo bala:** el ganador cruza, todo se congela y la cámara gira a su alrededor (cámara Director).
 - **Relato en vivo** en pantalla y, si quieres, por voz (Web Speech API); el relator nombra la montura y el accesorio de cada uno.
-- **Relatores a elección:** clásico, documental de naturaleza, telenovela, gol eufórico o la abuelita (también cambian el tono del relato por voz). Se eligen en **⚙️ Ajustes**, bajo la pantalla, junto con sonido, música e imagen.
+- **Relatores a elección:** clásico, documental de naturaleza, telenovela, gol eufórico o la abuelita (también cambian el tono del relato por voz). La voz y el estilo se eligen a la vista, antes de largar, y se recuerdan.
 - **Estilos de imagen:** normal, cine mudo 1920, videojuego 8 bits o cinta VHS, cambiables a media carrera.
 - **La tribuna:** durante la carrera se puede aplaudir, celebrar o tirar zanahorias y tomates a la pantalla.
 - **Hinchada** con nombre propio, público que salta, pantalla gigante, fuegos artificiales y resplandor de luces.
-- **Modo cine** (botón ⛶ o tecla F) a pantalla completa; Escape para salir.
+- **Modo cine** (botón de pantalla completa o tecla F) a pantalla completa; Escape para salir.
 - **Hora del día:** tarde, atardecer, noche con focos o al azar.
 - **Sonido** sintetizado: música propia de cada mundo, clarín y la voz de cada montura (las melodías ajenas, *Obertura de Guillermo Tell* y *Jingle Bells*, son de dominio público).
 - **Repetición de la llegada** de frente y en cámara lenta, y **zoom al último lugar** (opcional).
@@ -57,12 +65,12 @@ Sin frameworks y sin compilar: HTML, CSS y JavaScript (módulos ES). La escena 3
 
 ## Publicación
 
-El sitio se publica con GitHub Pages desde la rama `master`, carpeta raíz (**Settings → Pages → Deploy from a branch**). Cada cambio en `master` se refleja en https://rinorambuena.github.io/the-horse-racing/ en uno o dos minutos.
+El sitio se publica con GitHub Pages desde la rama `master`, carpeta raíz (**Settings → Pages → Deploy from a branch**). Cada cambio en `master` del fork se refleja en https://j-uribe.github.io/the-horse-racing-3d/ en uno o dos minutos.
 
 Una carrera compartida es un enlace con los participantes y la semilla; quien lo abre ve exactamente la misma carrera:
 
 ```
-https://rinorambuena.github.io/the-horse-racing/?p=Ana|Benjamín|Constanza&s=<semilla>&d=30&e=20-35-25-0
+https://j-uribe.github.io/the-horse-racing-3d/?p=Ana|Benjamín|Constanza&s=<semilla>&d=30&e=20-35-25-0
 ```
 
 El botón **Compartir carrera** del resultado lo genera solo.
@@ -79,8 +87,9 @@ python3 -m http.server 8000
 ## Estructura
 
 ```
-index.html
-styles.css
+index.html       la página y los iconos (SVG)
+styles.css       sistema visual: variables, un tema por mundo y adaptación a pantallas
+assets/          tipografías (Chakra Petch y Barlow, licencia OFL), favicon y miniaturas
 js/
   app.js         interfaz, bucle principal, resultados y enlaces
   championship.js puntos y tabla del Gran Premio
@@ -113,6 +122,9 @@ js/
   primitives.js  piezas y materiales básicos
   canvas-texture.js, math.js  utilidades compartidas
   pickers.js     selectores de mundo y monturas
+  lineup.js      la lista de participantes con sus mandiles
+  controls.js    iconos y selectores segmentados
+  theme.js       los colores de cada mundo para la escena y sus lienzos
   intro.js       fichas de la presentación
   antics-plan.js qué locuras pasan y cuándo (sale de la semilla)
   antics.js      su puesta en escena

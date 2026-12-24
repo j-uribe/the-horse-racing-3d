@@ -1,7 +1,9 @@
 # Changelog — la noche del 24 de diciembre
 
 Todo lo que cambió respecto del juego original (rama `carrera-3d`). Las capturas
-son de la misma carrera para poder comparar.
+son de la misma carrera para poder comparar. La interfaz se rediseñó después
+([46](#46--interfaz-nueva-la-gráfica-de-la-transmisión)): las entradas 1 a 45
+nombran botones y lugares como eran antes.
 
 ## ⭐ Si solo tienes dos minutos
 
@@ -697,3 +699,44 @@ de nuevo en cada carrera.
 **Pruébalo:** marca **🏆 Gran Premio**, elige **💀 Eliminación** y larga.
 
 **Commit:** `f64d8d0`
+
+## 46. 🎨 Interfaz nueva: la gráfica de la transmisión
+
+Mismo juego y mismo sorteo, con otra cara. Solo cambia la interfaz: no hay
+mecánicas, mundos ni eventos nuevos.
+
+**Qué cambia**
+
+- **La escena gana espacio.** En el computador, el programa cabe sin desplazar
+  (probado desde 1024×768); en carrera la pantalla ocupa toda la ventana.
+- **Un sistema visual:** placas con esquinas cortadas, los colores de los
+  mandiles, dos tipografías incluidas en el repositorio (Chakra Petch y Barlow),
+  iconos SVG propios en vez de emojis y un tema distinto por cada mundo.
+- **Mundos y monturas con miniaturas** hechas con el propio juego.
+- **Participantes** con su número y color de mandil; pegar una lista sigue
+  funcionando.
+- **Un solo Largar**, con **Sorpréndeme** al lado.
+- **Relator a la vista:** voz y estilo se eligen antes de largar y se recuerdan.
+- **Lo avanzado** pasa a **Ajustes** y los sorteos anteriores a **Registros**.
+- **Nombres en la pista** como mandiles que no se enciman; minimapa, pantalla
+  gigante, video, postal y fotofinish con la misma gráfica.
+- **Teclado y celular:** foco visible, zonas táctiles de 44 px, menos
+  movimiento si el sistema lo pide, y **Largar** fijo abajo en el celular.
+
+| Computador (1440×900) | Antes | Después |
+| --- | --- | --- |
+| Inicio | <img src="docs/changelog/46-antes-inicio-pc.jpg" width="420" alt="Inicio, antes"> | <img src="docs/changelog/46-despues-inicio-pc.jpg" width="420" alt="Inicio, después"> |
+| Carrera | <img src="docs/changelog/46-antes-carrera-pc.jpg" width="420" alt="Carrera, antes"> | <img src="docs/changelog/46-despues-carrera-pc.jpg" width="420" alt="Carrera, después"> |
+| Resultados | <img src="docs/changelog/46-antes-resultados-pc.jpg" width="420" alt="Resultados, antes"> | <img src="docs/changelog/46-despues-resultados-pc.jpg" width="420" alt="Resultados, después"> |
+
+| Celular (390×844) | Antes | Después |
+| --- | --- | --- |
+| Inicio | <img src="docs/changelog/46-antes-inicio-cel.jpg" width="200" alt="Inicio, antes"> | <img src="docs/changelog/46-despues-inicio-cel.jpg" width="200" alt="Inicio, después"> |
+| Carrera | <img src="docs/changelog/46-antes-carrera-cel.jpg" width="200" alt="Carrera, antes"> | <img src="docs/changelog/46-despues-carrera-cel.jpg" width="200" alt="Carrera, después"> |
+| Resultados | <img src="docs/changelog/46-antes-resultados-cel.jpg" width="200" alt="Resultados, antes"> | <img src="docs/changelog/46-despues-resultados-cel.jpg" width="200" alt="Resultados, después"> |
+
+![Cuatro mundos, cuatro ambientes](docs/changelog/46-mundos.jpg)
+
+**Pruébalo:** abre el juego, cambia de mundo y toca **Largar**.
+
+**Commits:** los que empiezan con `UI:` (`git log --grep '^UI'`).
