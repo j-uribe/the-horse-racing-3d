@@ -9,6 +9,7 @@ import { introTraits, introStep } from "./intro.js";
 import { Recorder } from "./recorder.js";
 import { Commentator } from "./commentary.js";
 import { interviews } from "./interviews.js";
+import { faceSrc, renderFaceList } from "./faces.js";
 import { createStands } from "./stands.js";
 import { planAntics } from "./antics-plan.js";
 import { LOOKS } from "./looks.js";
@@ -111,6 +112,17 @@ function toast(msg) {
   t.textContent = msg; t.hidden = false;
   clearTimeout(toast._t);
   toast._t = setTimeout(() => (t.hidden = true), 2400);
+}
+
+function faceHTML(name) {
+  const src = faceSrc(name);
+  return src ? `<img class="face" src="${src}" alt="" />` : "";
+}
+
+// las fotos se ofrecen para los nombres inscritos en este momento
+function renderFaces() {
+  const names = $("names").value.split(/[\n;,]+/).map((s) => s.trim()).filter(Boolean).slice(0, 12);
+  renderFaceList($("faces-list"), names, renderFaces, () => toast("No pude leer esa imagen."));
 }
 
 function clothHTML(h) {
@@ -549,7 +561,7 @@ function showResults() {
     const h = race.horses[idx];
     const m = k === 0 ? "ganador" : marginText(race.margins[k]);
     const mount = race.cfg.stable === "horses" || !race.cfg.stable ? "" : ` <span title="${MOUNTS[mounts[idx]].label}">${MOUNTS[mounts[idx]].icon}</span>`;
-    return `<li style="animation-delay:${k * 0.07}s"><span class="place">${k + 1}°</span>${clothHTML(h)}<span class="rname">${esc(h.name)}${mount}</span><span class="rmargin">${m}</span></li>`;
+    return `<li style="animation-delay:${k * 0.07}s"><span class="place">${k + 1}°</span>${clothHTML(h)}<span class="rname">${faceHTML(h.name)}${esc(h.name)}${mount}</span><span class="rmargin">${m}</span></li>`;
   });
   $("results-list").innerHTML = rows.join("");
   $("seed-line").textContent = `Carrera n.º ${race.seed.toString(36).toUpperCase()} · ${trackState(race).toLowerCase()}`;
@@ -816,6 +828,7 @@ function init() {
   }
   updateNamesHint();
   pickers.renderList();
+  renderFaces();
   buildPreview();
 
   let deb;
@@ -825,7 +838,7 @@ function init() {
     shared = null;
     $("idle-note").textContent = "Cada orden posible tiene la misma probabilidad.";
     clearTimeout(deb);
-    deb = setTimeout(() => { pickers.renderList(); if (mode === "idle") buildPreview(); }, 250);
+    deb = setTimeout(() => { pickers.renderList(); renderFaces(); if (mode === "idle") buildPreview(); }, 250);
   });
 
   $("btn-skip").addEventListener("click", endIntro);

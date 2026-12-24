@@ -483,4 +483,18 @@ desquitarse cuando va perdiendo).
 
 **Pruébalo:** larga y toca 🍅.
 
+**Commit:** `abf0206`
+
+## 32. Ponle cara a cada uno
+
+Cada participante puede tener **su foto**: aparece en un medallón sobre su
+caballo, en grande en el podio y en la tabla de resultados. La foto se recorta y
+se queda en el navegador (no se sube a ninguna parte ni viaja en el enlace), y
+se recuerda por nombre para la próxima carrera.
+
+![El podio con fotos (de prueba)](docs/changelog/32-fotos.jpg)
+
+**Pruébalo:** bajo los nombres, abre **📷 Ponerles foto** y elige una imagen
+para quien quieras.
+
 **Commit:** `PENDING`

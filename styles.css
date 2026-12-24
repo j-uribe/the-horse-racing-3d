@@ -405,3 +405,17 @@ select option { color: #111; }
 .stands-layer i { position: absolute; width: 96px; height: 80px; background: #c81e1e; border-radius: 45% 55% 40% 60% / 55% 40% 60% 45%;
   box-shadow: 42px 18px 0 -26px #c81e1e, -34px -14px 0 -30px #c81e1e, 8px 52px 0 -30px #a91515, 30px -36px 0 -34px #c81e1e, inset -14px -10px 0 #a91515; }
 @media (max-width: 640px) { .stands-layer i { scale: 0.5; } }
+
+/* fotos de los participantes */
+.faces summary { cursor: pointer; font-size: 14px; }
+.faces summary small { opacity: 0.7; }
+.faces ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.faces li { display: flex; align-items: center; gap: 8px; }
+.faces .who { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.face { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex: none; background: rgba(255,255,255,0.12); }
+.faces .pick { position: relative; overflow: hidden; font-size: 13px; padding: 4px 10px; border: 1px solid rgba(201,165,75,0.6); border-radius: 999px; cursor: pointer; }
+.faces .pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.faces .pick:focus-within { outline: 2px solid var(--gold); }
+.faces button { background: none; border: 0; color: inherit; cursor: pointer; font-size: 14px; }
+.panel.locked .faces { opacity: 0.5; pointer-events: none; }
+.results-list .face { width: 24px; height: 24px; margin-right: 6px; vertical-align: middle; }

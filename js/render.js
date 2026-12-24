@@ -3,6 +3,7 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { Glow } from "./glow.js";
 import { LOOKS } from "./looks.js";
+import { faceImage } from "./faces.js";
 import { createRainbow } from "./rainbow.js";
 import { accessorize } from "./accessories.js";
 import { Fans } from "./fans.js";
@@ -1205,6 +1206,20 @@ export class Scene {
     ctx.fillStyle = "#f5efe0"; ctx.textAlign = "left";
     ctx.font = `600 ${fs}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
     ctx.fillText(text, x0 + 2 + r * 2 + pad * 0.7, y0 + hgt / 2 + 1);
+    this.medallion(sx, y0 - 2, h, 15 * scale);
+  }
+
+  // la foto del participante, si puso una, en un medallón sobre su nombre
+  medallion(sx, bottom, h, radius) {
+    const face = faceImage(h.name);
+    if (!face) return;
+    const ctx = this.octx, cy = bottom - radius;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(sx, cy, radius, 0, TAU); ctx.clip();
+    ctx.drawImage(face, sx - radius, cy - radius, radius * 2, radius * 2);
+    ctx.restore();
+    ctx.lineWidth = Math.max(2, radius * 0.14); ctx.strokeStyle = h.cloth[0];
+    ctx.beginPath(); ctx.arc(sx, cy, radius, 0, TAU); ctx.stroke();
   }
 
   drawLabels(t, opts) {
@@ -1229,6 +1244,7 @@ export class Scene {
       const spot = this.podiumSpots[place];
       const s = this.project(new V3(spot.x, spot.h + 3.1, 0).applyMatrix4(this.podium.matrixWorld));
       if (s) this.pill(s.x, s.y, race.horses[idx], `${place + 1}° ${race.horses[idx].name}`, place === 0 ? 1.35 : 1.1);
+      if (s) this.medallion(s.x, s.y - 30, race.horses[idx], place === 0 ? 42 : 30); // en el podio, en grande
     });
   }
 
