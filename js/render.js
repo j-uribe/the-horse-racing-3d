@@ -1,6 +1,7 @@
 // Escena 3D de la carrera (Three.js) sobre un óvalo. Misma interfaz que la escena
 // 2D original: reset(race), updateCamera(...), updateParticles(...), draw(t, opts), resize().
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import { Glow } from "./glow.js";
 import { buildHorse, poseHorse, disposeHorse, NOSE } from "./horse3d.js";
 import { DISTANCE, posAt, speedAt } from "./race.js";
 import { R, LOOP, CENTER, LANE, laneOffset, RAIL_OUT, railFrame, trackXZ, headingAngle } from "./track.js";
@@ -135,6 +136,7 @@ export class Scene {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(FOV, 16 / 9, 0.1, 4000);
+    this.glow = new Glow(r, this.scene, this.camera);
     this.skies = new Map();
     this.worlds = new Map();
 
@@ -599,6 +601,7 @@ export class Scene {
     for (const g of this.glows) { g.visible = H.lamps > 0; g.material.opacity = H.lamps; }
     this.rain.visible = rain && !def.weather;
     this.renderer.toneMappingExposure = night ? 1.15 : 1.05;
+    this.glow.setMood(hour, def.glow);
   }
 
   buildMiniMap() {
@@ -615,6 +618,7 @@ export class Scene {
     this.H = Math.max(200, r.height);
     this.renderer.setSize(this.W, this.H, false);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.glow.setSize(this.W, this.H, dpr);
     this.dpr = dpr;
     this.overlay.width = Math.round(this.W * dpr);
     this.overlay.height = Math.round(this.H * dpr);
@@ -1007,7 +1011,7 @@ export class Scene {
     this.fill.position.copy(this.camera.position);
     this.fill.target.position.copy(L);
 
-    this.renderer.render(this.scene, this.camera);
+    this.glow.render(dtReal);
     this.drawOverlay(t, opts);
   }
 

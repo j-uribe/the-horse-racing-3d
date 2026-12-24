@@ -91,6 +91,7 @@ export default {
   key: "ocean",
   label: "Fondo del mar",
   icon: "🐙",
+  glow: 0.3,
   surface: "Arena marina",
   outfit: "scuba",
   weather: "Corriente fuerte",

@@ -54,6 +54,7 @@ export default {
   key: "neon",
   label: "Neón 1986",
   icon: "🌆",
+  glow: 0.75,
   surface: "Asfalto neón",
   outfit: "neon",
   weather: "Lluvia ácida",

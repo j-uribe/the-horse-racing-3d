@@ -234,4 +234,17 @@ podio los tres primeros de la tabla, bajo una copa dorada, con fuegos.
 **Pruébalo:** marca **🏆 Gran Premio** y toca **Largar**; al terminar cada
 carrera, **Carrera 2 de 3 ▸**.
 
+**Commit:** `45df00c`
+
+## 13. Luces que encandilan
+
+**Qué se ve:** resplandor de cine. El neón, los focos, los fuegos artificiales, la
+nariz de reno y el fuego del dragón ahora desbordan su halo de luz. Se activa de
+noche, al atardecer y en Neón, la Luna y el Fondo del mar; si el equipo va lento,
+se apaga solo.
+
+![Neón con resplandor](docs/changelog/13-resplandor.jpg)
+
+**Pruébalo:** elige el mundo **Neón 1986** y toca **Largar**.
+
 **Commit:** `PENDING`

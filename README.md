@@ -62,6 +62,7 @@ styles.css
 js/
   app.js         interfaz, bucle principal, resultados y enlaces
   championship.js puntos y tabla del Gran Premio
+  glow.js        resplandor de luces y neón (se apaga solo si el equipo no da abasto)
   race.js        sorteo del orden y coreografía de la carrera (determinista por semilla)
   rng.js         generador con semilla y barajado uniforme
   worlds/        un archivo por mundo (paisaje, suelo, cielo, objetos propios)

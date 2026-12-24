@@ -71,6 +71,7 @@ export default {
   key: "moon",
   label: "La Luna",
   icon: "🌕",
+  glow: 0.35,
   surface: "Regolito",
   outfit: "space",
   weather: "Lluvia de meteoritos",
