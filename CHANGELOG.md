@@ -134,7 +134,24 @@ Jinete.
 
 **Pruébalo:** **Largar** y, en plena carrera, tocar tu nombre en la tabla.
 
-**Commit:** `PENDING`
+**Commit:** `1de6750`
 
 ![El director corta a los globos](docs/changelog/06-director.jpg)
 ![Desde la montura del jinete](docs/changelog/06-jinete.jpg)
+
+---
+
+## 7. 🎆 Pantalla gigante, fuegos artificiales y ovación
+
+En el césped interior hay ahora una **pantalla gigante** que muestra en vivo los
+metros que faltan y los cinco primeros, y al cruzar el disco anuncia al ganador
+en grande. La llegada se celebra con **fuegos artificiales** (con su estallido)
+y una **ovación** del público, y siguen en el podio. La repetición de frente usa
+**teleobjetivo**: los caballos llenan la pantalla en vez de verse como hormigas.
+
+**Pruébalo:** correr de noche (Opciones avanzadas → Hora del día) y esperar el disco.
+
+**Commit:** `PENDING`
+
+![La pantalla gigante en la recta final](docs/changelog/07-pantalla.jpg)
+![Fuegos artificiales y repetición con teleobjetivo](docs/changelog/07-fuegos.jpg)

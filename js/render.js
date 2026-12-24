@@ -12,6 +12,7 @@ import { speckle } from "./worlds/common.js";
 import { dress } from "./outfits.js";
 import { Antics } from "./antics.js";
 import { directorShot } from "./director.js";
+import { BigScreen, Fireworks } from "./spectacle.js";
 
 const TAU = Math.PI * 2;
 const smooth = (a, b, x) => {
@@ -141,6 +142,8 @@ export class Scene {
     this.buildLamps();
     this.buildPodium();
     this.buildShowcase();
+    this.bigScreen = new BigScreen(this.scene, -22, -50);
+    this.fireworks = new Fireworks(this.scene);
     this.buildEffects();
     this.buildMiniMap();
     this.setEnvironment("day", false, "classic");
@@ -604,7 +607,8 @@ export class Scene {
     this.overlay.width = Math.round(this.W * dpr);
     this.overlay.height = Math.round(this.H * dpr);
     this.camera.aspect = this.W / this.H;
-    this.camera.fov = this.camera.aspect < 1.2 ? 40 : FOV;
+    this.baseFov = this.camera.aspect < 1.2 ? 40 : FOV;
+    this.camera.fov = this.baseFov;
     this.camera.updateProjectionMatrix();
   }
 
@@ -633,6 +637,7 @@ export class Scene {
     const mid = (laneOffset(0) + laneOffset(race.n - 1)) / 2;
     this.cam = { s: 2, z: 1, off: mid, spread: (race.n - 1) * LANE };
     this.stopPodium();
+    this.fireworks.clear();
     this.followIdx = null;
     this.shot = "";
     this.snap = true;
@@ -641,7 +646,7 @@ export class Scene {
   offsetOf(i, t) { return this.lanes.at(i, t); }
 
   baseDist() {
-    const hv = 2 * Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.aspect;
+    const hv = 2 * Math.tan((this.baseFov * Math.PI) / 360) * this.camera.aspect;
     return Math.max(24 / hv, 13 + this.cam.spread * 0.9);
   }
 
@@ -663,8 +668,10 @@ export class Scene {
     const race = this.race;
     const c = this.cam;
     if (mode === "photo") return;
-    if (mode === "podium") { this.podiumCamera(dtReal); return; }
-    if (mode === "showcase") { this.showcaseCamera(dtReal); return; }
+    if (mode === "podium" || mode === "showcase") {
+      this.zoomLens(1);
+      return mode === "podium" ? this.podiumCamera(dtReal) : this.showcaseCamera(dtReal);
+    }
 
     const alive = race.horses.filter((h) => !(h.collapse && t > h.collapse.t));
     let target, zt = 1, v = 0, lead = null, winnerDone = false;
@@ -766,9 +773,17 @@ export class Scene {
       }
     }
     this.camera.clearViewOffset();
+    this.zoomLens(view === "headon" ? 0.55 : 1); // la llegada de frente, con teleobjetivo
     this.camera.position.copy(world(this.cw.s, this.cw.off, this.cw.y));
     this.camLook = world(this.cl.s, this.cl.off, this.cl.y);
     this.camera.lookAt(this.camLook);
+  }
+
+  zoomLens(k) {
+    const fov = this.baseFov * k;
+    if (this.camera.fov === fov) return;
+    this.camera.fov = fov;
+    this.camera.updateProjectionMatrix();
   }
 
   liftOf(i, t) { return this.antics?.effect(i, t).lift ?? 0; }
@@ -782,7 +797,7 @@ export class Scene {
     const r = 22 - Math.min(3, this.podiumT * 0.6);
     // +z local del podio en el mundo es (sin θ, cos θ)
     this.camera.position.set(P.x + Math.sin(ang) * r, 5.4, P.z + Math.cos(ang) * r);
-    this.camLook = new V3(P.x, 2.2, P.z);
+    this.camLook = new V3(P.x, 2.9, P.z);
     this.camera.lookAt(this.camLook);
     if (this.podiumShift > 0) this.camera.setViewOffset(this.W, this.H, this.W * this.podiumShift, 0, this.W, this.H);
     else this.camera.clearViewOffset();
@@ -961,6 +976,7 @@ export class Scene {
     }
 
     this.updateCrowd(this.time);
+    this.fireworks.update(opts.photo ? 0 : dtReal);
     this.waveFlags(this.time);
     this.photoPlane.visible = !!opts.photo;
     this.canvas.style.filter = opts.photo ? "grayscale(1) contrast(1.35) brightness(1.05)" : "";

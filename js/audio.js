@@ -69,6 +69,30 @@ export class Sound {
     s.start(t, Math.random() * 1.5, 0.1);
   }
 
+  // ráfaga de ruido filtrado: base de explosiones y del rugido del público
+  burst({ at = 0, type = "lowpass", from, to, gain, attack = 0.005, decay }) {
+    if (!this.ctx) return;
+    const ctx = this.ctx, t = ctx.currentTime + at;
+    const s = ctx.createBufferSource(); s.buffer = this.noise; s.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = type;
+    f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + decay);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+    s.connect(f).connect(g).connect(this.master);
+    s.start(t, Math.random()); s.stop(t + decay + 0.05);
+  }
+
+  firework() {
+    this.burst({ from: 900, to: 90, gain: 0.5, decay: 0.7 });
+    this.burst({ at: 0.18, type: "highpass", from: 3500, to: 6000, gain: 0.07, decay: 0.6 });
+  }
+
+  // ovación al cruzar el disco
+  cheer() {
+    this.burst({ type: "bandpass", from: 700, to: 1100, gain: 0.55, attack: 0.5, decay: 3.2 });
+  }
+
   // aviso cómico: un resorte
   boing() {
     if (!this.ctx) return;

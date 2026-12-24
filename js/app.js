@@ -30,6 +30,7 @@ try {
   throw err;
 }
 const sound = new Sound();
+scene.fireworks.onBurst = () => sound.firework();
 const voice = new Voice();
 const recorder = new Recorder();
 let recStarted = false, resultsShown = false;
@@ -134,8 +135,21 @@ function updateBoard(t) {
   else if (lead.x >= DISTANCE) dist = "Llegada";
   else dist = `Faltan ${Math.max(10, Math.ceil((DISTANCE - lead.x) / 10) * 10)} m`;
   $("badge-dist").textContent = dist;
+  showOnBigScreen(list, dist);
   const world = worldOf(race);
   $("badge-info").textContent = `${DISTANCE} m · ${world.surface} · ${trackState(race)} · ${HOURS[resolveHour(race)].label} · ${race.n} competidores`;
+}
+
+// pantalla gigante del césped interior
+const screenTag = (h) => ({ num: h.num, cloth: h.cloth, name: h.name });
+function showOnBigScreen(list, dist) {
+  if (announced) return;
+  const before = mode === "pre" || mode === "idle" || mode === "intro";
+  scene.bigScreen.show({
+    title: before ? "PRÓXIMA CARRERA" : dist.toUpperCase(),
+    subtitle: before ? `${race.n} competidores · ${worldOf(race).label}` : "",
+    rows: list.filter((s) => !s.out).map((s) => screenTag(s.h)),
+  });
 }
 
 // ---------------------------------------------------------------- carrera
@@ -235,6 +249,10 @@ function announceWinner() {
   let text = race.photo ? `Fotografía: ¡ganó ${a.name} ${m}!` : `¡Ganó ${a.name} ${m}!`;
   if (b && !b.collapse) text += ` Segundo, ${b.name}${c && !c.collapse ? `; tercero, ${c.name}` : ""}.`;
   ticker(text, 4);
+  scene.bigScreen.show({ title: "¡GANADOR!", hero: screenTag(a) });
+  scene.fireworks.celebrate({ x: -15, z: -55 });
+  scene.fireworks.celebrate({ x: -95, z: -5 }, { count: 10, y0: 6, rise: 8, spread: 40 }); // al fondo de la recta
+  sound.cheer();
 }
 
 const finishReplayOn = () => race.cfg.finishReplay;
@@ -299,6 +317,7 @@ function finish() {
     ticker(`Podio: ${top}`, 2);
   }
   scene.startPodium();
+  scene.fireworks.celebrate({ x: scene.podium.position.x, z: scene.podium.position.z - 25 }, { count: 14, y0: 5, rise: 7, spread: 36 });
   $("badge-dist").textContent = "Podio";
   sound.fanfare();
   $("panel").classList.remove("locked");

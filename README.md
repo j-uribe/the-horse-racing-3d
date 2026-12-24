@@ -9,6 +9,7 @@ La carrera se transmite en 3D:
 - **Cámaras** Director (automática), Transmisión, Cerca, Aérea y Jinete (teclas 1 a 5); tocar un nombre de la tabla hace que lo sigan.
 - **Repetición de la llegada** vista de frente y en cámara lenta (opcional).
 - **Podio** con los tres primeros, el ganador celebrando y papel picado.
+- **Pantalla gigante** con las posiciones en vivo, **fuegos artificiales** y ovación en la llegada.
 - **Público animado** que se levanta y salta en la recta final.
 - **Hora del día**: tarde, atardecer, noche con focos o al azar (el azar sale de la semilla, así que un enlace compartido se ve igual).
 - **Video de la llegada**: se graba solo desde unos segundos antes del disco hasta el podio y se descarga desde el resultado (MP4 o WebM según el navegador).
@@ -75,6 +76,7 @@ js/
   antics-plan.js qué locuras pasan y cuándo (sale de la semilla)
   antics.js      su puesta en escena
   director.js    cámara automática
+  spectacle.js   pantalla gigante y fuegos artificiales
   commentary.js  relator
   audio.js       sonido (Web Audio) y voz
 ```

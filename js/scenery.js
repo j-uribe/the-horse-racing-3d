@@ -130,7 +130,8 @@ const PODIUM_SPOT = trackXZ(DISTANCE + 14, -32);
 function blocked(s, off, x, z) {
   if (off >= 0) return s > STAND_FROM && s < STAND_TO && off < RAIL_OUT + 75;
   return ((x - LAKE.x) / (LAKE.rx + 12)) ** 2 + ((z - LAKE.z) / (LAKE.rz + 10)) ** 2 < 1
-    || Math.hypot(x - PODIUM_SPOT.x, z - PODIUM_SPOT.z) < 30;
+    || Math.hypot(x - PODIUM_SPOT.x, z - PODIUM_SPOT.z) < 30
+    || (Math.abs(x + 22) < 20 && Math.abs(z + 50) < 14); // pantalla gigante
 }
 
 /** Lugares al azar (deterministas) para sembrar objetos fuera de la pista. */
