@@ -308,4 +308,17 @@ proyectar el sorteo a un grupo o verlo grande en el celular.
 **Pruébalo:** toca **⛶** (abajo a la derecha de la pantalla) o la tecla **F**.
 Se sale con **Escape**.
 
+**Commit:** `a33d9d1`
+
+## 19. Sala VAR
+
+**Qué se puede hacer:** revisar la carrera como quieras. Una barra permite ir a
+cualquier instante, pausar y poner cámara lenta; arrastrando giras la cámara
+alrededor del pelotón (o de tu caballo) y con la rueda o el pellizco te acercas.
+Ideal para zanjar discusiones sobre quién iba adelante en la curva.
+
+![Sala VAR](docs/changelog/19-var.jpg)
+
+**Pruébalo:** termina una carrera y toca **🎥 Sala VAR**.
+
 **Commit:** `PENDING`

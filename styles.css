@@ -295,6 +295,25 @@ select option { color: #111; }
   display: none; position: absolute; top: 10px; right: 10px; z-index: 2; font-size: 12px; padding: 6px 12px;
   background: rgba(10,25,18,0.78); color: var(--ivory); border: 1px solid rgba(201,165,75,0.6); border-radius: 999px;
 }
+/* Sala VAR */
+.screen.reviewing { touch-action: none; cursor: grab; }
+.screen.reviewing:active { cursor: grabbing; }
+.screen.reviewing .ticker { visibility: hidden; }
+.review-bar {
+  position: absolute; left: 0; right: 46px; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 8px 10px; background: rgba(10,25,18,0.92); border-top: 2px solid var(--gold); cursor: default;
+}
+.review-bar[hidden] { display: none; }
+.review-bar button, .review-bar select {
+  height: 32px; width: auto; min-width: 34px; padding: 0 10px; border-radius: 8px; font-size: 13px;
+  background: var(--green); color: var(--ivory); border: 1px solid rgba(201,165,75,0.6);
+}
+.review-bar input[type="range"] { flex: 1; min-width: 130px; accent-color: var(--gold); }
+.review-bar output { font: 700 13px/1 var(--serif); color: var(--gold-2); min-width: 46px; text-align: right; }
+#review-follow { max-width: 170px; }
+.review-hint { position: absolute; left: 50%; bottom: 100%; translate: -50% -6px; margin: 0; white-space: nowrap; font-size: 11px; color: var(--ivory); background: rgba(10,25,18,0.7); padding: 3px 10px; border-radius: 999px; animation: hint-out 0.6s 5s forwards; }
+@keyframes hint-out { to { opacity: 0; visibility: hidden; } }
+@media (max-width: 640px) { .review-hint { display: none; } .screen.reviewing .board { display: none; } #review-follow { flex: 1; max-width: none; } }
 .screen.presenting { cursor: pointer; }
 /* modo cine: la carrera ocupa toda la ventana */
 .btn-cinema {

@@ -31,6 +31,7 @@ La carrera se transmite en 3D:
 - **Gran Premio (opcional):** 3, 5 o 6 carreras seguidas, cada una en un mundo distinto, con puntos (10, 8, 6, 5, 4, 3, 2, 1), tabla general, desempate por mejores puestos y copa para el campeón. Cada carrera se sortea por separado y todos tienen la misma probabilidad de ganar la copa. La tabla se pierde al recargar la página.
 - **Imprevistos opcionales:** lluvia (pista pesada), trastabillones, salida lenta, caballo desbocado y colapso. El caballo que colapsa ya estaba sorteado último.
 - **Zoom al último lugar (opcional):** tras anunciar al ganador, repetición en cámara lenta de la lucha por el último puesto, con fotografía si llegan juntos.
+- **Sala VAR:** después de la carrera, recórrela adelante y atrás, en cámara lenta, siguiendo a quien quieras y girando la cámara con el dedo o el mouse (espacio y flechas en el teclado).
 - **La Gaceta del Hipódromo:** la portada de diario de cada carrera, con titular según lo que pasó, retrato del ganador, foto de llegada, resultado y notas, descargable como imagen.
 - **Resultado oficial** con márgenes (nariz, cabeza, cuerpos), botón para copiar el orden y un enlace que reproduce la misma carrera.
 - De 2 a 12 participantes, con mandiles numerados en los colores estándar.
@@ -68,6 +69,7 @@ js/
   championship.js puntos y tabla del Gran Premio
   fans.js        lienzos y vallas de la hinchada
   gazette.js     la portada de diario de la carrera
+  review.js      Sala VAR: controles y gestos de cámara
   glow.js        resplandor de luces y neón (se apaga solo si el equipo no da abasto)
   race.js        sorteo del orden y coreografía de la carrera (determinista por semilla)
   rng.js         generador con semilla y barajado uniforme

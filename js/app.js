@@ -12,6 +12,7 @@ import { Sound, Voice } from "./audio.js";
 import { Music } from "./music.js";
 import { smooth } from "./math.js";
 import { renderGazette } from "./gazette.js";
+import { createReview } from "./review.js";
 import { createCup, addResult, table, racePoints, worldForRound, isOver, sameEntry } from "./championship.js";
 
 const $ = (id) => document.getElementById(id);
@@ -48,6 +49,7 @@ let lastBoard = 0, hoofAcc = 0, last = performance.now();
 let lastTick = { t: -10, pri: 0 };
 let strip = null; // fotofinish de la carrera en curso
 let cup = null; // Gran Premio en juego
+let review = null; // Sala VAR
 
 function photoStrip() {
   if (!strip) strip = scene.photoFinish();
@@ -188,6 +190,27 @@ function nextCupRound() {
   return { number: cup.results.length + 1, world: worldForRound(cup) };
 }
 
+// Sala VAR: se sale del podio para recorrer la carrera y después se vuelve a él
+function openReview() {
+  const podium = scene.podiumOrder, trophy = scene.trophy.visible;
+  if (recorder.recording) recorder.stop().then(() => { $("btn-video").disabled = false; });
+  scene.stopPodium();
+  mode = "review";
+  $("results").hidden = true; $("btn-reopen").hidden = true;
+  $("board").style.visibility = "";
+  review.restore = () => { scene.startPodium(podium); scene.trophy.visible = trophy; };
+  review.open(race);
+}
+
+function closeReview() {
+  if (mode !== "review") return;
+  review.close();
+  mode = "podium";
+  raceT = race.endT;
+  review.restore();
+  showPodiumResults();
+}
+
 function startRace(seed, cfg, round) {
   const names = cfg?.names ?? parseNames();
   if (names.length < 2) { toast("Necesitas al menos 2 participantes."); return; }
@@ -206,6 +229,7 @@ function startRace(seed, cfg, round) {
   music.stop();
   voice.stop();
 
+  if (mode === "review") review.close();
   race = createRace({ names, seed, duration, events });
   race.cfg = { names, duration, events, lastZoom, hour, finishReplay, antics, ...look };
   recorder.cancel(); recStarted = false; resultsShown = false;
@@ -635,6 +659,9 @@ function frame(now) {
     modeT += dtReal;
     if (modeT > 3.2 && recorder.recording) recorder.stop().then(() => { $("btn-video").disabled = false; });
     if (modeT > 3.6 && !resultsShown) showPodiumResults();
+  } else if (mode === "review") {
+    dtRace = review.tick(dtReal);
+    raceT = review.state.t;
   } else if (mode === "photoLast") {
     modeT += dtReal;
     if (modeT > 2.6) {
@@ -657,6 +684,7 @@ function frame(now) {
     else if (mode === "replay") { cm = "focus"; focus = lastPair(); }
     else if (mode === "headon") { cm = "headon"; focus = [race.horses[race.order[0]], race.horses[race.order[1]]]; }
     else if (podium) cm = "podium";
+    else if (mode === "review") { cm = "free"; focus = review.state.view; }
     scene.updateCamera(raceT, dtReal, dtRace, cm, focus);
     const replaying = mode === "follow" || mode === "replay" || mode === "photoLast" || mode === "headon" || podium;
     // emoción del público: crece en la recta final y estalla con la llegada
@@ -691,7 +719,7 @@ function frame(now) {
       }
       if (podium) level = Math.max(0.15, 0.6 - modeT * 0.05);
       sound.crowd(level);
-      if ((mode === "running" || mode === "replay") && dtRace > 0 && raceT < race.endT - 0.8) {
+      if ((mode === "running" || mode === "replay" || mode === "review") && dtRace > 0 && raceT < race.endT - 0.8) {
         hoofAcc += dtReal;
         const interval = 0.07 / Math.max(0.3, timeScale);
         while (hoofAcc > interval) {
@@ -738,6 +766,7 @@ function init() {
     onChange: () => {
       shared = null;
       $("idle-note").textContent = "Cada orden posible tiene la misma probabilidad.";
+      closeReview();
       if (mode === "podium") { mode = "idle"; $("results").hidden = true; $("btn-reopen").hidden = true; $("board").style.visibility = ""; $("idle").hidden = false; }
       if (mode === "idle") buildPreview();
     },
@@ -799,6 +828,8 @@ function init() {
   $("btn-reopen").addEventListener("click", () => showCard(true));
   $("btn-strip").addEventListener("click", showStrip);
   $("btn-paper").addEventListener("click", showPaper);
+  review = createReview({ scene, onExit: closeReview, isActive: () => mode === "review" });
+  $("btn-review").addEventListener("click", openReview);
   $("btn-strip-save").addEventListener("click", downloadSheet);
   $("btn-strip-close").addEventListener("click", () => ($("strip-view").hidden = true));
   $("btn-video").hidden = !recorder.supported;
@@ -886,6 +917,12 @@ function init() {
     if (e.code === "Escape" && inCinema()) return setCinema(false);
     if (e.code === "KeyF" && !e.target.closest("input, textarea, select")) return setCinema(!inCinema());
     if (e.target !== document.body) return;
+    if (mode === "review") {
+      if (e.code === "Space") { e.preventDefault(); review.toggle(); }
+      if (e.code === "ArrowLeft") review.step(-0.25);
+      if (e.code === "ArrowRight") review.step(0.25);
+      return;
+    }
     if (e.code === "Space") { e.preventDefault(); onStart(); }
     const views = { Digit1: "auto", Digit2: "tv", Digit3: "close", Digit4: "back", Digit5: "jockey" };
     if (views[e.code]) $("views").querySelector(`[data-view="${views[e.code]}"]`).click();

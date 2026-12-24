@@ -35,6 +35,16 @@
           <span class="ticker-text" id="ticker-text">Inscribe a los participantes y presiona Largar.</span>
         </div>
 
+        <div class="review-bar" id="review-bar" hidden>
+          <p class="review-hint">Arrastra para girar · rueda o pellizco para acercar</p>
+          <button type="button" id="review-play" aria-label="Pausar">⏸</button>
+          <input type="range" id="review-time" min="0" max="1000" value="0" aria-label="Momento de la carrera" />
+          <output id="review-clock">0.0 s</output>
+          <select id="review-speed" aria-label="Velocidad"><option value="0.15">×0,15</option><option value="0.5" selected>×0,5</option><option value="1">×1</option></select>
+          <select id="review-follow" aria-label="Seguir a"></select>
+          <button type="button" id="review-exit">Volver</button>
+        </div>
+
         <button type="button" class="btn-cinema" id="btn-cinema" aria-pressed="false" aria-label="Modo cine (tecla F)" title="Modo cine (F)">⛶</button>
 
         <div class="replay-label" id="replay-label" hidden>
@@ -73,6 +83,7 @@
               <button class="btn-ghost" id="btn-paper">📰 El diario</button>
               <button class="btn-ghost" id="btn-video" disabled>Descargar video</button>
               <button class="btn-ghost" id="btn-replay">Ver repetición</button>
+              <button class="btn-ghost" id="btn-review">🎥 Sala VAR</button>
               <button class="btn-ghost" id="btn-new">Nueva carrera</button>
             </div>
             <p class="seed" id="seed-line"></p>

@@ -693,6 +693,35 @@ export class Scene {
     return { mid: (lo + hi) / 2, spread: hi - lo };
   }
 
+  /** Salta a cualquier instante de la carrera (Sala VAR). */
+  seek(t) {
+    this.phases = this.race.horses.map((h) => h.phase0 + posAt(h, t) / 6.8);
+    this.lastPhase = this.phases.slice();
+    this.particles = [];
+  }
+
+  // cámara libre: orbita al pelotón, o al competidor seguido
+  freeCamera(t, view) {
+    const race = this.race;
+    const alive = race.horses.filter((h) => !(h.collapse && t > h.collapse.t));
+    const followed = this.followIdx == null ? null : race.horses[this.followIdx];
+    const group = followed ? [followed] : alive.length ? alive : race.horses;
+    const xs = group.map((h) => posAt(h, t)), back = Math.min(...xs), front = Math.max(...xs);
+    const s = (back + front) / 2 - 0.9, off = this.fieldStats(t, group).mid;
+    const p = trackXZ(s, off);
+    // con el pelotón estirado se aleja lo necesario para que quepa
+    const dist = view.dist * Math.max(1, Math.min(3, (front - back) / 16));
+    const ang = headingAngle(s) + view.yaw;
+    this.camLook.set(p.x, 1.5, p.z);
+    this.camera.position.set(
+      p.x + Math.cos(ang) * Math.cos(view.pitch) * dist,
+      1.5 + Math.sin(view.pitch) * dist,
+      p.z - Math.sin(ang) * Math.cos(view.pitch) * dist,
+    );
+    this.camera.lookAt(this.camLook);
+    this.snap = true;
+  }
+
   // sobrevuelo de apertura: desde lo alto del paisaje hasta la tribuna (p de 0 a 1)
   flyoverCamera(p) {
     const k = smooth(0, 1, p), mix = (a, b) => a + (b - a) * k;
@@ -709,6 +738,7 @@ export class Scene {
     const race = this.race;
     const c = this.cam;
     if (mode === "photo") return;
+    if (mode === "free") { this.zoomLens(1); return this.freeCamera(t, focus); }
     if (mode === "flyover") { this.zoomLens(1); return this.flyoverCamera(focus); }
     if (mode === "podium" || mode === "showcase") {
       this.zoomLens(1);
