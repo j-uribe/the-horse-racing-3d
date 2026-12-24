@@ -502,3 +502,16 @@ diario.
 para quien quieras.
 
 **Commit:** `b1184fc`
+
+## 33. Postales desde la Sala VAR
+
+Congela cualquier instante, gira la cámara hasta el ángulo que quieras y saca
+una **postal** con marco, leyenda y estampilla, lista para descargar y mandar al
+grupo. Sale con el estilo de imagen que tengas puesto, y si sigues a alguien la
+leyenda lo alienta por su nombre.
+
+![Una postal de Dulcelandia](docs/changelog/33-postal.jpg)
+
+**Pruébalo:** al terminar, **🎥 Sala VAR** → **📷 Postal** (o la tecla P).
+
+**Commit:** `PENDING`

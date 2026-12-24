@@ -39,6 +39,7 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 - **Relatores a elección:** clásico, documental de naturaleza, telenovela, gol eufórico o la abuelita (también cambian el tono del relato por voz).
 - **Estilos de imagen:** normal, cine mudo 1920, videojuego 8 bits o cinta VHS, cambiables a media carrera.
 - **Zona mixta:** en el podio declaran el ganador, el segundo y el último, con excusas según lo que les pasó.
+- **Postales:** desde la Sala VAR, una foto enmarcada de cualquier instante y ángulo (tecla P).
 - **La tribuna:** durante la carrera se puede aplaudir, celebrar o tirar zanahorias y tomates a la pantalla.
 - **Fotos:** opcionalmente, cada participante lleva su foto en un medallón (se queda en el navegador).
 - **Sala VAR:** recorre la carrera adelante y atrás, sigue a quien quieras y gira la cámara con el dedo o el mouse (espacio y flechas en el teclado).
@@ -92,6 +93,7 @@ js/
   interviews.js  declaraciones después de la carrera
   stands.js      botones de la tribuna: lo que se le tira a la pantalla
   faces.js       fotos de los participantes (solo en el navegador)
+  postcard.js    el marco de las postales
   looks.js       estilos de imagen de la transmisión
   narrators.js   las frases de cada relator
   rainbow.js     arcoíris de la premiación

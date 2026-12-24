@@ -11,6 +11,7 @@ import { Commentator } from "./commentary.js";
 import { interviews } from "./interviews.js";
 import { faceSrc, faceImage, renderFaceList } from "./faces.js";
 import { createStands } from "./stands.js";
+import { renderPostcard } from "./postcard.js";
 import { planAntics } from "./antics-plan.js";
 import { LOOKS } from "./looks.js";
 import { NARRATORS } from "./narrators.js";
@@ -206,6 +207,19 @@ function nextCupRound() {
     cup = createCup({ names, total, startWorld: picked === "random" ? "classic" : picked });
   }
   return { number: cup.results.length + 1, world: worldForRound(cup) };
+}
+
+// la postal se arma justo después de dibujar, mientras el cuadro 3D sigue en memoria
+let postcardWanted = false;
+function takePostcard() {
+  const who = scene.followIdx == null ? "¡Qué carrera!" : `¡Grande, ${race.horses[scene.followIdx].name}!`;
+  const world = worldOf(race);
+  const page = renderPostcard(scene.canvas, scene.overlay, {
+    title: who,
+    subtitle: `${world.icon} ${world.label} · segundo ${raceT.toFixed(1)} · carrera n.º ${race.seed.toString(36).toUpperCase()}`,
+  });
+  sound.shutter();
+  showSheet("Postal desde el hipódromo", page, "postal", true);
 }
 
 // Sala VAR: se sale del podio para recorrer la carrera y después se vuelve a él
@@ -755,6 +769,7 @@ function frame(now) {
 
     scene.draw(raceT, { mode: mode === "intro" ? "pre" : camMode, photo: frozen, dtReal, hideMap: replaying, noLabels: mode === "headon" || mode === "intro" });
     if (recorder.recording) recorder.capture(scene.canvas, scene.overlay, hud());
+    if (postcardWanted) { postcardWanted = false; takePostcard(); }
 
     if (now - lastBoard > 140 && !frozen && !replaying) { lastBoard = now; updateBoard(raceT); }
 
@@ -888,6 +903,7 @@ function init() {
   });
   review = createReview({ scene, onExit: closeReview, isActive: () => mode === "review" });
   $("btn-review").addEventListener("click", openReview);
+  $("review-shot").addEventListener("click", () => (postcardWanted = true));
   $("btn-strip-save").addEventListener("click", downloadSheet);
   $("btn-strip-close").addEventListener("click", () => ($("strip-view").hidden = true));
   $("btn-video").hidden = !recorder.supported;
@@ -993,6 +1009,7 @@ function init() {
     if (e.target !== document.body) return;
     if (mode === "review") {
       if (e.code === "Space") { e.preventDefault(); review.toggle(); }
+      if (e.code === "KeyP") postcardWanted = true;
       if (e.code === "ArrowLeft") review.step(-0.25);
       if (e.code === "ArrowRight") review.step(0.25);
       return;
