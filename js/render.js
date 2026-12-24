@@ -1324,7 +1324,9 @@ export class Scene {
     if (this.labels && !opts.photo && !opts.noLabels) this.drawLabels(t, opts);
     if (this.pov) {
       const rider = this.race.horses[this.pov.idx];
-      this.pill(W < 600 ? W * 0.68 : W / 2, Math.max(70, H * 0.17), rider, `Montado en ${rider.name}`, 1.15);
+      const sx = W < 600 ? W * 0.68 : W / 2, sy = Math.max(70, H * 0.17);
+      this.pill(sx, sy, rider, `Montado en ${rider.name}`, 1.15);
+      this.medallion(sx, sy - 26, rider, 17);
     }
     if (opts.photo) {
       ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 6;
@@ -1339,27 +1341,36 @@ export class Scene {
     return { x: (v.x + 1) / 2 * this.W, y: (1 - v.y) / 2 * this.H };
   }
 
+  // Cartel de un competidor: su mandil con el número y, al lado, el nombre.
+  // Devuelve las medidas para poder repartirlos sin encimarse.
+  pillSize(h, text, scale = 1) {
+    const ctx = this.octx;
+    const fs = Math.round(12 * scale), hgt = Math.round(fs * 1.75), cloth = Math.round(fs * 1.9);
+    ctx.font = `600 ${fs}px "Chakra Petch", system-ui, sans-serif`;
+    return { fs, hgt, cloth, w: text ? cloth + ctx.measureText(text).width + fs : cloth };
+  }
+
+  // (sx, sy): centro del borde inferior
   pill(sx, sy, h, text, scale = 1) {
     const ctx = this.octx;
-    const fs = Math.round(12 * scale);
-    ctx.font = `600 ${fs}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
-    const tw = ctx.measureText(text).width;
-    const r = fs * 0.78, pad = fs * 0.5;
-    const w = r * 2 + pad * 2 + tw, hgt = r * 2 + 4;
-    const x0 = sx - w / 2, y0 = sy - hgt;
+    const { fs, hgt, cloth, w } = this.pillSize(h, text, scale);
+    const x0 = Math.round(sx - w / 2), y0 = Math.round(sy - hgt), cut = Math.round(fs * 0.55);
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "rgba(10,25,18,0.8)";
-    ctx.beginPath(); ctx.roundRect(x0, y0, w, hgt, hgt / 2); ctx.fill();
+    if (text) {
+      ctx.fillStyle = this.theme?.bg ?? "#0d2018";
+      ctx.beginPath();
+      ctx.moveTo(x0, y0); ctx.lineTo(x0 + w, y0); ctx.lineTo(x0 + w, y0 + hgt - cut);
+      ctx.lineTo(x0 + w - cut, y0 + hgt); ctx.lineTo(x0, y0 + hgt); ctx.fill();
+      ctx.fillStyle = this.theme?.text ?? "#f7f2e4"; ctx.textAlign = "left";
+      ctx.fillText(text, x0 + cloth + fs * 0.45, y0 + hgt / 2 + 1);
+    }
     ctx.fillStyle = h.cloth[0];
-    ctx.beginPath(); ctx.arc(x0 + 2 + r, y0 + hgt / 2, r, 0, TAU); ctx.fill();
-    ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x0, y0); ctx.lineTo(x0 + cloth, y0); ctx.lineTo(x0 + cloth, y0 + hgt * 0.68);
+    ctx.lineTo(x0 + cloth * 0.76, y0 + hgt); ctx.lineTo(x0, y0 + hgt); ctx.fill();
     ctx.fillStyle = h.cloth[1]; ctx.textAlign = "center";
-    ctx.font = `700 ${Math.round(fs * 0.95)}px Georgia, serif`;
-    ctx.fillText(String(h.num), x0 + 2 + r, y0 + hgt / 2 + 1);
-    ctx.fillStyle = "#f5efe0"; ctx.textAlign = "left";
-    ctx.font = `600 ${fs}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
-    ctx.fillText(text, x0 + 2 + r * 2 + pad * 0.7, y0 + hgt / 2 + 1);
-    this.medallion(sx, y0 - 2, h, 15 * scale);
+    ctx.font = `700 ${Math.round(fs * 1.08)}px "Chakra Petch", system-ui, sans-serif`;
+    ctx.fillText(String(h.num), x0 + cloth / 2, y0 + hgt / 2);
   }
 
   // la foto del participante, si puso una, en un medallón sobre su nombre
@@ -1388,8 +1399,33 @@ export class Scene {
       if (!s) return;
       items.push({ h, ...s, dist: this.camera.position.distanceTo(this.horses[i].root.position) });
     });
-    items.sort((a, b) => b.dist - a.dist);
-    for (const it of items) this.pill(it.x, it.y, it.h, it.h.name, Math.max(0.75, Math.min(1.15, 22 / it.dist)));
+    // los más cercanos eligen sitio primero; el resto sube, y si no cabe queda solo el mandil
+    items.sort((a, b) => a.dist - b.dist);
+    const taken = [];
+    const free = (box) => !taken.some((o) => box.x0 < o.x1 && box.x1 > o.x0 && box.y0 < o.y1 && box.y1 > o.y0);
+    const placed = items.map((it) => {
+      const scale = Math.max(0.8, Math.min(1.15, 22 / it.dist));
+      for (const text of [it.h.name, ""]) {
+        const { w, hgt } = this.pillSize(it.h, text, scale);
+        for (let level = 0; level < (text ? 3 : 6); level++) {
+          const y = it.y - level * (hgt + 3);
+          const box = { x0: it.x - w / 2 - 2, x1: it.x + w / 2 + 2, y0: y - hgt - 1, y1: y + 1 };
+          if (!free(box)) continue;
+          taken.push(box);
+          return { ...it, text, scale, top: y, level };
+        }
+      }
+      return { ...it, text: "", scale, top: it.y, level: 0 };
+    });
+    const ctx = this.octx;
+    for (const it of placed.reverse()) {
+      if (it.level) { // una línea hasta su dueño
+        ctx.strokeStyle = it.h.cloth[0]; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(it.x, it.top); ctx.lineTo(it.x, it.y); ctx.stroke();
+      }
+      this.pill(it.x, it.top, it.h, it.text, it.scale);
+      if (!it.level) this.medallion(it.x, it.top - Math.round(22 * it.scale), it.h, 15 * it.scale);
+    }
   }
 
   drawPodiumLabels() {
@@ -1398,30 +1434,33 @@ export class Scene {
       const spot = this.podiumSpots[place];
       const s = this.project(new V3(spot.x, spot.h + 3.1, 0).applyMatrix4(this.podium.matrixWorld));
       if (s) this.pill(s.x, s.y, race.horses[idx], `${place + 1}° ${race.horses[idx].name}`, place === 0 ? 1.35 : 1.1);
-      if (s) this.medallion(s.x, s.y - 30, race.horses[idx], place === 0 ? 42 : 30); // en el podio, en grande
+      if (s) this.medallion(s.x, s.y - 34, race.horses[idx], place === 0 ? 42 : 30); // en el podio, en grande
     });
   }
 
   drawMiniMap(t) {
     const ctx = this.octx, { W } = this;
     const race = this.race, mm = this.mm;
-    const bw = Math.min(190, W * 0.24), bh = bw * ((mm.z1 - mm.z0) / (mm.x1 - mm.x0)) + 4;
-    const x0 = W - bw - 16, y0 = 12;
-    const sx = (x) => x0 + 8 + ((x - mm.x0) / (mm.x1 - mm.x0)) * (bw - 16);
-    const sy = (z) => y0 + 8 + ((z - mm.z0) / (mm.z1 - mm.z0)) * (bh - 16);
-    ctx.fillStyle = "rgba(10,25,18,0.68)";
-    ctx.beginPath(); ctx.roundRect(x0, y0, bw, bh, 10); ctx.fill();
-    ctx.strokeStyle = "rgba(240,232,210,0.5)"; ctx.lineWidth = 5; ctx.lineJoin = "round";
+    const bw = Math.min(210, W * 0.26), bh = bw * ((mm.z1 - mm.z0) / (mm.x1 - mm.x0)) + 4;
+    const x0 = W - bw - 12, y0 = 12, cut = 12;
+    const sx = (x) => x0 + 10 + ((x - mm.x0) / (mm.x1 - mm.x0)) * (bw - 20);
+    const sy = (z) => y0 + 10 + ((z - mm.z0) / (mm.z1 - mm.z0)) * (bh - 20);
+    ctx.fillStyle = this.theme?.bg ?? "#0d2018";
+    ctx.beginPath();
+    ctx.moveTo(x0 + cut, y0); ctx.lineTo(x0 + bw, y0); ctx.lineTo(x0 + bw, y0 + bh - cut);
+    ctx.lineTo(x0 + bw - cut, y0 + bh); ctx.lineTo(x0, y0 + bh); ctx.lineTo(x0, y0 + cut); ctx.fill();
+    ctx.strokeStyle = "rgba(247,242,228,0.45)"; ctx.lineWidth = 5; ctx.lineJoin = "round";
     ctx.beginPath(); mm.pts.forEach((p, i) => (i ? ctx.lineTo(sx(p.x), sy(p.z)) : ctx.moveTo(sx(p.x), sy(p.z)))); ctx.closePath(); ctx.stroke();
-    const f = trackXZ(DISTANCE, -2), f2 = trackXZ(DISTANCE, RAIL_OUT + 2);
-    ctx.strokeStyle = "#c9a54b"; ctx.lineWidth = 3;
+    const f = trackXZ(DISTANCE, -3), f2 = trackXZ(DISTANCE, RAIL_OUT + 3);
+    ctx.strokeStyle = this.theme?.accent ?? "#ffc93c"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(sx(f.x), sy(f.z)); ctx.lineTo(sx(f2.x), sy(f2.z)); ctx.stroke();
     const sorted = race.horses.slice().sort((a, b) => posAt(a, t) - posAt(b, t));
-    for (const h of sorted) {
+    sorted.forEach((h, i) => {
       const p = trackXZ(Math.min(posAt(h, t), DISTANCE + 60), RAIL_OUT / 2);
-      ctx.beginPath(); ctx.arc(sx(p.x), sy(p.z), 4.5, 0, TAU);
+      const x = sx(p.x), y = sy(p.z), r = i === sorted.length - 1 ? 6.5 : 4.5; // el puntero, más grande
+      ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath();
       ctx.fillStyle = h.cloth[0]; ctx.fill();
-      ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.lineWidth = 1; ctx.stroke();
-    }
+      ctx.strokeStyle = "rgba(0,0,0,0.6)"; ctx.lineWidth = 1; ctx.stroke();
+    });
   }
 }
