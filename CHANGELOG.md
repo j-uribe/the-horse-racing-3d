@@ -643,4 +643,18 @@ atrás. Al soltar vuelve sola; doble clic la devuelve al instante.
 
 **Pruébalo:** durante la carrera, arrastra de lado sobre la pantalla.
 
+**Commit:** `4119bab`
+
+## 43. 🎯 ¿Qué está en juego?
+
+Escribe lo que se sortea («paga el café», «presenta primero») y elige si le
+toca al **ganador** o al **último**. Se anuncia al abrir la función, sale en
+grande en los resultados y en «Copiar orden», viaja en el enlace y **los drones
+lo escriben en el cielo** con el nombre de quien le tocó. En un Gran Premio se
+define con la tabla final.
+
+![Los drones: ELENA PAGA EL CAFÉ](docs/changelog/43-en-juego.jpg)
+
+**Pruébalo:** bajo los participantes, abre **🎯 ¿Qué está en juego?** y larga.
+
 **Commit:** `PENDING`

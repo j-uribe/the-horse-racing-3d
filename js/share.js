@@ -1,4 +1,5 @@
 // Enlaces compartidos y configuración de la carrera. Sin DOM, para poder probarlo en Node.
+import { cleanStake } from "./stake.js";
 import { mulberry32, shuffle } from "./rng.js";
 
 export const HOUR_KEYS = ["day", "dusk", "night"];
@@ -69,6 +70,7 @@ export function parseShare(search) {
     stable: ["zoo", "pick"].includes(stable) ? stable : "horses",
     antics: q.get("a") !== "0",
     stunts: q.get("t") === "1",
+    stake: { text: cleanStake(q.get("q")), who: q.get("k") === "last" ? "last" : "winner" },
     mounts: stable === "pick" ? mounts : [],
     accessories: stable === "pick" ? accessories : [],
   };
@@ -86,6 +88,8 @@ export function shareParams(seed, cfg) {
   if (cfg.stable && cfg.stable !== "horses") p.set("st", cfg.stable);
   if (cfg.antics === false) p.set("a", "0");
   if (cfg.stunts) p.set("t", "1");
+  if (cfg.stake?.text) p.set("q", cfg.stake.text);
+  if (cfg.stake?.text && cfg.stake.who === "last") p.set("k", "last");
   if (cfg.stable === "pick") p.set("m", cfg.names.map((_, i) => Math.max(0, MOUNT_KEYS.indexOf(cfg.mounts?.[i]))).join("-"));
   const worn = cfg.stable === "pick" ? cfg.names.map((_, i) => Math.max(0, ACCESSORY_KEYS.indexOf(cfg.accessories?.[i]))) : [];
   if (worn.some(Boolean)) p.set("x", worn.join("-"));

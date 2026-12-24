@@ -163,6 +163,15 @@ for (const link of LINKS) {
   if (on !== true || off !== false) fail("el enlace pierde la pista loca");
 }
 
+// lo que está en juego: viaja en el enlace y lee el orden, sin tocarlo
+{
+  const { stakeHolder } = await import("../js/stake.js");
+  const { cfg } = parseShare("?p=Ana|Beto&s=abc123&q=paga%20el%20café&k=last");
+  const back = parseShare("?" + shareParams(7, cfg)).cfg.stake;
+  if (back.text !== "paga el café" || back.who !== "last") fail("el enlace pierde lo que está en juego");
+  if (stakeHolder(back, ["Ana", "Beto"]).name !== "Beto" || stakeHolder({ text: "", who: "last" }, ["Ana"]) !== null) fail("lo que está en juego le toca a quien no es");
+}
+
 // libro de registros: sin duplicados, con tope y con la cuenta bien hecha
 {
   let records = [];

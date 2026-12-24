@@ -79,6 +79,7 @@
             <button type="button" class="results-close" id="btn-close" aria-label="Ocultar resultados">✕</button>
             <p class="kicker">Resultado oficial</p>
             <h2 id="results-title">The Horse Racing</h2>
+            <p class="stake-line" id="stake-line" hidden></p>
             <ol class="results-list" id="results-list"></ol>
             <div class="cup-table" id="cup-table" hidden></div>
             <details class="interviews"><summary>🎙️ Zona mixta</summary><ul id="interviews-list"></ul></details>
@@ -131,6 +132,14 @@
           <summary>📷 Ponerles foto <small>(opcional)</small></summary>
           <ul id="faces-list"></ul>
           <p class="hint">Las fotos se quedan en este navegador: no se suben ni van en el enlace.</p>
+        </details>
+        <details class="faces stake" id="stake">
+          <summary>🎯 ¿Qué está en juego? <small>(opcional)</small></summary>
+          <input type="text" id="stake-text" maxlength="40" placeholder="paga el café" aria-label="Qué está en juego" />
+          <select id="stake-who" aria-label="A quién le toca">
+            <option value="winner">Le toca al ganador</option>
+            <option value="last">Le toca al último</option>
+          </select>
         </details>
       </section>
 

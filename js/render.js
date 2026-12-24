@@ -1067,7 +1067,7 @@ export class Scene {
   // detrás del podio y en lo alto, de cara a la cámara de la premiación
   launchDrones(winner) {
     const icon = MOUNTS[resolveMounts(this.race)[winner.idx]]?.icon ?? "🏆";
-    this.drones.launch({ name: winner.name, icon, height: 10.2 });
+    this.drones.launch({ name: winner.name, message: this.stakeMessage, icon, height: 10.2 });
   }
 
   // detrás del podio, visto desde la cámara de la premiación

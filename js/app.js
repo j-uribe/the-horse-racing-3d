@@ -16,6 +16,7 @@ import { planAntics } from "./antics-plan.js";
 import { COURSE } from "./obstacles.js";
 import { REX } from "./rex.js";
 import { createDuel, DUEL_SECONDS } from "./duel.js";
+import { cleanStake, stakeHolder } from "./stake.js";
 import { LOOKS } from "./looks.js";
 import { NARRATORS } from "./narrators.js";
 import { Sound, Voice } from "./audio.js";
@@ -54,7 +55,7 @@ let comm = null;
 let mode = "idle"; // idle | intro | pre | running | photo | ...
 let intro = null; // { mounts, traits, step, idx }
 let raceT = 0, modeT = 0, timeScale = 1;
-let winnerCalled = false, closeCalled = false, announced = false, lastDecided = false, lastAnnounced = false, preLines = [], preIdx = 0, stuntsCalled = 0, dueled = false, duelUntil = 0;
+let winnerCalled = false, closeCalled = false, announced = false, lastDecided = false, lastAnnounced = false, preLines = [], preIdx = 0, stuntsCalled = 0, dueled = false, duelUntil = 0, holder = null;
 let shared = null;
 let lastBoard = 0, hoofAcc = 0, last = performance.now();
 let lastTick = { t: -10, pri: 0 };
@@ -96,7 +97,7 @@ function updateNamesHint() {
   $("btn-start-overlay").disabled = $("btn-surprise").disabled = !ok;
 }
 
-const isBusy = () => ["intro", "pre", "running", "photo"].includes(mode);
+const isBusy = () => ["intro", "pre", "running", "bullet", "photo"].includes(mode);
 
 // ---------------------------------------------------------------- HUD
 function ticker(text, pri = 1) {
@@ -255,6 +256,7 @@ function startRace(seed, cfg, round) {
   const look = cfg ? { world: cfg.world, stable: cfg.stable, mounts: cfg.mounts, accessories: cfg.accessories } : pickers.config();
   const antics = cfg?.antics ?? $("opt-antics").checked;
   const stunts = cfg?.stunts ?? $("opt-stunts").checked;
+  const stake = cfg?.stake ?? { text: cleanStake($("stake-text").value), who: $("stake-who").value };
   if (round) look.world = round.world;
 
   sound.init();
@@ -265,7 +267,7 @@ function startRace(seed, cfg, round) {
 
   if (mode === "review") review.close();
   race = createRace({ names, seed, duration, events });
-  race.cfg = { names, duration, events, lastZoom, hour, finishReplay, antics, stunts, ...look };
+  race.cfg = { names, duration, events, lastZoom, hour, finishReplay, antics, stunts, stake, ...look };
   recorder.cancel(); recStarted = false; resultsShown = false;
   voice.stop();
   strip = null; $("finish-strip").hidden = true; $("strip-view").hidden = true;
@@ -278,6 +280,7 @@ function startRace(seed, cfg, round) {
   winnerCalled = false; closeCalled = false; announced = false; lastDecided = false; lastAnnounced = false;
   stuntsCalled = 0;
   dueled = false; duelUntil = 0; duel.hide();
+  holder = null; scene.stakeMessage = null;
   $("board").style.visibility = "";
   $("replay-label").hidden = true;
   preLines = comm.pre(); preIdx = 0;
@@ -313,6 +316,13 @@ function scoreCupRound() {
   if (!cup || race.round !== cup.results.length + 1) return;
   const retired = race.order.filter((i) => race.horses[i].collapse);
   cup = addResult(cup, race.order, retired);
+}
+
+// en un Gran Premio lo que está en juego se define con la tabla final
+function pickHolder(final) {
+  if (race.round && !final) return null;
+  const ranking = race.round ? table(cup).map((r) => r.name) : race.order.map((i) => race.horses[i].name);
+  return stakeHolder(race.cfg.stake, ranking);
 }
 
 // anota el sorteo en el libro de registros
@@ -353,7 +363,7 @@ function setIntroCard(className, html) {
 function showTitle() {
   const world = worldOf(race);
   const series = race.round ? `Gran Premio · carrera ${race.round} de ${cup.total}` : "Hoy en el hipódromo";
-  setIntroCard("intro-card title-card", `<p class="kicker">${series}</p><h3>${world.icon} ${world.label}</h3><p>${DISTANCE} m · ${world.surface} · ${trackState(race)} · ${HOURS[resolveHour(race)].label} · ${race.n} competidores</p>`);
+  setIntroCard("intro-card title-card", `<p class="kicker">${series}</p><h3>${world.icon} ${world.label}</h3><p>${DISTANCE} m · ${world.surface} · ${trackState(race)} · ${HOURS[resolveHour(race)].label} · ${race.n} competidores</p>${race.cfg.stake?.text ? `<p><strong>🎯 En juego: ${esc(race.cfg.stake.text)}</strong></p>` : ""}`);
 }
 
 const flying = () => mode === "intro" && modeT < FLYOVER;
@@ -381,6 +391,20 @@ function endIntro() {
 const lastReplay = () =>
   race.cfg.lastZoom && race.n >= 3 && !race.horses[race.order[race.n - 1]].collapse;
 const lastPair = () => [race.horses[race.order[race.n - 2]], race.horses[race.order[race.n - 1]]];
+
+const BULLET_SECONDS = 2.8;
+
+// el ganador ya cruzó: a la fotografía si fue por poco; si no, se canta
+function crossLine() {
+  if (!race.photo) { announceWinner(); afterWinner(); return; }
+  mode = "photo"; modeT = 0;
+  music.stop(0.3);
+  showPhoto("FOTOGRAFÍA", "Revisando la llegada…");
+  $("finish-strip").replaceChildren(photoStrip());
+  $("finish-strip").hidden = false;
+  $("badge-dist").textContent = "Llegada";
+  ticker("¡Cruzan juntos el disco! Hay que esperar la fotografía…", 3);
+}
 
 function announceWinner() {
   announced = true;
@@ -462,6 +486,9 @@ function finish() {
   record();
   scoreCupRound();
   const final = isCupFinal();
+  holder = pickHolder(final);
+  scene.stakeMessage = holder && [holder.name, holder.text];
+  if (holder) ticker(`🎯 ${holder.name}: ${holder.text}`, 4);
   if (final) crownChampion();
   else scene.startPodium();
   scene.trophy.visible = final;
@@ -583,6 +610,8 @@ function showResults() {
     return `<li style="animation-delay:${k * 0.07}s"><span class="place">${k + 1}°</span>${clothHTML(h)}<span class="rname">${faceHTML(h.name)}${esc(h.name)}${mount}</span><span class="rmargin">${m}</span></li>`;
   });
   $("results-list").innerHTML = rows.join("");
+  $("stake-line").hidden = !holder;
+  $("stake-line").textContent = holder ? `🎯 ${holder.name}: ${holder.text}` : "";
   $("seed-line").textContent = `Carrera n.º ${race.seed.toString(36).toUpperCase()} · ${trackState(race).toLowerCase()}`;
   showCupTable();
   showInterviews();
@@ -591,6 +620,7 @@ function showResults() {
 
 function orderText() {
   const lines = ["The Horse Racing — resultado oficial", ...race.order.map((i, k) => `${k + 1}. ${race.horses[i].name}`)];
+  if (holder) lines.splice(1, 0, `🎯 ${holder.name}: ${holder.text}`);
   if (race.round && cup) lines.push("", `Gran Premio (${cup.results.length} de ${cup.total})`, ...table(cup).map((r, k) => `${k + 1}. ${r.name}: ${r.points} puntos`));
   return lines.join("\n");
 }
@@ -658,16 +688,13 @@ function frame(now) {
     let next = raceT + dtReal * timeScale;
     if (!winnerCalled && next >= winner.finishT) {
       winnerCalled = true;
-      if (race.photo) {
+      if (scene.view === "auto") {
+        // con la cámara del director, primero el tiempo bala
         next = winner.finishT;
-        mode = "photo"; modeT = 0;
-        music.stop(0.3);
-        showPhoto("FOTOGRAFÍA", "Revisando la llegada…");
-        $("finish-strip").replaceChildren(photoStrip());
-        $("finish-strip").hidden = false;
-        $("badge-dist").textContent = "Llegada";
-        ticker("¡Cruzan juntos el disco! Hay que esperar la fotografía…", 3);
-      } else { announceWinner(); afterWinner(); }
+        mode = "bullet"; modeT = 0;
+        duel.hide();
+        sound.shutter();
+      } else crossLine(next = race.photo ? winner.finishT : next);
     }
     dtRace = next - raceT;
     raceT = next;
@@ -676,6 +703,9 @@ function frame(now) {
     if (mode === "running" && !winnerCalled) checkDuel(raceT);
     for (const l of scene.antics?.lines(raceT) ?? []) { ticker(l.text, 3); sound.boing(); sound.animal(resolveMounts(race)[l.horse]); }
     if (mode === "running" && raceT >= race.endT) finish();
+  } else if (mode === "bullet") {
+    modeT += dtReal;
+    if (modeT > BULLET_SECONDS) { mode = "running"; crossLine(); }
   } else if (mode === "photo") {
     modeT += dtReal;
     if (modeT > 2.7) {
@@ -752,6 +782,7 @@ function frame(now) {
     if (flying()) { cm = "flyover"; focus = modeT / FLYOVER; }
     else if (mode === "intro") cm = "showcase";
     else if (frozen) cm = "photo";
+    else if (mode === "bullet") { cm = "bullet"; focus = modeT / BULLET_SECONDS; }
     else if (mode === "follow") { cm = "focus"; focus = [race.horses[race.order[0]]]; }
     else if (mode === "replay") { cm = "focus"; focus = lastPair(); }
     else if (mode === "headon") { cm = "headon"; focus = [race.horses[race.order[0]], race.horses[race.order[1]]]; }
@@ -761,7 +792,7 @@ function frame(now) {
     const replaying = mode === "follow" || mode === "replay" || mode === "photoLast" || mode === "headon" || podium;
     // emoción del público: crece en la recta final y estalla con la llegada
     let excitement = 0.05;
-    if (mode === "running" || mode === "photo") {
+    if (mode === "running" || mode === "bullet" || mode === "photo") {
       const prog = Math.min(1, posAt(race.horses[race.order[0]], raceT) / DISTANCE);
       excitement = winnerCalled ? 1 : 0.1 + 0.85 * smooth(0.55, 1, prog);
     } else if (mode === "follow" || mode === "headon" || mode === "replay" || mode === "photoLast") excitement = 0.85;
@@ -775,7 +806,8 @@ function frame(now) {
       if (raceT >= w.finishT - 7 * (race.duration / 30)) { recStarted = true; recorder.start(sound.stream()); }
     }
 
-    scene.draw(raceT, { mode: mode === "intro" ? "pre" : camMode, photo: frozen, dtReal, hideMap: replaying, noLabels: mode === "headon" || mode === "intro" });
+    scene.draw(raceT, { mode: mode === "intro" ? "pre" : camMode, photo: frozen, dtReal, hideMap: replaying || mode === "bullet", noLabels: mode === "headon" || mode === "intro" || mode === "bullet" });
+    $("screen").classList.toggle("bullet", mode === "bullet");
     if (recorder.recording) recorder.capture(scene.canvas, scene.overlay, hud());
     if (postcardWanted) { postcardWanted = false; takePostcard(); }
 
@@ -786,7 +818,7 @@ function frame(now) {
       let level = 0.08;
       if (mode === "pre" || mode === "intro") level = 0.15;
       if (mode === "follow" || mode === "replay" || mode === "photoLast") level = 0.45;
-      else if (mode === "running" || mode === "photo") {
+      else if (mode === "running" || mode === "bullet" || mode === "photo") {
         const prog = Math.min(1, posAt(race.horses[race.order[0]], raceT) / DISTANCE);
         level = winnerCalled ? 0.7 : 0.18 + 0.75 * smooth(0.45, 1, prog);
       }
@@ -881,6 +913,9 @@ function loadShared() {
   $("opt-finish").checked = cfg.finishReplay;
   $("opt-antics").checked = cfg.antics;
   $("opt-stunts").checked = cfg.stunts;
+  $("stake-text").value = cfg.stake.text;
+  $("stake-who").value = cfg.stake.who;
+  $("stake").open = !!cfg.stake.text;
   shared = link;
   $("idle-note").textContent = "Carrera compartida: presiona Largar para verla exactamente como fue.";
   return true;
@@ -926,6 +961,13 @@ function init() {
   try { if (!shared && localStorage.getItem("thr-antics") === "0") $("opt-antics").checked = false; } catch {}
   try { if (!shared && localStorage.getItem("thr-stunts") === "1") $("opt-stunts").checked = true; } catch {}
   $("opt-stunts").addEventListener("change", (e) => { try { localStorage.setItem("thr-stunts", e.target.checked ? "1" : "0"); } catch {} });
+  try {
+    if (!shared) {
+      const kept = JSON.parse(localStorage.getItem("thr-stake") || "null");
+      if (kept?.text) { $("stake-text").value = kept.text; $("stake-who").value = kept.who; $("stake").open = true; }
+    }
+  } catch {}
+  $("stake").addEventListener("input", () => { try { localStorage.setItem("thr-stake", JSON.stringify({ text: $("stake-text").value, who: $("stake-who").value })); } catch {} });
   $("opt-antics").addEventListener("change", (e) => { try { localStorage.setItem("thr-antics", e.target.checked ? "1" : "0"); } catch {} });
   $("btn-start").addEventListener("click", onStart);
   $("btn-start-overlay").addEventListener("click", onStart);

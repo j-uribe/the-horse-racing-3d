@@ -29,9 +29,11 @@ function sample(draw, maxWidth, maxHeight) {
   return points.map(([x, y]) => [(x - (x0 + x1) / 2) * k, ((y0 + y1) / 2 - y) * k]);
 }
 
-const writing = (text) => (g, x, y) => {
-  g.font = "900 150px system-ui, sans-serif";
-  g.fillText(text, x, y, 990);
+// una línea grande, o dos más chicas
+const writing = (...lines) => (g, x, y) => {
+  const size = lines.length > 1 ? 112 : 150;
+  g.font = `900 ${size}px system-ui, sans-serif`;
+  lines.forEach((line, i) => g.fillText(line, x, y + (i - (lines.length - 1) / 2) * size * 1.08, 990));
 };
 const emblem = (icon) => (g, x, y) => {
   g.font = "200px system-ui, sans-serif";
@@ -77,11 +79,13 @@ export function createDrones(scene) {
       points.rotation.y = angle;
     },
 
-    launch({ name, icon, height }) {
+    launch({ name, message, icon, height }) {
       shapes = [
         { seconds: TEXT_SECONDS, dots: sample(writing(name.toUpperCase()), 16, 4.2) },
         { seconds: ICON_SECONDS, dots: sample(emblem(icon), 12, 6) },
       ];
+      // si hay algo en juego, se escribe entre el nombre y la figura
+      if (message) shapes.splice(1, 0, { seconds: TEXT_SECONDS, dots: sample(writing(...message.map((t) => t.toUpperCase())), 16, 6.4) });
       points.position.y = height;
       clock = 0; current = -1;
       for (let i = 0; i < COUNT; i++) {
@@ -97,15 +101,13 @@ export function createDrones(scene) {
     update(dt) {
       if (!points.visible) return;
       clock += dt;
-      const cycle = TEXT_SECONDS + ICON_SECONDS;
-      const inCycle = clock % cycle;
-      const index = inCycle < TEXT_SECONDS ? 0 : 1;
+      let since = clock % shapes.reduce((sum, shape) => sum + shape.seconds, 0), index = 0;
+      while (since >= shapes[index].seconds) since -= shapes[index++].seconds;
       if (index !== current) {
         // nueva figura: cada dron parte desde donde está
         if (current >= 0) from.set(position);
         current = index;
       }
-      const since = index ? inCycle - TEXT_SECONDS : inCycle;
       for (let i = 0; i < COUNT; i++) {
         const to = place(shapes[index], i), k = smooth(delay[i], delay[i] + 1.5, since);
         const hover = 0.05 * Math.sin(clock * 3 + i);
