@@ -904,7 +904,7 @@ function init() {
     e.preventDefault();
     const idx = +row.dataset.idx;
     scene.followIdx = scene.followIdx === idx ? null : idx;
-    if (scene.followIdx != null && !["close", "jockey"].includes(scene.view)) setView("close");
+    if (scene.followIdx != null && !["close", "jockey", "pov"].includes(scene.view)) setView("close");
     else if (scene.followIdx == null) setView("auto");
     toast(scene.followIdx == null ? "Cámara libre." : `Las cámaras siguen a ${race.horses[idx].name}.`);
     updateBoard(raceT);
@@ -949,7 +949,7 @@ function init() {
       return;
     }
     if (e.code === "Space") { e.preventDefault(); onStart(); }
-    const views = { Digit1: "auto", Digit2: "tv", Digit3: "close", Digit4: "back", Digit5: "jockey" };
+    const views = { Digit1: "auto", Digit2: "tv", Digit3: "close", Digit4: "back", Digit5: "jockey", Digit6: "pov" };
     if (views[e.code]) $("views").querySelector(`[data-view="${views[e.code]}"]`).click();
   });
 

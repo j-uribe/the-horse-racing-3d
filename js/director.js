@@ -3,7 +3,7 @@ import { DISTANCE } from "./race.js";
 
 // rotación de tomas cuando no pasa nada especial (segundos de carrera)
 const CYCLE = [
-  ["tv", 4.5], ["side", 2.6], ["tv", 3], ["jockey", 2.8], ["tv", 3], ["back", 3],
+  ["tv", 4.5], ["side", 2.6], ["tv", 3], ["pov", 3.4], ["tv", 3], ["back", 3],
 ];
 const TOTAL = CYCLE.reduce((sum, [, d]) => sum + d, 0);
 
@@ -17,7 +17,7 @@ export function directorShot({ t, leadX, antics, fallback }) {
   if (antic) return { view: "side", idx: antic.horse };
   let u = t % TOTAL;
   for (const [view, dur] of CYCLE) {
-    if (u < dur) return { view, idx: view === "jockey" ? fallback : null };
+    if (u < dur) return { view, idx: view === "pov" ? fallback : null };
     u -= dur;
   }
   return { view: "tv", idx: null };

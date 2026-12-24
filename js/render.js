@@ -751,6 +751,7 @@ export class Scene {
     const race = this.race;
     const c = this.cam;
     if (mode === "photo") return;
+    this.pov = null;
     if (mode === "free") { this.zoomLens(1); return this.freeCamera(t, focus); }
     if (mode === "flyover") { this.zoomLens(1); return this.flyoverCamera(focus); }
     if (mode === "podium" || mode === "showcase") {
@@ -812,7 +813,7 @@ export class Scene {
         view = shot.view;
         idx = shot.idx;
       }
-      if (idx != null && race.horses[idx] && (view === "close" || view === "side" || view === "jockey")) star = { h: race.horses[idx], x: posAt(race.horses[idx], t) };
+      if (idx != null && race.horses[idx] && ["close", "side", "jockey", "pov"].includes(view)) star = { h: race.horses[idx], x: posAt(race.horses[idx], t) };
       // al cambiar de toma se corta en seco
       const key = `${view}-${view === "tv" || view === "back" ? "" : idx}`;
       if (key !== this.shot) { this.shot = key; this.snap = true; }
@@ -838,6 +839,16 @@ export class Scene {
       const lo = this.offsetOf(star.h.idx, t), lift = this.liftOf(star.h.idx, t);
       want = { s: star.x - 6.6, off: lo + 0.35, y: 4.3 + lift };
       look = { s: star.x + 6, off: lo, y: 0.7 + lift };
+    } else if (view === "pov" && star) {
+      // desde la montura: la cámara se coloca al dibujar, cuando el caballo ya está en su pose
+      const fell = star.h.collapse && t > star.h.collapse.t;
+      const rider = fell ? lead : star;
+      this.pov = { idx: rider.h.idx, s: rider.x + 9, off: this.offsetOf(rider.h.idx, t), lift: this.liftOf(rider.h.idx, t) };
+      this.zoomLens(1.35);
+      this.camera.clearViewOffset();
+      this.camLook = world(this.pov.s, this.pov.off, -0.2 + this.pov.lift);
+      this.snap = true;
+      return;
     } else if (view === "back") {
       want = { s: c.s - 16, off: c.off + 9, y: 7 };
       look = { s: c.s + 4, off: c.off, y: 0.9 };
@@ -861,6 +872,26 @@ export class Scene {
     this.zoomLens(view === "headon" ? 0.55 : 1); // la llegada de frente, con teleobjetivo
     this.camera.position.copy(world(this.cw.s, this.cw.off, this.cw.y));
     this.camLook = world(this.cl.s, this.cl.off, this.cl.y);
+    this.camera.lookAt(this.camLook);
+  }
+
+  // Primera persona: los ojos del jinete, mirando entre las orejas. El torso se esconde; quedan las manos.
+  rideAlong() {
+    const idx = this.pov && !this.podiumOn && this.showIdx == null ? this.pov.idx : null;
+    this.horses.forEach((H, i) => {
+      const arms = H.arms.map((a) => a.sh);
+      for (const part of H.upper.children) if (!arms.includes(part)) part.visible = i !== idx;
+    });
+    const near = idx == null ? 0.4 : 0.1;
+    if (this.camera.near !== near) { this.camera.near = near; this.camera.updateProjectionMatrix(); }
+    if (idx == null) return;
+    const H = this.horses[idx], seat = H.jockey.parent;
+    H.root.updateMatrixWorld(true);
+    // los ojos van por encima de la cabeza, tenga el tamaño que tenga
+    const top = new THREE.Box3().setFromObject(H.head).max.y - H.root.position.y;
+    const ground = seat.getWorldPosition(new V3()).y - H.root.position.y;
+    const eye = Math.max(2.5, top - ground + 0.3) + H.jockey.position.y;
+    this.camera.position.copy(seat.localToWorld(new V3(-0.05, eye, 0)));
     this.camera.lookAt(this.camLook);
   }
 
@@ -1089,6 +1120,7 @@ export class Scene {
       }
     }
 
+    this.rideAlong();
     this.updateCrowd(this.time);
     this.updateFans(t, opts.mode === "pre");
     this.fireworks.update(opts.photo ? 0 : dtReal);
@@ -1117,6 +1149,10 @@ export class Scene {
     if (this.podiumOn) { this.drawPodiumLabels(); return; }
     if (this.showIdx != null) return;
     if (this.labels && !opts.photo && !opts.noLabels) this.drawLabels(t, opts);
+    if (this.pov) {
+      const rider = this.race.horses[this.pov.idx];
+      this.pill(W < 600 ? W * 0.68 : W / 2, Math.max(70, H * 0.17), rider, `Montado en ${rider.name}`, 1.15);
+    }
     if (opts.photo) {
       ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 6;
       ctx.strokeRect(3, 3, W - 6, H - 6);
@@ -1156,7 +1192,7 @@ export class Scene {
     const race = this.race;
     const items = [];
     race.horses.forEach((h, i) => {
-      if (h.collapse && t > h.collapse.t + 2) return;
+      if (i === this.pov?.idx || (h.collapse && t > h.collapse.t + 2)) return;
       const x = opts.mode === "pre" ? 0 : posAt(h, t);
       const off = opts.mode === "pre" ? laneOffset(h.lane) : this.offsetOf(i, t);
       const lift = opts.mode === "pre" || !this.antics ? 0 : this.antics.effect(i, t).lift;

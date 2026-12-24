@@ -395,4 +395,18 @@ noche, apenas un arco de luna). De paso, el hipódromo de la Cordillera ganó
 
 **Pruébalo:** abre `?p=Ana|Beto|Caro&s=abc123&e=100-0-0-0`, larga y espera el podio.
 
+**Commit:** `4143b57`
+
+## 26. ¡Montado! La carrera en primera persona
+
+Nueva cámara **Montado**: te subes a la montura de quien quieras y ves la carrera
+entre sus orejas, con la crin saltando, las riendas, los rivales delante y el
+barro volando. Funciona con caballos, dragones, chanchos o lo que te toque, y el
+Director automático también corta a ella de vez en cuando.
+
+![Montado en Dani](docs/changelog/26-montado.jpg)
+
+**Pruébalo:** larga, toca **Montado** bajo la pantalla (o la tecla 6) y luego toca
+cualquier nombre de la tabla de posiciones para cambiarte de montura.
+
 **Commit:** `PENDING`
