@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRace, posAt } from "../js/race.js";
 import { planAntics } from "../js/antics-plan.js";
+import { createCup, addResult, table } from "../js/championship.js";
 import { parseShare, shareParams, resolveHour, resolveWorld, resolveMounts, MOUNT_KEYS } from "../js/share.js";
 
 const GOLDEN = new URL("./golden.json", import.meta.url);
@@ -93,6 +94,19 @@ for (const link of LINKS) {
   if (JSON.stringify(plan) !== JSON.stringify(planAntics(open(link).race))) fail("las locuras no se repiten");
   if (plan.some((a) => a.t0 + a.dur > race.duration * 0.77 || a.horse >= race.n)) fail(`locura fuera de rango: ${link}`);
   if (JSON.stringify(plan) !== JSON.stringify(planAntics({ ...race, order: [...race.order].reverse() }))) fail("las locuras miran el orden");
+}
+
+// Gran Premio: todos tienen la misma probabilidad de ser campeón
+{
+  const names = NAMES.slice(0, 5), wins = names.map(() => 0), CUPS = 5000;
+  for (let c = 0; c < CUPS; c++) {
+    let cup = createCup({ names, total: 3, startWorld: "classic" });
+    for (let r = 0; r < 3; r++) cup = addResult(cup, createRace({ names, seed: c * 3 + r + 1, duration: 20, events: {} }).order);
+    wins[table(cup)[0].idx]++;
+  }
+  const expected = CUPS / names.length;
+  const spread = wins.reduce((a, w) => a + (w - expected) ** 2 / expected, 0);
+  if (spread > 18.5) fail(`el campeonato favorece a alguien (chi² = ${spread.toFixed(1)}): ${wins}`); // p≈0,001 con 4 g.l.
 }
 
 console.log(`✓ ${LINKS.length} enlaces iguales, reproducibles y sorteo uniforme (chi² = ${chi.toFixed(1)}, 23 g.l.)`);

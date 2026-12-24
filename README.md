@@ -25,6 +25,7 @@ La carrera se transmite en 3D:
 - **Monturas:** caballos, o unicornio, cebra, vaca, chancho, llama, avestruz, T-Rex y dragón, al azar (Zoológico) o elegidas por cada participante.
 - **Presentación** de cada competidor antes de largar, con ficha de televisión (se salta con un toque).
 - **Locuras en carrera** (OVNI, cohete, globos, plátano, perro invasor…): puro espectáculo, no cambian el resultado. Se pueden apagar.
+- **Gran Premio (opcional):** 3, 5 o 6 carreras seguidas, cada una en un mundo distinto, con puntos (10, 8, 6, 5, 4, 3, 2, 1), tabla general, desempate por mejores puestos y copa para el campeón. Cada carrera se sortea por separado y todos tienen la misma probabilidad de ganar la copa. La tabla se pierde al recargar la página.
 - **Imprevistos opcionales:** lluvia (pista pesada), trastabillones, salida lenta, caballo desbocado y colapso. El caballo que colapsa ya estaba sorteado último.
 - **Zoom al último lugar (opcional):** tras anunciar al ganador, repetición en cámara lenta de la lucha por el último puesto, con fotografía si llegan juntos.
 - **Resultado oficial** con márgenes (nariz, cabeza, cuerpos), botón para copiar el orden y un enlace que reproduce la misma carrera.
@@ -60,6 +61,7 @@ index.html
 styles.css
 js/
   app.js         interfaz, bucle principal, resultados y enlaces
+  championship.js puntos y tabla del Gran Premio
   race.js        sorteo del orden y coreografía de la carrera (determinista por semilla)
   rng.js         generador con semilla y barajado uniforme
   worlds/        un archivo por mundo (paisaje, suelo, cielo, objetos propios)

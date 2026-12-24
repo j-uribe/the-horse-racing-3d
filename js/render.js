@@ -82,6 +82,21 @@ function placeOnTrack(obj, s, off = 0, y = 0) {
   return obj;
 }
 
+// copa dorada del Gran Premio
+function buildTrophy() {
+  const gold = new THREE.MeshStandardMaterial({ color: "#ffd45e", metalness: 0.75, roughness: 0.25, emissive: "#8a5f00", emissiveIntensity: 0.55 });
+  const profile = [[0, 0], [0.36, 0], [0.36, 0.1], [0.12, 0.18], [0.09, 0.48], [0.18, 0.58], [0.4, 0.78], [0.5, 1.2], [0.52, 1.34], [0.46, 1.34], [0.42, 1.1]];
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), 28), gold));
+  for (const side of [1, -1]) {
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 8, 20, Math.PI * 1.3), gold);
+    handle.position.set(side * 0.5, 1.02, 0);
+    handle.rotation.z = side > 0 ? -Math.PI * 0.65 : Math.PI * 0.35;
+    g.add(handle);
+  }
+  return g;
+}
+
 export class Scene {
   constructor(canvas) {
     this.canvas = canvas;
@@ -437,6 +452,10 @@ export class Scene {
     }
     const carpet = new THREE.Mesh(new THREE.PlaneGeometry(18, 9), new THREE.MeshStandardMaterial({ color: "#7b1e2b", roughness: 0.9 }));
     carpet.rotation.x = -Math.PI / 2; carpet.position.y = 0.03; carpet.receiveShadow = true; g.add(carpet);
+    this.trophy = buildTrophy();
+    this.trophy.position.set(0, this.podiumSpots[0].h + 4.3, 0);
+    this.trophy.visible = false;
+    g.add(this.trophy);
     this.podium = g;
     this.scene.add(g);
     g.updateMatrixWorld(true);
@@ -787,6 +806,7 @@ export class Scene {
 
   podiumCamera(dt) {
     this.podiumT += dt;
+    this.trophy.rotation.y = this.podiumT * 1.3;
     const P = this.podium.position;
     // frente del podio: hacia la recta (+z local)
     const base = this.podium.rotation.y;
@@ -800,7 +820,9 @@ export class Scene {
     else this.camera.clearViewOffset();
   }
 
-  startPodium() {
+  /** order: quiénes suben; por defecto, los tres primeros de la carrera. */
+  startPodium(order = this.race.order) {
+    this.podiumOrder = order.slice(0, 3);
     this.podiumOn = true;
     this.podiumT = 0;
     const P = this.podium.position;
@@ -813,6 +835,7 @@ export class Scene {
   }
 
   stopPodium() {
+    this.trophy.visible = false;
     this.podiumOn = false; this.podiumShift = 0; this.confetti.count = 0;
     this.showIdx = null; this.showcase.visible = false;
     this.camera.clearViewOffset();
@@ -860,7 +883,7 @@ export class Scene {
     const dtReal = opts.dtReal || 0.016;
     this.time += dtReal;
     const podium = this.podiumOn;
-    const top = podium ? race.order.slice(0, Math.min(3, race.n)) : [];
+    const top = podium ? this.podiumOrder : [];
 
     race.horses.forEach((h, i) => {
       const H = this.horses[i];
@@ -1052,7 +1075,7 @@ export class Scene {
 
   drawPodiumLabels() {
     const race = this.race;
-    race.order.slice(0, Math.min(3, race.n)).forEach((idx, place) => {
+    this.podiumOrder.forEach((idx, place) => {
       const spot = this.podiumSpots[place];
       const s = this.project(new V3(spot.x, spot.h + 3.1, 0).applyMatrix4(this.podium.matrixWorld));
       if (s) this.pill(s.x, s.y, race.horses[idx], `${place + 1}° ${race.horses[idx].name}`, place === 0 ? 1.35 : 1.1);

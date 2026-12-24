@@ -11,6 +11,7 @@ import { Commentator } from "./commentary.js";
 import { Sound, Voice } from "./audio.js";
 import { Music } from "./music.js";
 import { smooth } from "./math.js";
+import { createCup, addResult, table, racePoints, worldForRound, isOver, sameEntry } from "./championship.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -44,6 +45,7 @@ let shared = null;
 let lastBoard = 0, hoofAcc = 0, last = performance.now();
 let lastTick = { t: -10, pri: 0 };
 let strip = null; // fotofinish de la carrera en curso
+let cup = null; // Gran Premio en juego
 
 function photoStrip() {
   if (!strip) strip = scene.photoFinish();
@@ -172,7 +174,19 @@ function buildPreview() {
   updateBoard(0);
 }
 
-function startRace(seed, cfg) {
+// Prepara la próxima carrera del Gran Premio; devuelve null si no está activado.
+function nextCupRound() {
+  if (!$("opt-cup").checked) { cup = null; return null; }
+  const names = parseNames(), total = parseInt($("cup-total").value, 10);
+  if (names.length < 2) return null;
+  if (!cup || isOver(cup) || !sameEntry(cup, names, total)) {
+    const picked = pickers.config().world;
+    cup = createCup({ names, total, startWorld: picked === "random" ? "classic" : picked });
+  }
+  return { number: cup.results.length + 1, world: worldForRound(cup) };
+}
+
+function startRace(seed, cfg, round) {
   const names = cfg?.names ?? parseNames();
   if (names.length < 2) { toast("Necesitas al menos 2 participantes."); return; }
   const duration = cfg?.duration ?? parseInt($("duration").value, 10);
@@ -182,6 +196,7 @@ function startRace(seed, cfg) {
   const finishReplay = cfg?.finishReplay ?? $("opt-finish").checked;
   const look = cfg ? { world: cfg.world, stable: cfg.stable, mounts: cfg.mounts } : pickers.config();
   const antics = cfg?.antics ?? $("opt-antics").checked;
+  if (round) look.world = round.world;
 
   sound.init();
   sound.setMuted(!$("opt-sound").checked);
@@ -195,6 +210,7 @@ function startRace(seed, cfg) {
   strip = null; $("finish-strip").hidden = true; $("strip-view").hidden = true;
   $("btn-video").disabled = true;
   scene.reset(race);
+  race.round = round?.number ?? 0;
   comm = new Commentator(race, worldOf(race));
 
   modeT = 0; raceT = 0; timeScale = 1;
@@ -204,6 +220,7 @@ function startRace(seed, cfg) {
   preLines = comm.pre(); preIdx = 0;
   const hourLine = { dusk: "Cae la tarde sobre el hipódromo.", night: "Carrera nocturna bajo los focos." }[resolveHour(race)];
   if (hourLine) preLines.splice(1, 0, hourLine);
+  if (round) preLines.splice(1, 0, cupLine(round.number));
   lastTick = { t: -10, pri: 0 };
 
   $("idle").hidden = true;
@@ -216,6 +233,23 @@ function startRace(seed, cfg) {
   sound.bugle();
   if ($("opt-intro").checked) startIntro();
   else mode = "pre";
+}
+
+function cupLine(number) {
+  const title = `Gran Premio, carrera ${number} de ${cup.total}.`;
+  if (number === 1) return `${title} ¡Comienza la disputa por la copa!`;
+  const [first] = table(cup);
+  return `${title} Encabeza ${first.name} con ${first.points} puntos.`;
+}
+
+// ¿Esta carrera cerró el Gran Premio?
+const isCupFinal = () => race.round > 0 && race.round === cup?.total;
+
+// suma el resultado una sola vez, al llegar al podio
+function scoreCupRound() {
+  if (!cup || race.round !== cup.results.length + 1) return;
+  const retired = race.order.filter((i) => race.horses[i].collapse);
+  cup = addResult(cup, race.order, retired);
 }
 
 function startIntro() {
@@ -329,13 +363,45 @@ function finish() {
     const top = race.order.slice(0, 3).map((i, k) => `${k + 1}° ${race.horses[i].name}`).join(" · ");
     ticker(`Podio: ${top}`, 2);
   }
-  scene.startPodium();
-  scene.fireworks.celebrate({ x: scene.podium.position.x, z: scene.podium.position.z - 25 }, { count: 14, y0: 5, rise: 7, spread: 36 });
-  $("badge-dist").textContent = "Podio";
+  scoreCupRound();
+  const final = isCupFinal();
+  if (final) crownChampion();
+  else scene.startPodium();
+  scene.trophy.visible = final;
+  scene.fireworks.celebrate({ x: scene.podium.position.x, z: scene.podium.position.z - 25 }, { count: final ? 30 : 14, y0: 5, rise: 7, spread: 36 });
+  $("badge-dist").textContent = final ? "Campeón" : "Podio";
   sound.fanfare();
   $("panel").classList.remove("locked");
-  $("btn-start").textContent = "Nueva carrera";
+  $("btn-start").textContent = nextLabel();
+  $("btn-new").textContent = nextLabel();
   updateNamesHint();
+}
+
+const nextLabel = () => {
+  if (!race.round || !cup) return "Nueva carrera";
+  return isOver(cup) ? "Nuevo Gran Premio" : `Carrera ${cup.results.length + 1} de ${cup.total} ▸`;
+};
+
+// al cerrar el Gran Premio suben al podio los tres primeros de la tabla
+function crownChampion() {
+  const rows = table(cup);
+  const champion = race.horses[rows[0].idx];
+  scene.startPodium(rows.map((r) => r.idx));
+  scene.bigScreen.show({ title: "¡CAMPEÓN!", hero: screenTag(champion) });
+  ticker(`¡${champion.name} gana el Gran Premio con ${rows[0].points} puntos!`, 4);
+  sound.cheer();
+}
+
+function showCupTable() {
+  const box = $("cup-table");
+  box.hidden = !race.round || !cup;
+  if (box.hidden) return;
+  // una repetición muestra la tabla vigente sin volver a sumar
+  const done = cup.results.length, final = isOver(cup);
+  const gained = race.round === done ? racePoints(cup.results[done - 1].order, cup.results[done - 1].retired) : [];
+  const rows = table(cup).map((r, k) =>
+    `<li><span>${final && k === 0 ? "🏆" : `${k + 1}°`}</span><span>${esc(r.name)}</span><span class="gained">${gained[r.idx] ? `+${gained[r.idx]}` : ""}</span><span class="total">${r.points}</span></li>`);
+  box.innerHTML = `<h3>${final ? `Campeón del Gran Premio: ${esc(table(cup)[0].name)}` : `Gran Premio · tras ${done} de ${cup.total}`}</h3><ol>${rows.join("")}</ol>`;
 }
 
 function showPodiumResults() {
@@ -395,11 +461,14 @@ function showResults() {
   });
   $("results-list").innerHTML = rows.join("");
   $("seed-line").textContent = `Carrera n.º ${race.seed.toString(36).toUpperCase()} · ${trackState(race).toLowerCase()}`;
+  showCupTable();
   $("results").hidden = false;
 }
 
 function orderText() {
-  return ["The Horse Racing — resultado oficial", ...race.order.map((i, k) => `${k + 1}. ${race.horses[i].name}`)].join("\n");
+  const lines = ["The Horse Racing — resultado oficial", ...race.order.map((i, k) => `${k + 1}. ${race.horses[i].name}`)];
+  if (race.round && cup) lines.push("", `Gran Premio (${cup.results.length} de ${cup.total})`, ...table(cup).map((r, k) => `${k + 1}. ${r.name}: ${r.points} puntos`));
+  return lines.join("\n");
 }
 
 function shareURL() {
@@ -608,7 +677,7 @@ function onStart() {
     const s = shared; shared = null;
     $("idle-note").textContent = "Cada orden posible tiene la misma probabilidad.";
     startRace(s.seed, s.cfg);
-  } else startRace(newSeed());
+  } else startRace(newSeed(), undefined, nextCupRound() ?? undefined);
 }
 
 function loadShared() {
@@ -665,11 +734,31 @@ function init() {
   $("opt-antics").addEventListener("change", (e) => { try { localStorage.setItem("thr-antics", e.target.checked ? "1" : "0"); } catch {} });
   $("btn-start").addEventListener("click", onStart);
   $("btn-start-overlay").addEventListener("click", onStart);
-  $("btn-new").addEventListener("click", () => { $("results").hidden = true; startRace(newSeed()); });
+  $("btn-new").addEventListener("click", () => { $("results").hidden = true; onStart(); });
+  const syncCup = () => ($("cup-total").hidden = !$("opt-cup").checked);
+  try {
+    $("opt-cup").checked = !shared && localStorage.getItem("thr-cup") === "1";
+    const total = localStorage.getItem("thr-cup-total");
+    if (["3", "5", "6"].includes(total)) $("cup-total").value = total;
+  } catch {}
+  syncCup();
+  $("opt-cup").addEventListener("change", (e) => {
+    cup = null; syncCup();
+    if (mode === "podium") $("btn-start").textContent = $("btn-new").textContent = "Nueva carrera";
+    try { localStorage.setItem("thr-cup", e.target.checked ? "1" : "0"); } catch {}
+  });
+  $("cup-total").addEventListener("change", (e) => {
+    cup = null;
+    try { localStorage.setItem("thr-cup-total", e.target.value); } catch {}
+  });
   $("btn-replay").addEventListener("click", () => startRace(race.seed, race.cfg));
   $("btn-copy").addEventListener("click", () => copy(orderText(), "Orden copiado."));
   // ocultar la tarjeta para mirar el podio, y volver a abrirla
-  const showCard = (open) => { $("results").hidden = !open; $("btn-reopen").hidden = open; };
+  const showCard = (open) => {
+    $("results").hidden = !open; $("btn-reopen").hidden = open;
+    // sin la tarjeta, el podio vuelve al centro
+    scene.podiumShift = open && $("results").classList.contains("side") ? 0.27 : 0;
+  };
   $("btn-close").addEventListener("click", () => showCard(false));
   $("btn-reopen").addEventListener("click", () => showCard(true));
   $("btn-strip").addEventListener("click", showStrip);

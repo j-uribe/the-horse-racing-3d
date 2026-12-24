@@ -62,6 +62,7 @@
             <p class="kicker">Resultado oficial</p>
             <h2 id="results-title">The Horse Racing</h2>
             <ol class="results-list" id="results-list"></ol>
+            <div class="cup-table" id="cup-table" hidden></div>
             <div class="results-actions">
               <button class="btn-gold" id="btn-copy">Copiar orden</button>
               <button class="btn-ghost" id="btn-share">Compartir carrera</button>
@@ -111,6 +112,15 @@
         <div class="worlds" id="stables" role="group" aria-label="Monturas"></div>
         <div class="mount-list" id="mount-list" hidden></div>
         <label class="antics"><input type="checkbox" id="opt-antics" checked /> <span><strong>🤪 Locuras en carrera</strong><small>OVNIs, cohetes, globos… No cambian quién gana.</small></span></label>
+      </section>
+
+      <section class="cup">
+        <label class="antics"><input type="checkbox" id="opt-cup" /> <span><strong>🏆 Gran Premio</strong><small>Varias carreras con puntos, cada una en un mundo distinto. Gana quien sume más.</small></span></label>
+        <select id="cup-total" aria-label="Carreras del Gran Premio" hidden>
+          <option value="3" selected>3 carreras</option>
+          <option value="5">5 carreras</option>
+          <option value="6">6 carreras, los seis mundos</option>
+        </select>
       </section>
 
       <details class="advanced">

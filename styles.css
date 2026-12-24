@@ -276,6 +276,15 @@ select option { color: #111; }
 .antics input { accent-color: var(--gold); width: 16px; height: 16px; margin-top: 2px; }
 .antics small { display: block; font-size: 12px; color: rgba(233,224,201,0.65); }
 .panel.locked .antics { opacity: 0.55; pointer-events: none; }
+.cup select { margin-top: 8px; }
+.panel.locked .cup select { opacity: 0.55; pointer-events: none; }
+.cup-table { margin-top: 12px; border-top: 2px solid var(--gold); padding-top: 8px; }
+.cup-table h3 { margin: 0 0 6px; font: 700 15px/1.2 var(--serif); color: var(--burgundy); text-align: center; }
+.cup-table ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 3px 12px; }
+.cup-table li { display: grid; grid-template-columns: 22px 1fr auto auto; gap: 6px; align-items: baseline; font-size: 13px; }
+.cup-table li:first-child { font-weight: 700; }
+.cup-table .total { font: 700 15px/1 var(--serif); }
+.cup-table .gained { font-size: 11px; color: #6b665a; }
 .mount-list { display: grid; gap: 6px; margin-top: 10px; }
 .mount-list label { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 8px; align-items: center; font-size: 13px; }
 .mount-list span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

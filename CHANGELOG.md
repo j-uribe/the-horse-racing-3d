@@ -221,4 +221,17 @@ El T-Rex, el dragón, la llama y el avestruz también se redondearon.
 
 **Pruébalo:** toca **Largar** y mira la presentación de cada competidor.
 
+**Commit:** `98fac71`
+
+## 12. Gran Premio: una gira por los mundos
+
+**Qué se puede hacer:** correr un campeonato de 3, 5 o 6 carreras. Cada una se
+corre en el mundo siguiente, suma puntos y muestra la tabla. Al final suben al
+podio los tres primeros de la tabla, bajo una copa dorada, con fuegos.
+
+![Campeón del Gran Premio](docs/changelog/12-campeon.jpg)
+
+**Pruébalo:** marca **🏆 Gran Premio** y toca **Largar**; al terminar cada
+carrera, **Carrera 2 de 3 ▸**.
+
 **Commit:** `PENDING`
