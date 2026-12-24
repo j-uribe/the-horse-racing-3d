@@ -5,7 +5,7 @@ import { buildHorse, poseHorse, disposeHorse, NOSE } from "./horse3d.js";
 import { DISTANCE, posAt, speedAt } from "./race.js";
 import { R, LOOP, CENTER, LANE, laneOffset, RAIL_OUT, railFrame, trackXZ, headingAngle } from "./track.js";
 import { planLanes } from "./lanes.js";
-import { mulberry32 } from "./rng.js";
+import { resolveHour } from "./share.js";
 
 const TAU = Math.PI * 2;
 const smooth = (a, b, x) => {
@@ -965,12 +965,4 @@ export class Scene {
       ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.lineWidth = 1; ctx.stroke();
     }
   }
-}
-
-/** Hora del día de la carrera; "random" se decide con la semilla para que un enlace compartido se vea igual. */
-export function resolveHour(race) {
-  const h = race.cfg?.hour ?? "day";
-  if (h !== "random") return HOURS[h] ? h : "day";
-  const r = mulberry32((race.seed ^ 0x6a09e667) >>> 0)();
-  return ["day", "day", "dusk", "night"][Math.floor(r * 4)];
 }

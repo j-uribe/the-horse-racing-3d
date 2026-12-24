@@ -1,0 +1,78 @@
+// Comprobación corta antes de cada commit: el sorteo sigue siendo justo, la misma
+// semilla reproduce la misma carrera y los enlaces compartidos antiguos abren con
+// el mismo orden de llegada.  Uso: node test/check.mjs  (--update regenera la referencia)
+import { readFileSync, writeFileSync } from "node:fs";
+import { createRace, posAt } from "../js/race.js";
+import { parseShare, shareParams, resolveHour } from "../js/share.js";
+
+const GOLDEN = new URL("./golden.json", import.meta.url);
+const NAMES = "Ana Benjamín Constanza Diego Elena Felipe Gabi Hugo Inés Juan Karla Luis".split(" ");
+const ALL_EVENTS = "50-75-40-50";
+
+// enlaces con el formato que ya circula
+const LINKS = [];
+for (let k = 0; k < 24; k++) {
+  const n = 2 + (k % 11);
+  const names = NAMES.slice(0, n).join("|");
+  const seed = ((k + 1) * 2654435761 >>> 0).toString(36);
+  const d = [20, 30, 45][k % 3];
+  const e = k % 2 ? ALL_EVENTS : "0-0-0-0";
+  const h = ["day", "dusk", "night", "random"][k % 4];
+  LINKS.push(`?p=${encodeURIComponent(names)}&s=${seed}&d=${d}&h=${h}&e=${e}${k % 5 === 0 ? "&u=1" : ""}`);
+}
+
+function open(link) {
+  const { seed, cfg } = parseShare(link);
+  const race = createRace({ names: cfg.names, seed, duration: cfg.duration, events: cfg.events });
+  race.cfg = cfg;
+  return { seed, cfg, race };
+}
+
+const fingerprint = ({ race }) => ({
+  order: race.order.join(","),
+  finish: race.horses.map((h) => (Number.isFinite(h.finishT) ? h.finishT.toFixed(4) : "dnf")).join(","),
+  path: race.horses.map((h) => [3, 9, 15, 21, 27, 33].map((t) => posAt(h, t).toFixed(2)).join("/")).join(","),
+  flags: [race.rain, race.photo, ...Object.values(race.events), resolveHour(race)].join(","),
+});
+
+const fail = (msg) => { console.error("✗ " + msg); process.exit(1); };
+const current = LINKS.map((link) => ({ link, ...fingerprint(open(link)) }));
+
+if (process.argv.includes("--update")) {
+  writeFileSync(GOLDEN, JSON.stringify(current, null, 1) + "\n");
+  console.log("Referencia regenerada.");
+  process.exit(0);
+}
+
+const golden = JSON.parse(readFileSync(GOLDEN, "utf8"));
+golden.forEach((g, i) => {
+  for (const key of ["link", "order", "finish", "path", "flags"]) {
+    if (g[key] !== current[i][key]) fail(`cambió "${key}" en ${g.link}`);
+  }
+});
+
+// misma semilla y configuración → misma carrera, también tras pasar por un enlace nuevo
+for (const link of LINKS) {
+  const a = open(link);
+  const b = open("?" + shareParams(a.seed, a.cfg));
+  if (JSON.stringify(fingerprint(a)) !== JSON.stringify(fingerprint(b))) fail(`el enlace no reproduce la carrera: ${link}`);
+}
+
+// el orden es uniforme y los imprevistos no lo cambian
+const wins = new Map();
+const TRIALS = 24000;
+for (let s = 0; s < TRIALS; s++) {
+  const seed = Math.imul(s + 1, 0x9e3779b1) >>> 0;
+  const plain = createRace({ names: NAMES.slice(0, 4), seed });
+  const key = plain.order.join("");
+  wins.set(key, (wins.get(key) || 0) + 1);
+  if (s % 200 === 0) {
+    const wild = createRace({ names: NAMES.slice(0, 4), seed, events: { rain: 1, incidents: 1, bolter: 1, collapse: 0 } });
+    if (wild.order.join("") !== key) fail("los imprevistos cambiaron el orden");
+  }
+}
+if (wins.size !== 24) fail(`solo salen ${wins.size} de 24 órdenes`);
+const chi = [...wins.values()].reduce((a, c) => a + (c - 1000) ** 2 / 1000, 0);
+if (chi > 60) fail(`orden no uniforme (chi² = ${chi.toFixed(1)})`);
+
+console.log(`✓ ${LINKS.length} enlaces iguales, reproducibles y sorteo uniforme (chi² = ${chi.toFixed(1)}, 23 g.l.)`);

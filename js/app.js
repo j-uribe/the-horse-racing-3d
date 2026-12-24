@@ -1,6 +1,7 @@
 import { createRace, DISTANCE, LENGTH_M, posAt, speedAt, marginText } from "./race.js";
 import { newSeed } from "./rng.js";
-import { Scene, HOURS, resolveHour } from "./render.js";
+import { Scene, HOURS } from "./render.js";
+import { parseShare, shareParams, resolveHour } from "./share.js";
 import { Recorder } from "./recorder.js";
 import { Commentator } from "./commentary.js";
 import { Sound, Voice } from "./audio.js";
@@ -306,16 +307,7 @@ function orderText() {
 function shareURL() {
   const u = new URL(location.href);
   u.hash = "";
-  const p = new URLSearchParams();
-  p.set("p", race.cfg.names.join("|"));
-  p.set("s", race.seed.toString(36));
-  p.set("d", String(race.cfg.duration));
-  p.set("h", race.cfg.hour);
-  if (!race.cfg.finishReplay) p.set("r", "0");
-  const e = race.cfg.events;
-  p.set("e", [e.rain, e.incidents, e.bolter, e.collapse].map((x) => Math.round(x * 100)).join("-"));
-  if (race.cfg.lastZoom) p.set("u", "1");
-  u.search = p.toString();
+  u.search = shareParams(race.seed, race.cfg).toString();
   return u.toString();
 }
 
@@ -509,22 +501,15 @@ function onStart() {
 }
 
 function loadShared() {
-  const q = new URLSearchParams(location.search);
-  if (!q.has("s") || !q.has("p")) return false;
-  const names = q.get("p").split("|").map((s) => s.trim()).filter(Boolean).slice(0, 12);
-  const seed = parseInt(q.get("s"), 36) >>> 0;
-  const duration = [20, 30, 45].includes(+q.get("d")) ? +q.get("d") : 30;
-  const [rain, incidents, bolter, collapse] = (q.get("e") || "0-0-0-0").split("-").map((x) => Math.min(1, Math.max(0, (+x || 0) / 100)));
-  if (names.length < 2 || !Number.isFinite(seed)) return false;
-  $("names").value = names.join("\n");
-  $("duration").value = String(duration);
-  const lastZoom = q.get("u") === "1";
-  $("opt-last").checked = lastZoom;
-  const hour = ["day", "dusk", "night", "random"].includes(q.get("h")) ? q.get("h") : "day";
-  $("hour").value = hour;
-  const finishReplay = q.get("r") !== "0";
-  $("opt-finish").checked = finishReplay;
-  shared = { seed, cfg: { names, duration, events: { rain, incidents, bolter, collapse }, lastZoom, hour, finishReplay } };
+  const link = parseShare(location.search);
+  if (!link) return false;
+  const { cfg } = link;
+  $("names").value = cfg.names.join("\n");
+  $("duration").value = String(cfg.duration);
+  $("opt-last").checked = cfg.lastZoom;
+  $("hour").value = cfg.hour;
+  $("opt-finish").checked = cfg.finishReplay;
+  shared = link;
   $("idle-note").textContent = "Carrera compartida: presiona Largar para verla exactamente como fue.";
   return true;
 }
