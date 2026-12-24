@@ -12,6 +12,7 @@ La carrera se transmite en 3D:
 - **Pantalla gigante** con las posiciones en vivo, **fuegos artificiales** y ovación en la llegada.
 - **Público animado** que se levanta y salta en la recta final.
 - **Hora del día**: tarde, atardecer, noche con focos o al azar (el azar sale de la semilla, así que un enlace compartido se ve igual).
+- **Música** propia de cada mundo, clarín de largada y la voz de cada montura, todo sintetizado (las melodías ajenas, *Obertura de Guillermo Tell* y *Jingle Bells*, son de dominio público).
 - **Video de la llegada**: se graba solo desde unos segundos antes del disco hasta el podio y se descarga desde el resultado (MP4 o WebM según el navegador).
 
 **▶ Jugar:** https://rinorambuena.github.io/the-horse-racing/
@@ -79,6 +80,7 @@ js/
   spectacle.js   pantalla gigante y fuegos artificiales
   commentary.js  relator
   audio.js       sonido (Web Audio) y voz
+  music.js       la música de cada mundo
 ```
 
 ## Comprobar antes de publicar

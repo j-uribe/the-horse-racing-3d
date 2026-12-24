@@ -9,6 +9,7 @@ import { introTraits, introStep } from "./intro.js";
 import { Recorder } from "./recorder.js";
 import { Commentator } from "./commentary.js";
 import { Sound, Voice } from "./audio.js";
+import { Music } from "./music.js";
 
 const $ = (id) => document.getElementById(id);
 const smooth = (a, b, x) => {
@@ -32,6 +33,7 @@ try {
 const sound = new Sound();
 scene.fireworks.onBurst = () => sound.firework();
 const voice = new Voice();
+const music = new Music(sound);
 const recorder = new Recorder();
 let recStarted = false, resultsShown = false;
 
@@ -180,6 +182,8 @@ function startRace(seed, cfg) {
 
   sound.init();
   sound.setMuted(!$("opt-sound").checked);
+  music.enabled = $("opt-music").checked;
+  music.stop();
   voice.stop();
 
   race = createRace({ names, seed, duration, events });
@@ -204,6 +208,7 @@ function startRace(seed, cfg) {
   $("panel").classList.add("locked");
   $("btn-start").disabled = true;
   updateBoard(0);
+  sound.bugle();
   if ($("opt-intro").checked) startIntro();
   else mode = "pre";
 }
@@ -224,6 +229,7 @@ function showRunner(i) {
   card.hidden = false;
   $("intro-card").replaceWith(card);
   ticker(`Con el número ${h.num}, ${h.name}.`, 2);
+  sound.animal(intro.mounts[i]);
 }
 
 function endIntro() {
@@ -243,6 +249,8 @@ const lastPair = () => [race.horses[race.order[race.n - 2]], race.horses[race.or
 
 function announceWinner() {
   announced = true;
+  music.stop(1.2);
+  sound.animal(resolveMounts(race)[race.order[0]]);
   if (!lastReplay()) $("board").style.visibility = "";
   const [a, b, c] = race.order.map((i) => race.horses[i]);
   const m = marginText(race.margins[1]);
@@ -413,7 +421,7 @@ function frame(now) {
     modeT += dtReal;
     if (preIdx < preLines.length && modeT >= preIdx * 1.3) ticker(preLines[preIdx++], 1);
     const preDur = 1.3 * preLines.length + 0.9;
-    if (modeT >= preDur) { mode = "running"; sound.bell(); }
+    if (modeT >= preDur) { mode = "running"; sound.bell(); music.play(resolveWorld(race)); }
   } else if (mode === "running") {
     const winner = race.horses[race.order[0]];
     let target = 1;
@@ -436,6 +444,7 @@ function frame(now) {
       if (race.photo) {
         next = winner.finishT;
         mode = "photo"; modeT = 0;
+        music.stop(0.3);
         showPhoto("FOTOGRAFÍA", "Revisando la llegada…");
         $("badge-dist").textContent = "Llegada";
         ticker("¡Cruzan juntos el disco! Hay que esperar la fotografía…", 3);
@@ -444,7 +453,7 @@ function frame(now) {
     dtRace = next - raceT;
     raceT = next;
     for (const l of comm.update(raceT)) ticker(l.text, l.pri);
-    for (const l of scene.antics?.lines(raceT) ?? []) { ticker(l, 3); sound.boing(); }
+    for (const l of scene.antics?.lines(raceT) ?? []) { ticker(l.text, 3); sound.boing(); sound.animal(resolveMounts(race)[l.horse]); }
     if (mode === "running" && raceT >= race.endT) finish();
   } else if (mode === "photo") {
     modeT += dtReal;
@@ -690,6 +699,13 @@ function init() {
     try { localStorage.setItem("thr-labels", e.target.checked ? "1" : "0"); } catch {}
   });
   $("opt-sound").addEventListener("change", (e) => sound.setMuted(!e.target.checked));
+  try { if (localStorage.getItem("thr-music") === "0") $("opt-music").checked = false; } catch {}
+  $("opt-music").addEventListener("change", (e) => {
+    music.enabled = e.target.checked;
+    if (!e.target.checked) music.stop();
+    else if (mode === "running") music.play(resolveWorld(race));
+    try { localStorage.setItem("thr-music", e.target.checked ? "1" : "0"); } catch {}
+  });
   $("opt-voice").addEventListener("change", (e) => {
     voice.enabled = e.target.checked;
     if (!voice.ok && e.target.checked) toast("Tu navegador no tiene voz sintetizada.");

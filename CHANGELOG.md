@@ -151,7 +151,23 @@ y una **ovación** del público, y siguen en el podio. La repetición de frente 
 
 **Pruébalo:** correr de noche (Opciones avanzadas → Hora del día) y esperar el disco.
 
-**Commit:** `PENDING`
+**Commit:** `faf9790`
 
 ![La pantalla gigante en la recta final](docs/changelog/07-pantalla.jpg)
 ![Fuegos artificiales y repetición con teleobjetivo](docs/changelog/07-fuegos.jpg)
+
+---
+
+## 8. 🎺 Banda sonora y zoológico sonoro
+
+Cada mundo tiene **su propia música de carrera**, sintetizada en el momento: la
+*Obertura de Guillermo Tell* (la clásica de las carreras) en la Cordillera,
+*Jingle Bells* con cascabeles en Navidad, galope del oeste en Atacama, arpegios
+espaciales en la Luna, synthwave en Neón y marimba bajo el mar. Antes de largar
+suena un **clarín**, y cada montura tiene **su voz**: relincho, mugido, gruñido,
+rugido de T-Rex, dragón, campanitas de unicornio… La música tiene su propio
+interruptor junto a Sonido.
+
+**Pruébalo:** con sonido, Mundo → Navidad, Monturas → Zoológico → **Largar**.
+
+**Commit:** `PENDING`

@@ -148,7 +148,7 @@ export class Antics {
   lines(t) {
     return this.list.filter((a) => !a.said && t >= a.t0 && t < a.t0 + a.dur).map((a) => {
       a.said = true;
-      return `${ANTICS[a.type].icon} ${ANTICS[a.type].line(this.race.names[a.horse])}`;
+      return { horse: a.horse, text: `${ANTICS[a.type].icon} ${ANTICS[a.type].line(this.race.names[a.horse])}` };
     });
   }
 
