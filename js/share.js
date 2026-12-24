@@ -68,6 +68,7 @@ export function parseShare(search) {
     world: [...WORLD_KEYS, "random"].includes(world) ? world : "classic",
     stable: ["zoo", "pick"].includes(stable) ? stable : "horses",
     antics: q.get("a") !== "0",
+    stunts: q.get("t") === "1",
     mounts: stable === "pick" ? mounts : [],
     accessories: stable === "pick" ? accessories : [],
   };
@@ -84,6 +85,7 @@ export function shareParams(seed, cfg) {
   if (cfg.world && cfg.world !== "classic") p.set("w", cfg.world);
   if (cfg.stable && cfg.stable !== "horses") p.set("st", cfg.stable);
   if (cfg.antics === false) p.set("a", "0");
+  if (cfg.stunts) p.set("t", "1");
   if (cfg.stable === "pick") p.set("m", cfg.names.map((_, i) => Math.max(0, MOUNT_KEYS.indexOf(cfg.mounts?.[i]))).join("-"));
   const worn = cfg.stable === "pick" ? cfg.names.map((_, i) => Math.max(0, ACCESSORY_KEYS.indexOf(cfg.accessories?.[i]))) : [];
   if (worn.some(Boolean)) p.set("x", worn.join("-"));

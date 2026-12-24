@@ -3,6 +3,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { ANTICS, planAntics } from "./antics-plan.js";
 import { posAt } from "./race.js";
 import { trackXZ, headingAngle } from "./track.js";
+import { warp } from "./obstacles.js";
 import { smooth } from "./math.js";
 
 const TAU = Math.PI * 2;
@@ -168,6 +169,13 @@ export class Antics {
     return fx;
   }
 
+  // pone un objeto sobre la pista, subido a ella si la pista va por el aire
+  drop(object, s, off) {
+    const stunt = this.race.cfg?.stunts ? warp(s) : null;
+    const p = trackXZ(s + (stunt?.ds ?? 0), off + (stunt?.side ?? 0));
+    object.position.set(p.x, stunt?.y ?? 0, p.z);
+  }
+
   update(t, time) {
     for (const a of this.list) {
       if (!a.prop) continue;
@@ -179,14 +187,12 @@ export class Antics {
       if (a.type === "banana") {
         // la cáscara espera donde el competidor va a resbalar
         const h = this.race.horses[a.horse], at = a.t0 + a.dur * 0.18;
-        const s = posAt(h, at) - 0.6, p = trackXZ(s, this.offsetOf(a.horse, at));
-        object.position.set(p.x, 0, p.z);
+        this.drop(object, posAt(h, at) - 0.6, this.offsetOf(a.horse, at));
       } else if (a.type === "dog") {
         // entra desde el interior, corre junto al puntero y se vuelve
         const s = Math.max(...this.race.horses.map((h) => posAt(h, t))) - 3 + Math.sin(u * 9) * 3;
         const off = 0.7 - (1 - arc(u, 0.2)) * 7;
-        const p = trackXZ(s, off);
-        object.position.set(p.x, 0, p.z);
+        this.drop(object, s, off);
         object.rotation.y = headingAngle(s);
       }
       a.prop.tick(u, time, this.effect(a.horse, t).lift);

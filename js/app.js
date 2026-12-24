@@ -13,6 +13,7 @@ import { faceSrc, faceImage, renderFaceList } from "./faces.js";
 import { createStands } from "./stands.js";
 import { renderPostcard } from "./postcard.js";
 import { planAntics } from "./antics-plan.js";
+import { COURSE } from "./obstacles.js";
 import { LOOKS } from "./looks.js";
 import { NARRATORS } from "./narrators.js";
 import { Sound, Voice } from "./audio.js";
@@ -51,7 +52,7 @@ let comm = null;
 let mode = "idle"; // idle | intro | pre | running | photo | ...
 let intro = null; // { mounts, traits, step, idx }
 let raceT = 0, modeT = 0, timeScale = 1;
-let winnerCalled = false, closeCalled = false, announced = false, lastDecided = false, lastAnnounced = false, preLines = [], preIdx = 0;
+let winnerCalled = false, closeCalled = false, announced = false, lastDecided = false, lastAnnounced = false, preLines = [], preIdx = 0, stuntsCalled = 0;
 let shared = null;
 let lastBoard = 0, hoofAcc = 0, last = performance.now();
 let lastTick = { t: -10, pri: 0 };
@@ -251,6 +252,7 @@ function startRace(seed, cfg, round) {
   const finishReplay = cfg?.finishReplay ?? $("opt-finish").checked;
   const look = cfg ? { world: cfg.world, stable: cfg.stable, mounts: cfg.mounts, accessories: cfg.accessories } : pickers.config();
   const antics = cfg?.antics ?? $("opt-antics").checked;
+  const stunts = cfg?.stunts ?? $("opt-stunts").checked;
   if (round) look.world = round.world;
 
   sound.init();
@@ -261,7 +263,7 @@ function startRace(seed, cfg, round) {
 
   if (mode === "review") review.close();
   race = createRace({ names, seed, duration, events });
-  race.cfg = { names, duration, events, lastZoom, hour, finishReplay, antics, ...look };
+  race.cfg = { names, duration, events, lastZoom, hour, finishReplay, antics, stunts, ...look };
   recorder.cancel(); recStarted = false; resultsShown = false;
   voice.stop();
   strip = null; $("finish-strip").hidden = true; $("strip-view").hidden = true;
@@ -272,6 +274,7 @@ function startRace(seed, cfg, round) {
 
   modeT = 0; raceT = 0; timeScale = 1;
   winnerCalled = false; closeCalled = false; announced = false; lastDecided = false; lastAnnounced = false;
+  stuntsCalled = 0;
   $("board").style.visibility = "";
   $("replay-label").hidden = true;
   preLines = comm.pre(); preIdx = 0;
@@ -665,6 +668,7 @@ function frame(now) {
     dtRace = next - raceT;
     raceT = next;
     for (const l of comm.update(raceT)) ticker(l.text, l.pri);
+    callStunts(raceT);
     for (const l of scene.antics?.lines(raceT) ?? []) { ticker(l.text, 3); sound.boing(); sound.animal(resolveMounts(race)[l.horse]); }
     if (mode === "running" && raceT >= race.endT) finish();
   } else if (mode === "photo") {
@@ -808,6 +812,23 @@ function onStart() {
 }
 
 // un botón para verlo todo: mundo, monturas, hora y relator al azar (solo por esta vez)
+// el relator avisa cuando el puntero llega a cada obstáculo de la pista loca
+const STUNT_CALLS = [
+  { at: COURSE.hurdles[0], text: "🚧 ¡Vallas! ¡A saltar se ha dicho!" },
+  { at: COURSE.loop.from, text: "🎢 ¡El rizo! ¡Se van todos para arriba!" },
+  { at: COURSE.ring.at - 18, text: "🔥 ¡El aro de fuego! ¡Que no se chamusque nadie!" },
+  { at: COURSE.hurdles[2], text: "🚧 Últimas vallas antes de la recta final" },
+];
+
+function callStunts(t) {
+  const next = STUNT_CALLS[stuntsCalled];
+  if (!race.cfg.stunts || !next) return;
+  if (Math.max(...race.horses.map((h) => posAt(h, t))) < next.at) return;
+  stuntsCalled++;
+  ticker(next.text, 3);
+  sound.boing();
+}
+
 function surpriseMe() {
   if (isBusy() || mode === "intro") return;
   const any = (list) => list[Math.floor(Math.random() * list.length)];
@@ -817,6 +838,7 @@ function surpriseMe() {
   $("hour").value = any(["day", "dusk", "night"]);
   $("narrator").value = any(Object.keys(NARRATORS));
   voice.style = NARRATORS[$("narrator").value].voice;
+  $("opt-stunts").checked = true;
   onStart();
 }
 
@@ -831,6 +853,7 @@ function loadShared() {
   pickers.load(cfg);
   $("opt-finish").checked = cfg.finishReplay;
   $("opt-antics").checked = cfg.antics;
+  $("opt-stunts").checked = cfg.stunts;
   shared = link;
   $("idle-note").textContent = "Carrera compartida: presiona Largar para verla exactamente como fue.";
   return true;
@@ -874,6 +897,8 @@ function init() {
   try { if (localStorage.getItem("thr-intro") === "0") $("opt-intro").checked = false; } catch {}
   $("opt-intro").addEventListener("change", (e) => { try { localStorage.setItem("thr-intro", e.target.checked ? "1" : "0"); } catch {} });
   try { if (!shared && localStorage.getItem("thr-antics") === "0") $("opt-antics").checked = false; } catch {}
+  try { if (!shared && localStorage.getItem("thr-stunts") === "1") $("opt-stunts").checked = true; } catch {}
+  $("opt-stunts").addEventListener("change", (e) => { try { localStorage.setItem("thr-stunts", e.target.checked ? "1" : "0"); } catch {} });
   $("opt-antics").addEventListener("change", (e) => { try { localStorage.setItem("thr-antics", e.target.checked ? "1" : "0"); } catch {} });
   $("btn-start").addEventListener("click", onStart);
   $("btn-start-overlay").addEventListener("click", onStart);

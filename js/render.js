@@ -4,6 +4,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { Glow } from "./glow.js";
 import { LOOKS } from "./looks.js";
 import { faceImage } from "./faces.js";
+import { COURSE, warp } from "./obstacles.js";
+import { buildCourse, onPath, alignTo } from "./course.js";
 import { createRainbow } from "./rainbow.js";
 import { accessorize } from "./accessories.js";
 import { Fans } from "./fans.js";
@@ -153,6 +155,8 @@ export class Scene {
     this.buildSky();
     this.buildLamps();
     this.buildPodium();
+    this.course = buildCourse();
+    this.scene.add(this.course.group);
     this.rainbow = createRainbow();
     this.scene.add(this.rainbow.group);
     this.buildShowcase();
@@ -681,6 +685,7 @@ export class Scene {
       return H;
     });
     this.lanes = planLanes(race);
+    this.course.group.visible = this.stunts = !!race.cfg?.stunts;
     if (race.cfg?.antics) this.antics = new Antics(this.scene, race, this.horses, (i, t) => this.offsetOf(i, t));
     this.fans.setRace(race.horses);
     this.buildGate(race.n);
@@ -771,6 +776,7 @@ export class Scene {
     const c = this.cam;
     if (mode === "photo") return;
     this.pov = null;
+    this.camera.up.set(0, 1, 0);
     if (mode === "free") { this.zoomLens(1); return this.freeCamera(t, focus); }
     if (mode === "flyover") { this.zoomLens(1); return this.flyoverCamera(focus); }
     if (mode === "podium" || mode === "showcase") {
@@ -822,9 +828,10 @@ export class Scene {
       c.spread += (field.spread - c.spread) * lerpK(1.5, dtReal);
     }
 
-    let view = mode === "pre" ? "gate" : mode === "headon" ? "headon" : mode === "race" && !winnerDone ? this.view : "tv";
+    const piece = mode === "race" && !winnerDone && this.stunts ? this.setPiece(t) : null;
+    let view = piece ? piece : mode === "pre" ? "gate" : mode === "headon" ? "headon" : mode === "race" && !winnerDone ? this.view : "tv";
     let star = lead; // competidor que siguen las tomas cortas
-    if (mode === "race" && !winnerDone && lead) {
+    if (mode === "race" && !winnerDone && lead && !piece) {
       let idx = this.followIdx;
       if (view === "auto") {
         // el jinete de la cámara subjetiva cambia cada tanto
@@ -837,6 +844,7 @@ export class Scene {
       const key = `${view}-${view === "tv" || view === "back" ? "" : idx}`;
       if (key !== this.shot) { this.shot = key; this.snap = true; }
     } else if (view === "auto") view = "tv";
+    if (piece && this.shot !== piece) { this.shot = piece; this.snap = true; }
     let want, look;
     if (view === "gate") {
       const span = (race.n - 1) * LANE;
@@ -845,6 +853,16 @@ export class Scene {
     } else if (view === "headon") {
       want = { s: DISTANCE + 13, off: c.off + 1.2, y: 1.9 };
       look = { s: DISTANCE - 10, off: c.off, y: 1.3 };
+    } else if (view === "loop") {
+      // plano fijo en tres cuartos, desde el césped interior: el rizo entero
+      const mid = COURSE.loop.from + COURSE.loop.length / 2;
+      const far = Math.max(1, 1.35 / this.camera.aspect);
+      want = { s: mid + 34 * far, off: -38 * far, y: 13 };
+      look = { s: mid - 2, off: RAIL_OUT / 2, y: 11 };
+    } else if (view === "ring") {
+      // desde adelante, a ras de pista: vienen atravesando las llamas
+      want = { s: COURSE.ring.at + 27, off: RAIL_OUT / 2 - 3, y: 3.4 };
+      look = { s: COURSE.ring.at, off: RAIL_OUT / 2, y: 4.8 };
     } else if (view === "close" && star) {
       const lo = this.offsetOf(star.h.idx, t), lift = this.liftOf(star.h.idx, t);
       want = { s: star.x + 4.2, off: lo + 6.2, y: 1.75 + lift * 0.5 };
@@ -877,7 +895,7 @@ export class Scene {
       want = { s: c.s + 1.2, off: c.off + d, y };
       look = { s: c.s + 0.3, off: c.off, y: y - d * 0.118 };
     }
-    if (this.snap || view === "tv" || view === "gate" || view === "headon") {
+    if (this.snap || ["tv", "gate", "headon", "loop", "ring"].includes(view)) {
       Object.assign(this.cw, want); Object.assign(this.cl, look);
       this.snap = false;
     } else {
@@ -896,7 +914,17 @@ export class Scene {
 
   // Primera persona: los ojos del jinete, mirando entre las orejas. El torso se esconde; quedan las manos.
   rideAlong() {
-    const idx = this.pov && !this.podiumOn && this.showIdx == null ? this.pov.idx : null;
+    const riding = this.pov && !this.podiumOn && this.showIdx == null ? this.pov.idx : null;
+    // en el rizo la cámara sale de la montura y lo sigue de atrás, atornillada: se ve el mundo al revés
+    const looping = riding != null && this.stunts && warp(this.pov.s - 9 - NOSE).loop;
+    const idx = looping ? null : riding;
+    if (looping) {
+      const { root } = this.horses[riding];
+      root.updateMatrixWorld(true);
+      this.camera.position.copy(onPath(this.pov.s - 9 - NOSE - 8, this.pov.off, 4.6));
+      this.camera.up.set(0, 1, 0).applyQuaternion(root.quaternion);
+      this.camera.lookAt(root.localToWorld(new V3(1.5, 2, 0)));
+    }
     this.horses.forEach((H, i) => {
       const arms = H.arms.map((a) => a.sh);
       for (const part of H.upper.children) if (!arms.includes(part)) part.visible = i !== idx;
@@ -912,6 +940,17 @@ export class Scene {
     const eye = Math.max(2.5, top - ground + 0.3) + H.jockey.position.y;
     this.camera.position.copy(seat.localToWorld(new V3(-0.05, eye, 0)));
     this.camera.lookAt(this.camLook);
+  }
+
+  // planos propios de la pista loca: el rizo mientras haya gente, el aro al cruzarlo
+  setPiece(t) {
+    if (this.view === "pov") return null;
+    const { from, length } = COURSE.loop;
+    const running = this.race.horses.filter((h) => !(h.collapse && t > h.collapse.t)).map((h) => posAt(h, t) - NOSE).sort((a, b) => b - a);
+    const lead = running[0], pack = running[Math.floor(running.length * 0.7)];
+    if (lead > from - 16 && pack < from + length) return "loop";
+    const { at } = COURSE.ring;
+    return (this.view === "auto" || this.view === "tv") && lead > at - 16 && lead < at + 17 ? "ring" : null;
   }
 
   zoomLens(k) {
@@ -993,7 +1032,7 @@ export class Scene {
       const v = speedAt(h, t);
       this.phases[i] += (dt * v) / 6.8;
       const prev = this.lastPhase[i], cur = this.phases[i];
-      if (v > 6 && Math.floor(prev * 2) !== Math.floor(cur * 2) && this.particles.length < MAX_PARTICLES - 8) {
+      if (v > 6 && !(this.stunts && warp(posAt(h, t) - 2.4).y > 0.2) && Math.floor(prev * 2) !== Math.floor(cur * 2) && this.particles.length < MAX_PARTICLES - 8) {
         const sAt = posAt(h, t) - 2.4;
         const p = trackXZ(sAt, this.offsetOf(i, t));
         const f = railFrame(sAt);
@@ -1038,7 +1077,7 @@ export class Scene {
         const spot = this.podiumSpots[place];
         H.root.scale.setScalar(1);
         H.root.position.copy(new V3(spot.x - 0.2, spot.h, 0).applyMatrix4(this.podium.matrixWorld));
-        H.root.rotation.y = this.podium.rotation.y;
+        H.root.rotation.set(0, this.podium.rotation.y, 0);
         poseHorse(H, {
           phase: 0, run: 0, time: this.time, headDrop: 0.06 * Math.sin(this.time * 1.4 + place),
           celebrate: place === 0 ? smooth(0.3, 1.2, this.podiumT) : 0,
@@ -1050,6 +1089,7 @@ export class Scene {
         if (!H.root.visible) return;
         const P = this.showcase.position;
         H.root.position.set(P.x, 0.36, P.z);
+        H.root.rotation.set(0, 0, 0);
         H.root.rotation.y = this.showAngle - Math.PI / 2 + 0.72 - this.showT * 0.45; // de tres cuartos, mirando a cámara
         poseHorse(H, {
           phase: this.time * 0.9, run: 0.16, time: this.time, headDrop: 0.05 * Math.sin(this.time * 2),
@@ -1073,12 +1113,17 @@ export class Scene {
       const drive = pre || h.collapse ? 0 : smooth(DISTANCE - 230, DISTANCE - 90, x) * (1 - smooth(DISTANCE + 2, DISTANCE + 25, x));
       const sBody = x - NOSE;
       const off = pre ? laneOffset(h.lane) : this.offsetOf(i, t);
-      const p = trackXZ(sBody, off);
+      const stunt = this.stunts && !pre ? warp(sBody) : null;
+      const p = trackXZ(sBody + (stunt?.ds ?? 0), off + (stunt?.side ?? 0));
       const fx = !pre && this.antics ? this.antics.effect(i, t) : null;
       const hop = (WORLDS[this.world.def.key].bounce ?? 0) * run * Math.max(0, Math.sin(TAU * (this.phases[i] ?? 0)));
-      H.root.position.set(p.x, hop, p.z);
+      H.root.position.set(p.x, hop + (stunt?.y ?? 0), p.z);
+      H.root.rotation.order = "YZX"; // primero el rumbo, después la inclinación
+      H.root.rotation.x = 0;
+      H.root.rotation.z = 0;
       const yaw = pre ? 0 : Math.atan2(this.lanes.drift(i, t), Math.max(4, v)) * 0.9;
       H.root.rotation.y = headingAngle(sBody) - yaw;
+      if (stunt && (stunt.y > 0 || stunt.loop)) alignTo(H.root, sBody, off);
       poseHorse(H, { phase: this.phases[i] ?? 0, run, pitch, headDrop, slump, drive, time: this.time });
       H.root.scale.setScalar(fx?.scale ?? 1);
       if (fx) {
@@ -1142,6 +1187,7 @@ export class Scene {
     this.rideAlong();
     this.updateCrowd(this.time);
     this.updateFans(t, opts.mode === "pre");
+    if (this.stunts) this.course.update(this.time);
     this.fireworks.update(opts.photo ? 0 : dtReal);
     this.waveFlags(this.time);
     this.photoPlane.visible = !!opts.photo;
@@ -1230,7 +1276,8 @@ export class Scene {
       const x = opts.mode === "pre" ? 0 : posAt(h, t);
       const off = opts.mode === "pre" ? laneOffset(h.lane) : this.offsetOf(i, t);
       const lift = opts.mode === "pre" || !this.antics ? 0 : this.antics.effect(i, t).lift;
-      const s = this.project(world(x - NOSE + 0.35, off, 2.75 + lift));
+      const over = this.stunts && opts.mode !== "pre" ? this.horses[i].root.localToWorld(new V3(0.35, 2.75, 0)) : null;
+      const s = this.project(over ?? world(x - NOSE + 0.35, off, 2.75 + lift));
       if (!s) return;
       items.push({ h, ...s, dist: this.camera.position.distanceTo(this.horses[i].root.position) });
     });

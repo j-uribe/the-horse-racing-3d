@@ -149,6 +149,20 @@ for (const link of LINKS) {
   delete globalThis.window;
 }
 
+// pista loca: desvío continuo, nada en la partida ni en la llegada, y el enlace la recuerda
+{
+  const { warp } = await import("../js/obstacles.js");
+  let last = warp(0);
+  for (let s = 0; s <= 1100; s += 0.05) {
+    const now = warp(s);
+    if (["ds", "side", "y"].some((k) => Math.abs(now[k] - last[k]) > 0.25)) fail(`la pista loca salta en ${s.toFixed(1)} m`);
+    if ((s < 100 || s > 880) && (now.ds || now.side || now.y)) fail(`la pista loca toca la partida o la llegada (${s.toFixed(1)} m)`);
+    last = now;
+  }
+  const on = parseShare("?p=Ana|Beto&s=abc123&t=1").cfg.stunts, off = parseShare("?p=Ana|Beto&s=abc123").cfg.stunts;
+  if (on !== true || off !== false) fail("el enlace pierde la pista loca");
+}
+
 // libro de registros: sin duplicados, con tope y con la cuenta bien hecha
 {
   let records = [];

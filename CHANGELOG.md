@@ -560,5 +560,21 @@ ganador interrumpen. Y ya no lee los emojis («micrófono de estudio»).
 
 **Pruébalo:** activa **Relato por voz** bajo la pantalla y larga.
 
-**Commit:** `PENDING`
+**Commit:** `8c13613`
 
+
+## 36. 🎢 Pista loca
+
+La pista se vuelve un parque de diversiones: **vallas**, un **tirabuzón gigante**
+(los caballos pasan de cabeza) y un **aro en llamas** que atraviesan en fila. La
+cámara tiene planos propios para el rizo y el aro, y **Montado** sale de la
+montura para seguirte de atrás mientras el mundo da vueltas. Funciona en todos
+los mundos. Es solo imagen: el orden, los tiempos y la llegada son los mismos.
+
+![El tirabuzón](docs/changelog/36-pista-loca.jpg)
+
+![A través del aro de fuego](docs/changelog/36-aro-de-fuego.jpg)
+
+**Pruébalo:** marca **🎢 Pista loca** (o toca **🎲 Sorpréndeme**) y larga.
+
+**Commit:** `PENDING`
