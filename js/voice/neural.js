@@ -38,6 +38,9 @@ export class NeuralVoice {
 
   get ready() { return this.state === "ready"; }
 
+  /** ¿Este equipo no puede con ella? Entonces ni se ofrece. */
+  get unfit() { return !!unfit(); }
+
   set(state, message = "") {
     this.state = state;
     this.message = message;

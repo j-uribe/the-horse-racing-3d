@@ -28,6 +28,7 @@ import { NeuralVoice } from "./voice/neural.js";
 import { createSystemVoice } from "./voice/system.js";
 import { createVoicePanel } from "./voice/panel.js";
 import { createBooth } from "./booth/booth.js";
+import { harmless } from "./guard.js";
 import { Music } from "./music.js";
 import { smooth } from "./math.js";
 import { renderGazette } from "./gazette.js";
@@ -57,10 +58,10 @@ try {
   $("screen").appendChild(msg);
   throw err;
 }
-const sound = new Sound();
+const sound = harmless("el sonido", new Sound());
 scene.fireworks.onBurst = () => sound.firework();
-const music = new Music(sound);
-const recorder = new Recorder();
+const music = harmless("la música", new Music(sound));
+const recorder = harmless("el video", new Recorder());
 let recStarted = false, resultsShown = false;
 
 let race = null;
@@ -127,14 +128,16 @@ const narratorKey = () => (NARRATORS[$("narrator").value] ? $("narrator").value 
 const system = createSystemVoice();
 let voicePanel;
 const neural = new NeuralVoice(() => voicePanel?.update());
-const announcer = createAnnouncer({ sound, neural, system, show: showLine, cast: () => NARRATORS[narratorKey()] });
+// quien relata una carrera la termina; en el programa manda lo que esté elegido
+const onAirKey = () => (race?.narrator && (isBusy() || (mode === "podium" && !program)) ? race.narrator : narratorKey());
+const announcer = harmless("la voz", createAnnouncer({ sound, neural, system, show: showLine, cast: () => NARRATORS[onAirKey()] }));
 
 /** Un aviso de la transmisión, dicho por el relator. */
 function ticker(text, pri = 1, more = {}) {
   announcer.say({ text, pri, excite: pri >= 3 ? 2 : 0, ...more });
 }
 
-const booth = createBooth({ root: $("booth"), announcer, style: narratorKey, cast: () => NARRATORS[narratorKey()] });
+const booth = harmless("la cabina", createBooth({ root: $("booth"), announcer, style: onAirKey, cast: () => NARRATORS[onAirKey()] }));
 
 // en carrera la cabina va en una esquina; en el programa, junto al relator elegido
 function placeBooth() {
@@ -282,7 +285,7 @@ function takePostcard() {
 // Sala VAR: se sale del podio para recorrer la carrera y después se vuelve a él
 function openReview() {
   const podium = scene.podiumOrder, trophy = scene.trophy.visible;
-  if (recorder.recording) recorder.stop().then(() => { $("btn-video").disabled = false; });
+  if (recorder.recording) recorder.stop()?.then(() => { $("btn-video").disabled = false; });
   scene.stopPodium();
   mode = "review";
   $("results").hidden = true; $("btn-reopen").hidden = true;
@@ -337,7 +340,8 @@ function startRace(seed, cfg, round) {
   scene.reset(race);
   race.round = round?.number ?? 0;
   race.keep = round?.keep;
-  comm = new Commentator(race, worldOf(race), { mounts: resolveMounts(race), accessories: resolveAccessories(race) }, narratorKey(), memory(seed));
+  race.narrator = narratorKey();
+  comm = new Commentator(race, worldOf(race), { mounts: resolveMounts(race), accessories: resolveAccessories(race) }, race.narrator, memory(seed));
 
   modeT = 0; raceT = 0; timeScale = 1;
   winnerCalled = false; closeCalled = false; announced = false; lastDecided = false; lastAnnounced = false;
@@ -808,6 +812,8 @@ function showPhoto(label, sub) {
 }
 
 function frame(now) {
+  // se pide el siguiente antes que nada: un error en este cuadro no detiene la carrera
+  requestAnimationFrame(frame);
   const dtReal = Math.min(0.05, (now - last) / 1000);
   last = now;
   let dtRace = 0;
@@ -911,7 +917,7 @@ function frame(now) {
     }
   } else if (mode === "podium") {
     modeT += dtReal;
-    if (modeT > 3.2 && recorder.recording) recorder.stop().then(() => { $("btn-video").disabled = false; });
+    if (modeT > 3.2 && recorder.recording) recorder.stop()?.then(() => { $("btn-video").disabled = false; });
     if (modeT > 3.6 && !resultsShown) showPodiumResults();
     if (quoteIdx < quotes.length && modeT > 7 + quoteIdx * 5) ticker(quoteLine(quotes[quoteIdx++]), 2, { who: "side" });
   } else if (mode === "review") {
@@ -991,7 +997,6 @@ function frame(now) {
       }
     }
   }
-  requestAnimationFrame(frame);
 }
 
 // ---------------------------------------------------------------- arranque

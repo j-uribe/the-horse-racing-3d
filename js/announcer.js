@@ -91,6 +91,26 @@ export function createAnnouncer({ sound, neural, system, show, cast }) {
   function start(line) {
     clearTimeout(timer);
     const turn = (current = { line, pri: line.pri, ends: now() + reading(line.text), voice: "none" });
+    try {
+      perform(turn);
+    } catch (error) {
+      console.warn("Falló la voz; la frase queda escrita.", error);
+      silence(turn);
+    }
+  }
+
+  // sin voz: la frase queda en pantalla lo que toma leerla
+  function silence(turn) {
+    if (current !== turn) return;
+    clearTimeout(timer);
+    turn.voice = "none";
+    turn.stop = null;
+    show(turn.line, spoken(turn.line.text));
+    mute(turn, reading(turn.line.text));
+  }
+
+  function perform(turn) {
+    const { line } = turn;
     const announce = () => show(line, spoken(line.text));
     if (line.mute || (!enabled && !line.force)) { announce(); return mute(turn, reading(line.text)); }
     const how = delivery(line);
@@ -110,7 +130,7 @@ export function createAnnouncer({ sound, neural, system, show, cast }) {
         announce();
         if (done) play(turn, done, how);
         else mute(turn, reading(line.text));
-      });
+      }).catch(() => silence(turn));
       return;
     }
     announce();
@@ -136,6 +156,8 @@ export function createAnnouncer({ sound, neural, system, show, cast }) {
      */
     say(line) {
       stamp(line);
+      // una frase que nunca avisó su final (audio suspendido) no tapa a las demás
+      if (current && now() > current.ends + 4) cut();
       if (line.now) cut();
       if (!current) { waiting = null; return start(line); }
       // solo algo mayor corta lo que se está diciendo
