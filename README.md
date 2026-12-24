@@ -67,7 +67,9 @@ Sin frameworks y sin compilar: HTML, CSS y JavaScript (módulos ES). La escena 3
 
 ## La voz
 
-Al encender **Relato por voz** el juego descarga una sola vez la voz neuronal [Supertonic 2](https://huggingface.co/Supertone/supertonic-2) y la ejecuta **en el equipo de quien juega**, en un worker: los nombres no salen del navegador. Largar no espera la descarga: se puede cancelar, sigue donde quedó (también al recargar) y mientras tanto habla la mejor voz en español del sistema. También se usa la del sistema si el equipo no puede (iPhone/iPad, menos de 4 GB de memoria o síntesis demasiado lenta).
+**Relato por voz** usa de entrada la mejor voz en español del sistema. La voz neuronal [Supertonic 2](https://huggingface.co/Supertone/supertonic-2) es opcional: se baja solo con su botón, que dice cuánto pesa, y nunca sola (tampoco con datos móviles o ahorro de datos, donde además lo avisa). Se ejecuta **en el equipo de quien juega**, en un worker: los nombres no salen del navegador. Largar no espera la descarga; se puede cancelar y después sigue donde quedó. Una vez guardada, se carga sola desde el equipo. No se ofrece en iPhone/iPad ni con menos de 4 GB de memoria, y se descarta si sintetiza demasiado lento.
+
+Si la voz, la cabina, el sonido o el video fallan, la carrera sigue y queda un aviso en la consola.
 
 - **Descarga:** unos 289 MB con WebGPU (unos 278 MB sin WebGPU), guardados en la caché del navegador. Desde caché, la voz queda lista en 1,2 s.
 - **Consumo:** como máximo 2 hilos de CPU.
@@ -142,6 +144,7 @@ js/
   postcard.js    el marco de las postales
   looks.js       estilos de imagen de la transmisión
   narrators/     un archivo por dupla: nombres, voces y guion
+  guard.js       que una falla de la voz, la cabina o el audio no frene la carrera
   announcer.js   decide qué se dice y cuándo (prioridades, cortes, silencios)
   voice/         voz neuronal (descarga, worker, inferencia), voz del sistema y panel
   booth/         la cabina y sus diez personajes

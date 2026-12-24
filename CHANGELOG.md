@@ -745,9 +745,9 @@ mecánicas, mundos ni eventos nuevos.
 
 ## 47. 🎙️ El narrador, de nuevo
 
-- **Voz neuronal en tu equipo** (Supertonic 2): se descarga una sola vez al
-  encender la voz, se puede cancelar y sigue donde quedó; largar no la espera.
-  Ningún nombre sale del navegador. Cómo se eligió y sus licencias están en el
+- **Voz neuronal en tu equipo** (Supertonic 2), opcional: se baja una sola vez
+  con un botón que dice cuánto pesa, nunca sola; se puede cancelar y sigue donde
+  quedó; largar no la espera. Ningún nombre sale del navegador. Cómo se eligió y sus licencias están en el
   [README](README.md#la-voz).
 - **Cinco duplas** con voces distintas: un relator y un comentarista que le
   responde, cada uno con guion propio.
@@ -756,6 +756,8 @@ mecánicas, mundos ni eventos nuevos.
   importante y deja silencios. La música y el ambiente bajan mientras habla.
 - **La cabina:** el personaje en la misma geometría facetada del juego, con la
   boca según el audio. También sale en el video descargado. Se puede ocultar.
+- **La carrera no depende de nada de esto:** si la voz, la cabina, el audio o el
+  video fallan, se llega igual al podio.
 
 | Elegir relator | En carrera |
 | --- | --- |
