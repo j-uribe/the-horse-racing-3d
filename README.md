@@ -11,6 +11,7 @@ La carrera se transmite en 3D:
 - **Podio** con los tres primeros, el ganador celebrando y papel picado.
 - **Pantalla gigante** con las posiciones en vivo, **fuegos artificiales** y ovación en la llegada.
 - **Público animado** que se levanta y salta en la recta final.
+- **Hinchada** con nombre propio: lienzos en la tribuna y vallas en la recta con cada participante; el del puntero salta más y el de quien abandona se desinfla.
 - **Hora del día**: tarde, atardecer, noche con focos o al azar (el azar sale de la semilla, así que un enlace compartido se ve igual).
 - **Música** propia de cada mundo, clarín de largada y la voz de cada montura, todo sintetizado (las melodías ajenas, *Obertura de Guillermo Tell* y *Jingle Bells*, son de dominio público).
 - **Fotofinish** hecha como la real (rendija sobre el disco), en pantalla cuando la llegada es estrecha y descargable desde el resultado.
@@ -63,6 +64,7 @@ styles.css
 js/
   app.js         interfaz, bucle principal, resultados y enlaces
   championship.js puntos y tabla del Gran Premio
+  fans.js        lienzos y vallas de la hinchada
   glow.js        resplandor de luces y neón (se apaga solo si el equipo no da abasto)
   race.js        sorteo del orden y coreografía de la carrera (determinista por semilla)
   rng.js         generador con semilla y barajado uniforme

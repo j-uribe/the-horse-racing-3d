@@ -270,4 +270,16 @@ consola y con el consumo estable.
 
 **Pruébalo:** con **🏆 Gran Premio** marcado, toca **Ver repetición** al terminar.
 
+**Commit:** `0d85622`
+
+## 16. Tu propia hinchada
+
+**Qué se ve:** cada participante tiene barra: lienzos en la tribuna y vallas en la
+recta final que dicen **¡DALE, ANA!** o **¡AGUANTE CONSTANZA!** con sus colores.
+La del puntero crece y salta; si alguien abandona, su lienzo se cae.
+
+![La hinchada en la recta final](docs/changelog/16-hinchada.jpg)
+
+**Pruébalo:** escribe los nombres, toca **Largar** y mira la recta final.
+
 **Commit:** `PENDING`

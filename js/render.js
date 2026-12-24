@@ -2,6 +2,7 @@
 // 2D original: reset(race), updateCamera(...), updateParticles(...), draw(t, opts), resize().
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { Glow } from "./glow.js";
+import { Fans } from "./fans.js";
 import { buildHorse, poseHorse, disposeHorse, NOSE } from "./horse3d.js";
 import { DISTANCE, posAt, speedAt } from "./race.js";
 import { R, LOOP, CENTER, LANE, laneOffset, RAIL_OUT, railFrame, trackXZ, headingAngle } from "./track.js";
@@ -307,8 +308,20 @@ export class Scene {
     g.add(bodies, heads);
     this.waveFlags = buildFlags(g, { from: -len / 2 + 6, to: len / 2 - 6, y: 13.5, z: z0 + 1 });
     this.crowd = { people, bodies, heads, z0, lastE: 1 };
+    const finish = DISTANCE - (STAND_S0 + STAND_S1) / 2;
+    this.fans = new Fans(g, { from: finish - 125, to: finish + 22, z0 });
     this.scene.add(g);
     this.updateCrowd(0);
+  }
+
+  // qué lienzo se entusiasma: el de quien está en la tarima, o el del puntero
+  updateFans(t, pre) {
+    const horses = this.race.horses;
+    const out = (h) => h.collapse && t > h.collapse.t;
+    let star = this.showIdx;
+    if (star == null && this.podiumOn) star = this.podiumOrder[0];
+    if (star == null && !pre) star = horses.filter((h) => !out(h)).reduce((a, b) => (posAt(b, t) > posAt(a, t) ? b : a), horses[0]).idx;
+    this.fans.update(this.time, this.excitement, (i) => (!pre && out(horses[i]) ? 0 : i === star ? 2 : 1));
   }
 
   updateCrowd(time) {
@@ -644,6 +657,7 @@ export class Scene {
     });
     this.lanes = planLanes(race);
     if (race.cfg?.antics) this.antics = new Antics(this.scene, race, this.horses, (i, t) => this.offsetOf(i, t));
+    this.fans.setRace(race.horses);
     this.buildGate(race.n);
     this.gateK = 0;
     this.setEnvironment(resolveHour(race), !!race.rain, world);
@@ -1012,6 +1026,7 @@ export class Scene {
     }
 
     this.updateCrowd(this.time);
+    this.updateFans(t, opts.mode === "pre");
     this.fireworks.update(opts.photo ? 0 : dtReal);
     this.waveFlags(this.time);
     this.photoPlane.visible = !!opts.photo;
