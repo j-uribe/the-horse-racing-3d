@@ -6,6 +6,7 @@ La carrera se transmite en 3D:
 
 - **Óvalo completo**: largada en la recta opuesta, curva y recta final frente a la tribuna, con laguna en el césped interior y cordillera alrededor.
 - **Caballos y jinetes 3D** armados por código (sin modelos externos). Se cierran hacia la baranda y abren por fuera para adelantar; es solo escenificación, el orden de llegada sigue siendo el sorteado.
+- **Modo cine** (botón ⛶ o tecla F): la carrera ocupa toda la ventana y, si el navegador lo permite, toda la pantalla. Escape para salir.
 - **Cámaras** Director (automática), Transmisión, Cerca, Aérea y Jinete (teclas 1 a 5); tocar un nombre de la tabla hace que lo sigan.
 - **Repetición de la llegada** vista de frente y en cámara lenta (opcional).
 - **Podio** con los tres primeros, el ganador celebrando y papel picado.

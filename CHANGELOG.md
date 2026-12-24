@@ -296,4 +296,16 @@ para mandar al grupo.
 
 **Pruébalo:** termina una carrera y toca **📰 El diario**.
 
+**Commit:** `b998db0`
+
+## 18. Modo cine
+
+**Qué se puede hacer:** llenar toda la pantalla con la transmisión, para
+proyectar el sorteo a un grupo o verlo grande en el celular.
+
+![Modo cine](docs/changelog/18-cine.jpg)
+
+**Pruébalo:** toca **⛶** (abajo a la derecha de la pantalla) o la tecla **F**.
+Se sale con **Escape**.
+
 **Commit:** `PENDING`

@@ -296,6 +296,13 @@ select option { color: #111; }
   background: rgba(10,25,18,0.78); color: var(--ivory); border: 1px solid rgba(201,165,75,0.6); border-radius: 999px;
 }
 .screen.presenting { cursor: pointer; }
+/* modo cine: la carrera ocupa toda la ventana */
+.btn-cinema {
+  position: absolute; right: 8px; bottom: 9px; z-index: 6; width: 34px; height: 34px; border-radius: 8px; font-size: 18px; line-height: 1;
+  background: rgba(10,25,18,0.8); color: var(--ivory); border: 1px solid rgba(201,165,75,0.6);
+}
+.ticker { padding-right: 46px; }
+.screen.cinema { position: fixed; inset: 0; z-index: 7; aspect-ratio: auto; border-radius: 0; height: 100dvh; }
 .screen.presenting .btn-skip { display: block; }
 .screen.presenting .board, .screen.presenting .badge { display: none; }
 .intro-card {

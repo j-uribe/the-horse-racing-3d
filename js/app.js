@@ -870,7 +870,21 @@ function init() {
     if (!voice.ok && e.target.checked) toast("Tu navegador no tiene voz sintetizada.");
     if (!e.target.checked) voice.stop();
   });
+  // modo cine: toda la ventana y, si el navegador deja, pantalla completa
+  const setCinema = (on) => {
+    $("screen").classList.toggle("cinema", on);
+    $("btn-cinema").setAttribute("aria-pressed", String(on));
+    document.body.style.overflow = on ? "hidden" : "";
+    if (on) document.documentElement.requestFullscreen?.().catch(() => {});
+    else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  };
+  const inCinema = () => $("screen").classList.contains("cinema");
+  $("btn-cinema").addEventListener("click", (e) => { e.stopPropagation(); setCinema(!inCinema()); });
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && inCinema()) setCinema(false); });
+
   document.addEventListener("keydown", (e) => {
+    if (e.code === "Escape" && inCinema()) return setCinema(false);
+    if (e.code === "KeyF" && !e.target.closest("input, textarea, select")) return setCinema(!inCinema());
     if (e.target !== document.body) return;
     if (e.code === "Space") { e.preventDefault(); onStart(); }
     const views = { Digit1: "auto", Digit2: "tv", Digit3: "close", Digit4: "back", Digit5: "jockey" };
