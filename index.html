@@ -1,21 +1,70 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-world="classic">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e2119" />
   <title>The Horse Racing</title>
   <meta name="description" content="Sortea turnos y órdenes con una carrera de caballos. Cada orden posible tiene la misma probabilidad." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%230e2a1f'/><circle cx='50' cy='50' r='30' fill='%23c9a54b'/><circle cx='50' cy='50' r='16' fill='%230e2a1f'/></svg>" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="styles.css" />
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
 </head>
 <body>
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-horse" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4.5 22 6 15.5 4 11.5 7 5 8 1.5 11.5 4.5 16 6 21.5 13.5 20 17 16.5 16.5 12.5 13.5 12 15.5 15.5 22ZM12.5 8 14 10 15.5 8.8Z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M3 2h2.4v20H3zM6.5 3H11v4.3H6.5zM15.5 3H20v4.3h-4.5zM11 7.3h4.5v4.4H11zM6.5 11.7H11V16H6.5zM15.5 11.7H20V16h-4.5z"/><path opacity=".35" d="M11 3h4.5v4.3H11zM6.5 7.3H11v4.4H6.5zM15.5 7.3H20v4.4h-4.5zM11 11.7h4.5V16H11z"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 3h14v14l-4 4H3V7ZM6.5 9v3h3V9Zm7 7v3h3v-3Zm-3.5-3.500v3h3v-3Z"/><path opacity=".35" d="M17 7l4-4v14l-4 4Z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zM15.5 8.5l1.6-1.4 3 4.9-3 4.900-1.600-1.400 2-3.500z"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M8 5l13-3v14l-3 2.500-3.500-1.500v-3l3.500-1.500 1 .400V7L10 9v10l-3 2.500L3.500 20v-3L7 15.500l1 .400z"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 12 8 5h14v14H8ZM8 10.500 6.500 12 8 13.500 9.500 12Z"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M9 3l1.500-1.500h3L15 3v9l-1.500 1.500h-3L9 12zM5 10h2v2.500l3 3h4l3-3V10h2v3.500L15 17.500h-2V20h4v2.500H7V20h4v-2.500H9L5 13.500z"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 4h20v13l-3 3H2ZM4.500 6.500v11L10 11l3.500 4 2.500-2.500 3.500 3.500V6.500Zm11 1.500 2 2-2 2-2-2Z"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 3h7v3H6v4H3zM14 3h7v7h-3V6h-4zM3 14h3v4h4v3H3zM18 14h3v7h-7v-3h4z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 3.500 12 9.500l6-6L20.500 6l-6 6 6 6-2.500 2.500-6-6-6 6L3.500 18l6-6-6-6z"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 5h10V3h4v2h4v3h-4v2h-4V8H3zM3 16h3v-2h4v2h11v3H10v2H6v-2H3z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 4l3-2h13v17l-3 3H4ZM8 6v2.500h8V6Zm0 5v2.500h6V11Z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 7h5l2-3h6l2 3h5v11l-2 2H4l-2-2ZM12 9l-4 2.500v4l4 2.500 4-2.500v-4Z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1.500 22.500 12 12 22.500 1.500 12ZM12 6l-6 6 6 6 6-6Zm0 3.500L14.500 12 12 14.500 9.500 12Z"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 2h12v2h4v5l-4 3-3 3-1.500 1v3h3l2 3H5.500l2-3h3v-3L9 15l-3-3-4-3V4h4zm-2 4v2l2 1.500V6zm14 0v3.500L20 8V6z"/></symbol>
+    <symbol id="i-skull" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 2h10l4 5v7l-3 2v5h-3v-3h-2v3h-2v-3H9v3H6v-5l-3-2V7ZM6.500 9v3l2 1 2.500-2V9Zm6.500 0v2l2.500 2 2-1V9Z"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8 2h8l5 5v7l-4 4h5v3H2v-3h5l-4-4V7ZM9 5 6 8v5l3 3h6l3-3V8l-3-3Z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 1.500 4 13.500h6L8.500 22.500 20 9.500h-7z"/></symbol>
+    <symbol id="i-cam-auto" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 9h18v10l-2 2H5l-2-2ZM10 12v6l5-3Z"/><path d="M3 4.500 20 2l.500 3L3.500 8.500z"/></symbol>
+    <symbol id="i-cam-tv" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 6h20v12l-2 2H2ZM4.500 8.500v9h15v-9Z"/><path d="M7 1.500 12 5l5-3.500 1 1.500-4 3h-4L6 3zM7 21h10v1.500H7z"/></symbol>
+    <symbol id="i-cam-close" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 2h7l5 5v6l-2 3 5 4.500-2 2.500-5.500-5-2 1H7l-5-5V7ZM8 5 5 8v4l3 3h5l3-3V8l-3-3Z"/></symbol>
+    <symbol id="i-cam-air" viewBox="0 0 24 24"><path d="M12 2l3 7 7 4v3l-7-2-1 4 3 2v2l-5-1-5 1v-2l3-2-1-4-7 2v-3l7-4z"/></symbol>
+    <symbol id="i-cam-jockey" viewBox="0 0 24 24"><path d="M4 14l1-6 4-4h6l4 4 1 6h2.500v3H14l-2-2-2 2H4zM9 6.500 7 9v4h3z"/></symbol>
+    <symbol id="i-cam-pov" viewBox="0 0 24 24"><path d="M4 2l5 8 1 4-4-1zM20 2l-5 8-1 4 4-1zM10 9h4l1 13H9z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M11 4v5h10v6H11v5l-9-8z"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="M13 4v5H3v6h10v5l9-8z"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="M3 4l9 8-9 8zM12 4l9 8-9 8z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8 2h13v14l-2 2H8ZM10.500 4.500v11h8v-11Z"/><path d="M3 7h3v13h10v2H3z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M13 2l9 8-9 8v-5H9l-5 8H2v-6l5-6 6-1z"/></symbol>
+    <symbol id="i-strip" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 5h20v14H2ZM4 7v2h2V7Zm0 8v2h2v-2Zm14-8v2h2V7Zm0 8v2h2v-2ZM8 7v10h8V7Z"/><path d="M11.200 7h1.600v10h-1.600z"/></symbol>
+    <symbol id="i-news" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 4h17v4h3v10l-2 2H4l-2-2ZM5 7v4h11V7Zm0 6.500v2h4.500v-2Zm6.500 0v2H16v-2Z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M10 2h4v9h4.500L12 18l-6.500-7H10zM3 18h3v2h12v-2h3v4H3z"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M12 3l7 3 3 7-3 6-7 3-7-3-2-5h3.500l1.500 3 4 2 4-2 2-4-2-4-4-2-3 1 2 3H2V3l3 2.500L8 4z"/></symbol>
+    <symbol id="i-var" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 4h20v14l-2 2H2ZM4.500 6.500v11h15v-11ZM10 8.500l6 3.500-6 3.500Z"/></symbol>
+    <symbol id="i-clap" viewBox="0 0 24 24"><path d="M9 7l3-3 2 2-2 3 4-4 2.500 1.500L15 12l4-3 1.500 2.500-6 9-5 2-5-4v-6L7 8l2 1zM3 2l3 3-1.500 1.500L2 3.500zM10 1h2v4h-2z"/></symbol>
+    <symbol id="i-party" viewBox="0 0 24 24"><path d="M3 22 8 9l8 8zM14 2h3v4h-3zM19 9h4v3h-4zM17 7l3-3.500 2 2L19 9zM11 6l2 1-1 4-2-2z"/></symbol>
+    <symbol id="i-carrot" viewBox="0 0 24 24"><path d="M14 6l5 5-4 4-11 7-2-2 7-11zM14 5l1-4 3 1-1.500 3.500L20 3l2 3-4 2 4 1-1 3-4-1z"/></symbol>
+    <symbol id="i-tomato" viewBox="0 0 24 24"><path d="M9 5l3 1.500L15 5l5 3 2 6-3 6-7 2-7-2-3-6 2-6zM11 1h2.500l.5 3 4-1-3 3.500-3-1-3 1L6 3l4.500 1z"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M15 3l3-1 4 4-1 3-11 11-7 2 2-7zM6 16l-1 3 3-1z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M2 12.500 5.500 9l4 4 9-9L22 7.500 9.500 20z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M5 8h3l4 4 4-4h3v3l-7 7-7-7z"/></symbol>
+    <symbol id="i-ribbon" viewBox="0 0 24 24"><path d="M5 2h14v14l-7 6-7-6z"/></symbol>
+  </svg>
+
   <header class="masthead">
-    <div class="crest" aria-hidden="true"><span></span></div>
-    <div>
-      <p class="kicker">Hipódromo · Reunión de hoy</p>
-      <h1>The Horse Racing <span class="three-d">3D</span></h1>
-    </div>
+    <h1 class="brand"><span class="brand-mark"><svg class="i" aria-hidden="true"><use href="#i-horse"/></svg></span>The Horse Racing <span class="three-d">3D</span></h1>
+    <nav class="masthead-tools" aria-label="Herramientas">
+      <button type="button" class="btn" data-dialog="history-dialog"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Registros</span></button>
+      <button type="button" class="btn" data-dialog="settings-dialog"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Ajustes</span></button>
+    </nav>
   </header>
 
   <main class="layout">
@@ -32,31 +81,31 @@
 
         <div class="ticker" id="ticker" aria-live="polite">
           <span class="ticker-label">EN VIVO</span>
-          <span class="ticker-text" id="ticker-text">Inscribe a los participantes y presiona Largar.</span>
+          <span class="ticker-text" id="ticker-text">Inscribe a los participantes y larga.</span>
         </div>
 
         <div class="review-bar" id="review-bar" hidden>
           <p class="review-hint">Arrastra para girar · rueda o pellizco para acercar</p>
-          <button type="button" id="review-play" aria-label="Pausar">⏸</button>
+          <button type="button" class="btn icon" id="review-play" aria-label="Pausar"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></button>
           <input type="range" id="review-time" min="0" max="1000" value="0" aria-label="Momento de la carrera" />
           <output id="review-clock">0.0 s</output>
           <select id="review-speed" aria-label="Velocidad"><option value="0.15">×0,15</option><option value="0.5" selected>×0,5</option><option value="1">×1</option></select>
           <select id="review-follow" aria-label="Seguir a"></select>
-          <button type="button" id="review-shot" title="Sacar postal (tecla P)">📷 Postal</button>
-          <button type="button" id="review-exit">Volver</button>
+          <button type="button" class="btn" id="review-shot" title="Sacar postal (tecla P)"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg><span>Postal</span></button>
+          <button type="button" class="btn primary" id="review-exit"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>Volver</span></button>
         </div>
 
         <div class="stands-layer" id="stands-layer" aria-hidden="true"></div>
         <div class="stands" id="stands" role="group" aria-label="La tribuna"></div>
-        <button type="button" class="btn-cinema" id="btn-cinema" aria-pressed="false" aria-label="Modo cine (tecla F)" title="Modo cine (F)">⛶</button>
+        <button type="button" class="btn icon btn-cinema" id="btn-cinema" aria-pressed="false" aria-label="Modo cine (tecla F)" title="Modo cine (F)"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg></button>
 
         <div class="replay-label" id="replay-label" hidden>
-          <span>REPETICIÓN</span>
+          <span>Repetición</span>
           <small>Lucha por el último lugar</small>
         </div>
 
         <div class="photo-label" id="photo-label" hidden>
-          <span>FOTOGRAFÍA</span>
+          <span>Fotografía</span>
           <small>Revisando la llegada…</small>
         </div>
 
@@ -64,193 +113,205 @@
 
         <div class="intro-card" id="intro-card" hidden></div>
         <div class="duel" id="duel" hidden aria-hidden="true"></div>
-        <button type="button" class="btn-skip" id="btn-skip">Saltar presentación ▸▸</button>
+        <button type="button" class="btn btn-skip" id="btn-skip"><span>Saltar presentación</span><svg class="i" aria-hidden="true"><use href="#i-skip"/></svg></button>
 
-        <button type="button" class="btn-gold btn-reopen" id="btn-reopen" hidden>Ver resultados</button>
+        <button type="button" class="btn primary btn-reopen" id="btn-reopen" hidden><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span>Ver resultados</span></button>
 
         <div class="idle" id="idle">
-          <button class="btn-gold big" id="btn-start-overlay">Largar</button>
           <p id="idle-note">Cada orden posible tiene la misma probabilidad.</p>
-          <button type="button" class="btn-surprise" id="btn-surprise" title="Mundo, monturas, hora y relator al azar">🎲 Sorpréndeme</button>
+          <div class="idle-actions">
+            <button type="button" class="btn-surprise btn" id="btn-surprise" title="Mundo, monturas, hora y relator al azar"><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg><span>Sorpréndeme</span></button>
+            <button type="button" class="btn-start" id="btn-start"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg><span id="start-label">Largar</span></button>
+          </div>
         </div>
 
         <div class="results" id="results" hidden>
           <div class="results-card">
-            <button type="button" class="results-close" id="btn-close" aria-label="Ocultar resultados">✕</button>
-            <p class="kicker">Resultado oficial</p>
-            <h2 id="results-title">The Horse Racing</h2>
-            <p class="stake-line" id="stake-line" hidden></p>
-            <ol class="results-list" id="results-list"></ol>
-            <div class="cup-table" id="cup-table" hidden></div>
-            <details class="interviews"><summary>🎙️ Zona mixta</summary><ul id="interviews-list"></ul></details>
-            <div class="results-actions">
-              <button class="btn-gold" id="btn-copy">Copiar orden</button>
-              <button class="btn-ghost" id="btn-share">Compartir carrera</button>
-              <button class="btn-ghost" id="btn-strip">📸 Fotofinish</button>
-              <button class="btn-ghost" id="btn-paper">📰 El diario</button>
-              <button class="btn-ghost" id="btn-video" disabled>Descargar video</button>
-              <button class="btn-ghost" id="btn-replay">Ver repetición</button>
-              <button class="btn-ghost" id="btn-review">🎥 Sala VAR</button>
-              <button class="btn-ghost" id="btn-new">Nueva carrera</button>
+            <header class="results-head">
+              <div>
+                <p class="kicker">Resultado oficial</p>
+                <h2 id="results-title">The Horse Racing</h2>
+              </div>
+              <button type="button" class="btn icon results-close" id="btn-close" aria-label="Ocultar resultados"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+            </header>
+            <div class="results-body">
+              <p class="stake-line" id="stake-line" hidden></p>
+              <ol class="results-list" id="results-list"></ol>
+              <div class="cup-table" id="cup-table" hidden></div>
+              <details class="interviews"><summary><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Zona mixta</span></summary><ul id="interviews-list"></ul></details>
+              <p class="seed" id="seed-line"></p>
             </div>
-            <p class="seed" id="seed-line"></p>
+            <div class="results-actions">
+              <button type="button" class="btn primary wide" id="btn-new"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg><span>Nueva carrera</span></button>
+              <button type="button" class="btn" id="btn-copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copiar orden</span></button>
+              <button type="button" class="btn" id="btn-share"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg><span>Compartir carrera</span></button>
+              <button type="button" class="btn" id="btn-replay"><svg class="i" aria-hidden="true"><use href="#i-replay"/></svg><span>Ver repetición</span></button>
+              <button type="button" class="btn" id="btn-review"><svg class="i" aria-hidden="true"><use href="#i-var"/></svg><span>Sala VAR</span></button>
+              <button type="button" class="btn" id="btn-strip"><svg class="i" aria-hidden="true"><use href="#i-strip"/></svg><span>Fotofinish</span></button>
+              <button type="button" class="btn" id="btn-paper"><svg class="i" aria-hidden="true"><use href="#i-news"/></svg><span>El diario</span></button>
+              <button type="button" class="btn" id="btn-video" disabled><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Descargar video</span></button>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="stage-bar">
-        <button class="btn-gold" id="btn-start">Largar</button>
-        <div class="seg" id="views" role="group" aria-label="Cámara">
-          <button type="button" data-view="auto" aria-pressed="true">Director</button>
-          <button type="button" data-view="tv" aria-pressed="false">Transmisión</button>
-          <button type="button" data-view="close" aria-pressed="false">Cerca</button>
-          <button type="button" data-view="back" aria-pressed="false">Aérea</button>
-          <button type="button" data-view="jockey" aria-pressed="false">Jinete</button>
-          <button type="button" data-view="pov" aria-pressed="false">Montado</button>
+        <div class="views" id="views" role="group" aria-label="Cámara">
+          <button type="button" data-view="auto" aria-pressed="true" title="Director (1)"><svg class="i" aria-hidden="true"><use href="#i-cam-auto"/></svg><span>Director</span></button>
+          <button type="button" data-view="tv" aria-pressed="false" title="Transmisión (2)"><svg class="i" aria-hidden="true"><use href="#i-cam-tv"/></svg><span>Transmisión</span></button>
+          <button type="button" data-view="close" aria-pressed="false" title="Cerca (3)"><svg class="i" aria-hidden="true"><use href="#i-cam-close"/></svg><span>Cerca</span></button>
+          <button type="button" data-view="back" aria-pressed="false" title="Aérea (4)"><svg class="i" aria-hidden="true"><use href="#i-cam-air"/></svg><span>Aérea</span></button>
+          <button type="button" data-view="jockey" aria-pressed="false" title="Jinete (5)"><svg class="i" aria-hidden="true"><use href="#i-cam-jockey"/></svg><span>Jinete</span></button>
+          <button type="button" data-view="pov" aria-pressed="false" title="Montado (6)"><svg class="i" aria-hidden="true"><use href="#i-cam-pov"/></svg><span>Montado</span></button>
         </div>
-        <details class="settings">
-          <summary title="Nombres, sonido, relator e imagen">⚙️ Ajustes</summary>
-          <div class="toggles">
-          <label class="switch"><input type="checkbox" id="opt-labels" checked /> <span>Nombres</span></label>
-          <label class="switch"><input type="checkbox" id="opt-sound" checked /> <span>Sonido</span></label>
-          <label class="switch"><input type="checkbox" id="opt-music" checked /> <span>Música</span></label>
-          <label class="switch"><input type="checkbox" id="opt-voice" /> <span>Relato por voz</span></label>
-          <label class="narrator">Relator <select id="narrator"></select></label>
-            <label class="narrator">Imagen <select id="look"></select></label>
+        <div class="bar-toggles" role="group" aria-label="Imagen y sonido">
+          <label class="toggle" title="Nombres sobre los caballos"><input type="checkbox" id="opt-labels" checked /><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg><span>Nombres</span></label>
+          <label class="toggle" title="Sonido"><input type="checkbox" id="opt-sound" checked /><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg><span>Sonido</span></label>
+          <label class="toggle" title="Música"><input type="checkbox" id="opt-music" checked /><svg class="i" aria-hidden="true"><use href="#i-music"/></svg><span>Música</span></label>
+          <label class="toggle" title="Relato por voz"><input type="checkbox" id="opt-voice-bar" /><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Voz</span></label>
+          <button type="button" class="btn icon" popovertarget="look-menu" id="btn-look" aria-label="Estilo de imagen" title="Estilo de imagen"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></button>
+          <div class="look-menu" id="look-menu" popover>
+            <p>Estilo de imagen</p>
+            <select id="look" aria-label="Estilo de imagen"></select>
           </div>
-        </details>
+        </div>
+        <button type="button" class="btn" id="btn-program" hidden><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>Volver al programa</span></button>
       </div>
     </section>
 
-    <aside class="panel" id="panel">
-      <section>
-        <h2>Inscripción</h2>
-        <label for="names" class="lbl">Participantes <small>(uno por línea, de 2 a 12)</small></label>
-        <textarea id="names" rows="8" spellcheck="false"></textarea>
-        <p class="hint" id="names-count"></p>
-        <details class="faces">
-          <summary>📷 Ponerles foto <small>(opcional)</small></summary>
-          <ul id="faces-list"></ul>
-          <p class="hint">Las fotos se quedan en este navegador: no se suben ni van en el enlace.</p>
-        </details>
-        <details class="faces stake" id="stake">
-          <summary>🎯 ¿Qué está en juego? <small>(opcional)</small></summary>
-          <input type="text" id="stake-text" maxlength="40" placeholder="paga el café" aria-label="Qué está en juego" />
-          <select id="stake-who" aria-label="A quién le toca">
-            <option value="winner">Le toca al ganador</option>
-            <option value="last">Le toca al último</option>
-          </select>
-        </details>
-      </section>
+    <aside class="entries" id="entries" aria-labelledby="entries-title">
+      <header class="section-head">
+        <h2 id="entries-title"><label for="names">Participantes</label></h2>
+        <p id="names-count" aria-live="polite"></p>
+      </header>
+      <div class="lineup">
+        <ol class="cloths" id="cloths" aria-hidden="true"></ol>
+        <textarea id="names" rows="12" spellcheck="false" autocomplete="off" wrap="off" placeholder="Un nombre por línea, o pega la lista" aria-describedby="names-help"></textarea>
+      </div>
+      <p class="hint" id="names-help">Uno por línea, de 2 a 12. También puedes pegar una lista.</p>
+      <div class="entry-extras">
+        <button type="button" class="btn" data-dialog="faces-dialog"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg><span>Ponerles foto</span></button>
+        <button type="button" class="btn" data-dialog="stake-dialog" id="btn-stake"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg><span id="stake-summary">¿Qué está en juego?</span></button>
+      </div>
+      <p class="fair">El orden se sortea al largar con el generador criptográfico del navegador: <strong>cada orden posible tiene la misma probabilidad</strong>. Lo que pasa en la pista lo escenifica, no lo cambia.</p>
+    </aside>
 
-      <section>
+    <section class="deck" id="deck" aria-label="Programa de la carrera">
+      <div class="deck-worlds">
         <h2>Mundo</h2>
         <div class="worlds" id="worlds" role="group" aria-label="Mundo"></div>
-      </section>
-
-      <section>
+      </div>
+      <div class="deck-mounts">
         <h2>Monturas</h2>
-        <div class="worlds" id="stables" role="group" aria-label="Monturas"></div>
-        <div class="mount-list" id="mount-list" hidden></div>
-      </section>
-
-      <section>
+        <div class="stables" id="stables" role="group" aria-label="Monturas"></div>
+      </div>
+      <div class="deck-narrator">
+        <h2>Relator</h2>
+        <label class="switch"><input type="checkbox" id="opt-voice" role="switch" /><span>Relato por voz</span></label>
+        <select id="narrator" aria-label="Estilo del relator"></select>
+      </div>
+      <div class="deck-show">
         <h2>Espectáculo</h2>
-        <label class="antics stunts"><input type="checkbox" id="opt-stunts" /> <span><strong>🎢 Pista loca</strong><small>Tirabuzón, vallas, aro de fuego y un T-Rex suelto. No cambia quién gana.</small></span></label>
-        <label class="antics"><input type="checkbox" id="opt-antics" checked /> <span><strong>🤪 Locuras en carrera</strong><small>OVNIs, cohetes, globos… No cambian quién gana.</small></span></label>
-      </section>
-
-      <section class="cup">
-        <label class="antics"><input type="checkbox" id="opt-cup" /> <span><strong>🏆 Gran Premio</strong><small>Varias carreras seguidas, cada una en un mundo distinto: por puntos o por eliminación.</small></span></label>
-        <select id="cup-total" aria-label="Carreras del Gran Premio" hidden>
-          <option value="3" selected>3 carreras</option>
-          <option value="5">5 carreras</option>
-          <option value="8">8 carreras, los ocho mundos</option>
-          <option value="ko">💀 Eliminación: el último se va</option>
-        </select>
-      </section>
-
-      <details class="advanced">
-        <summary>Opciones avanzadas <small>duración, hora, repeticiones e imprevistos</small></summary>
-      <section>
-        <h2>Carrera</h2>
-        <label class="lbl" for="duration">Duración</label>
-        <select id="duration">
-          <option value="20">Corta (~20 s)</option>
-          <option value="30" selected>Normal (~30 s)</option>
-          <option value="45">Larga (~45 s)</option>
-        </select>
-        <label class="lbl" for="hour">Hora del día</label>
-        <select id="hour">
-          <option value="day" selected>Tarde</option>
-          <option value="dusk">Atardecer</option>
-          <option value="night">Noche, con focos</option>
-          <option value="random">Al azar</option>
-        </select>
-        <div class="event opt">
-          <label><input type="checkbox" id="opt-intro" checked /> Presentación de competidores</label>
-          <small>Antes de largar, cada uno posa para las cámaras. Se salta con un toque.</small>
+        <label class="chip" title="Tirabuzón, vallas, aro de fuego y un T-Rex suelto. No cambia quién gana."><input type="checkbox" id="opt-stunts" /><svg class="i" aria-hidden="true"><use href="#i-loop"/></svg><span>Pista loca</span></label>
+        <label class="chip" title="OVNIs, cohetes, globos… No cambian quién gana."><input type="checkbox" id="opt-antics" checked /><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg><span>Locuras</span></label>
+        <label class="chip" title="Varias carreras seguidas, cada una en un mundo distinto: por puntos o por eliminación."><input type="checkbox" id="opt-cup" /><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span>Gran Premio</span></label>
+        <div class="cup-pick" id="cup-pick" hidden>
+          <select id="cup-total" aria-label="Carreras del Gran Premio">
+            <option value="3" selected>3 carreras</option>
+            <option value="5">5 carreras</option>
+            <option value="8">8 carreras</option>
+            <option value="ko">Eliminación</option>
+          </select>
         </div>
-        <div class="event opt">
-          <label><input type="checkbox" id="opt-finish" checked /> Repetición de la llegada</label>
-          <small>Tras el ganador, la llegada otra vez en cámara lenta, vista de frente.</small>
-        </div>
-        <div class="event opt">
-          <label><input type="checkbox" id="opt-last" /> Zoom al último lugar</label>
-          <small>Tras anunciar al ganador, repetición en cámara lenta de la lucha por el último puesto.</small>
-        </div>
-      </section>
-
-      <section>
-        <h2>Imprevistos</h2>
-        <div class="event">
-          <label><input type="checkbox" id="ev-rain" checked /> Lluvia</label>
-          <select id="ev-rain-p"><option value="0.1">10 %</option><option value="0.2" selected>20 %</option><option value="0.35">35 %</option><option value="0.5">50 %</option></select>
-          <small>Pista pesada, barro y cielo cubierto.</small>
-        </div>
-        <div class="event">
-          <label><input type="checkbox" id="ev-inc" checked /> Incidentes</label>
-          <select id="ev-inc-p"><option value="0.2">20 %</option><option value="0.35" selected>35 %</option><option value="0.5">50 %</option><option value="0.75">75 %</option></select>
-          <small>Un caballo trastabilla o sale lento.</small>
-        </div>
-        <div class="event">
-          <label><input type="checkbox" id="ev-bolt" checked /> Desbocado</label>
-          <select id="ev-bolt-p"><option value="0.15">15 %</option><option value="0.25" selected>25 %</option><option value="0.4">40 %</option></select>
-          <small>Uno sale disparado y se apaga al final.</small>
-        </div>
-        <div class="event">
-          <label><input type="checkbox" id="ev-col" /> Colapso</label>
-          <select id="ev-col-p"><option value="0.1">10 %</option><option value="0.2" selected>20 %</option><option value="0.33">33 %</option><option value="0.5">50 %</option></select>
-          <small>Un caballo se detiene en la recta y queda último.</small>
-        </div>
-      </section>
-      </details>
-
-      <details class="advanced history">
-        <summary>Libro de registros <small id="history-summary">todavía no hay sorteos</small></summary>
-        <p class="history-tally" id="history-tally"></p>
-        <ol class="history-list" id="history-list"></ol>
-        <button type="button" class="btn-ghost" id="history-clear" hidden>Borrar el historial</button>
-      </details>
-
-      <p class="fair">
-        El orden se sortea al largar con el generador criptográfico del navegador:
-        <strong>cada orden posible tiene exactamente la misma probabilidad</strong>.
-        Los imprevistos y las remontadas solo lo escenifican; no cambian quién gana.
-      </p>
-    </aside>
+      </div>
+    </section>
   </main>
 
-  <div class="strip-view" id="strip-view" hidden role="dialog" aria-labelledby="sheet-title">
-    <p class="kicker" id="sheet-title">Foto de llegada</p>
+  <dialog class="sheet" id="settings-dialog" aria-labelledby="settings-title">
+    <header><h2 id="settings-title">Ajustes</h2><button type="button" class="btn icon" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <p class="hint">Los cambios valen desde la próxima carrera.</p>
+      <section>
+        <h3>Carrera</h3>
+        <div class="field"><span>Duración</span>
+          <select id="duration" aria-label="Duración">
+            <option value="20">Corta, 20 s</option>
+            <option value="30" selected>Normal, 30 s</option>
+            <option value="45">Larga, 45 s</option>
+          </select>
+        </div>
+        <div class="field"><span>Hora del día</span>
+          <select id="hour" aria-label="Hora del día">
+            <option value="day" selected>Tarde</option>
+            <option value="dusk">Atardecer</option>
+            <option value="night">Noche</option>
+            <option value="random">Al azar</option>
+          </select>
+        </div>
+        <label class="switch"><input type="checkbox" id="opt-intro" role="switch" checked /><span>Presentación de competidores<small>Antes de largar, cada uno posa para las cámaras. Se salta con un toque.</small></span></label>
+        <label class="switch"><input type="checkbox" id="opt-finish" role="switch" checked /><span>Repetición de la llegada<small>Tras el ganador, la llegada otra vez en cámara lenta, vista de frente.</small></span></label>
+        <label class="switch"><input type="checkbox" id="opt-last" role="switch" /><span>Zoom al último lugar<small>Repetición en cámara lenta de la lucha por el último puesto.</small></span></label>
+      </section>
+      <section>
+        <h3>Imprevistos</h3>
+        <div class="event"><label class="switch"><input type="checkbox" id="ev-rain" role="switch" checked /><span>Lluvia<small>Pista pesada, barro y cielo cubierto.</small></span></label>
+          <select id="ev-rain-p" aria-label="Probabilidad de lluvia"><option value="0.1">10 %</option><option value="0.2" selected>20 %</option><option value="0.35">35 %</option><option value="0.5">50 %</option></select></div>
+        <div class="event"><label class="switch"><input type="checkbox" id="ev-inc" role="switch" checked /><span>Incidentes<small>Un caballo trastabilla o sale lento.</small></span></label>
+          <select id="ev-inc-p" aria-label="Probabilidad de incidentes"><option value="0.2">20 %</option><option value="0.35" selected>35 %</option><option value="0.5">50 %</option><option value="0.75">75 %</option></select></div>
+        <div class="event"><label class="switch"><input type="checkbox" id="ev-bolt" role="switch" checked /><span>Desbocado<small>Uno sale disparado y se apaga al final.</small></span></label>
+          <select id="ev-bolt-p" aria-label="Probabilidad de desbocado"><option value="0.15">15 %</option><option value="0.25" selected>25 %</option><option value="0.4">40 %</option></select></div>
+        <div class="event"><label class="switch"><input type="checkbox" id="ev-col" role="switch" /><span>Colapso<small>Un caballo se detiene en la recta y queda último.</small></span></label>
+          <select id="ev-col-p" aria-label="Probabilidad de colapso"><option value="0.1">10 %</option><option value="0.2" selected>20 %</option><option value="0.33">33 %</option><option value="0.5">50 %</option></select></div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="history-dialog" aria-labelledby="history-title">
+    <header><h2 id="history-title">Libro de registros</h2><button type="button" class="btn icon" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <p class="hint" id="history-summary">Todavía no hay sorteos</p>
+      <p class="history-tally" id="history-tally"></p>
+      <ol class="history-list" id="history-list"></ol>
+      <button type="button" class="btn" id="history-clear" hidden>Borrar el historial</button>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="faces-dialog" aria-labelledby="faces-title">
+    <header><h2 id="faces-title">Fotos</h2><button type="button" class="btn icon" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <p class="hint">Opcional. Las fotos se quedan en este navegador: no se suben ni van en el enlace.</p>
+      <ul class="faces-list" id="faces-list"></ul>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="stake-dialog" aria-labelledby="stake-title">
+    <header><h2 id="stake-title">¿Qué está en juego?</h2><button type="button" class="btn icon" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <form class="sheet-body" id="stake" method="dialog">
+      <p class="hint">Opcional. Sale en los resultados, viaja en el enlace y lo escriben los drones.</p>
+      <input type="text" id="stake-text" maxlength="40" placeholder="paga el café" aria-label="Qué está en juego" autocomplete="off" />
+      <select id="stake-who" aria-label="A quién le toca">
+        <option value="winner">Le toca al ganador</option>
+        <option value="last">Le toca al último</option>
+      </select>
+      <button type="submit" class="btn primary"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Listo</span></button>
+    </form>
+  </dialog>
+
+  <dialog class="sheet wide" id="mounts-dialog" aria-labelledby="mounts-title">
+    <header><h2 id="mounts-title">Monturas a elección</h2><button type="button" class="btn icon" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body"><ul class="mount-list" id="mount-list"></ul></div>
+  </dialog>
+
+  <div class="strip-view" id="strip-view" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <h2 id="sheet-title">Foto de llegada</h2>
     <div class="strip-image" id="strip-image"></div>
-    <div class="results-actions">
-      <button class="btn-gold" id="btn-strip-save">Descargar imagen</button>
-      <button class="btn-ghost" id="btn-strip-close">Cerrar</button>
+    <div class="strip-actions">
+      <button type="button" class="btn primary" id="btn-strip-save"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Descargar imagen</span></button>
+      <button type="button" class="btn" id="btn-strip-close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg><span>Cerrar</span></button>
     </div>
   </div>
 
-  <div class="toast" id="toast" hidden></div>
+  <div class="toast" id="toast" role="status" hidden></div>
 
   <script type="module" src="js/app.js"></script>
 </body>

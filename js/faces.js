@@ -1,5 +1,7 @@
 // Fotos de los participantes. Se recortan y se guardan en este navegador (no se
 // suben a ninguna parte) y solo se muestran junto al nombre de cada uno.
+import { icon } from "./controls.js";
+
 const KEY = "thr-faces";
 const SIZE = 128;
 const LIMIT = 40; // nombres con foto guardada
@@ -61,7 +63,7 @@ export function renderFaceList(list, names, onChange, onError) {
     const label = document.createElement("span");
     label.className = "who"; label.textContent = name;
     const pick = document.createElement("label");
-    pick.className = "pick"; pick.textContent = src ? "Cambiar" : "Elegir foto";
+    pick.className = "pick btn"; pick.textContent = src ? "Cambiar" : "Elegir foto";
     const input = document.createElement("input");
     input.type = "file"; input.accept = "image/*"; input.setAttribute("aria-label", `Foto de ${name}`);
     input.addEventListener("change", () => {
@@ -71,7 +73,7 @@ export function renderFaceList(list, names, onChange, onError) {
     row.append(thumb, label, pick);
     if (src) {
       const drop = document.createElement("button");
-      drop.type = "button"; drop.textContent = "✕"; drop.setAttribute("aria-label", `Quitar la foto de ${name}`);
+      drop.type = "button"; drop.className = "btn icon"; drop.innerHTML = icon("close"); drop.setAttribute("aria-label", `Quitar la foto de ${name}`);
       drop.addEventListener("click", () => { removeFace(name); onChange(); });
       row.append(drop);
     }

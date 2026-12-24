@@ -1,5 +1,7 @@
 // Sala VAR: revisar la carrera ya corrida. Como todo sale de la semilla, se puede
 // ir a cualquier instante; aquí viven los controles y los gestos de cámara.
+import { icon } from "./controls.js";
+
 const $ = (id) => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const START = { yaw: -1.25, pitch: 0.22, dist: 13 };
@@ -11,7 +13,7 @@ export function createReview({ scene, onExit, isActive }) {
 
   const setPlaying = (on) => {
     state.playing = on;
-    playButton.textContent = on ? "⏸" : "▶";
+    playButton.innerHTML = icon(on ? "pause" : "play");
     playButton.setAttribute("aria-label", on ? "Pausar" : "Reproducir");
   };
   const show = () => {
@@ -62,7 +64,11 @@ export function createReview({ scene, onExit, isActive }) {
     open(race) {
       state.end = race.endT;
       Object.assign(state.view, START);
-      follow.replaceChildren(new Option("Todo el pelotón", ""), ...race.horses.map((h) => new Option(`${h.num} · ${h.name}`, h.idx)));
+      follow.replaceChildren(new Option("Todo el pelotón", ""), ...race.horses.map((h) => {
+        const option = new Option(`${h.num} · ${h.name}`, h.idx);
+        Object.assign(option.dataset, { num: h.num, bg: h.cloth[0], fg: h.cloth[1] });
+        return option;
+      }));
       follow.value = scene.followIdx == null ? "" : String(scene.followIdx);
       speed.value = "0.5";
       setPlaying(true);

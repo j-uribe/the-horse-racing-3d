@@ -1,10 +1,13 @@
-import { createRace, DISTANCE, LENGTH_M, posAt, speedAt, marginText } from "./race.js";
+import { createRace, CLOTHS, DISTANCE, LENGTH_M, posAt, speedAt, marginText } from "./race.js";
 import { newSeed } from "./rng.js";
 import { Scene, HOURS } from "./render.js";
 import { parseShare, shareParams, resolveHour, resolveWorld, resolveMounts, resolveAccessories } from "./share.js";
 import { WORLDS } from "./worlds/index.js";
 import { MOUNTS } from "./mounts.js";
-import { createPickers } from "./pickers.js";
+import { createPickers, mountArt } from "./pickers.js";
+import { createLineup, MAX_RUNNERS } from "./lineup.js";
+import { icon, segmented } from "./controls.js";
+import { applyTheme } from "./theme.js";
 import { introTraits, introStep } from "./intro.js";
 import { Recorder } from "./recorder.js";
 import { Commentator } from "./commentary.js";
@@ -19,7 +22,7 @@ import { createDuel, DUEL_SECONDS } from "./duel.js";
 import { cleanStake, stakeHolder } from "./stake.js";
 import { LOOKS } from "./looks.js";
 import { NARRATORS } from "./narrators.js";
-import { Sound, Voice } from "./audio.js";
+import { Sound, Voice, spoken } from "./audio.js";
 import { Music } from "./music.js";
 import { smooth } from "./math.js";
 import { renderGazette } from "./gazette.js";
@@ -32,6 +35,12 @@ const $ = (id) => document.getElementById(id);
 const DEFAULT_NAMES = ["Ana", "Benjamín", "Constanza", "Diego", "Elena", "Felipe"];
 const STORE_KEY = "gp-orden-names";
 const FLYOVER = 4.2; // segundos de sobrevuelo antes de la presentación
+
+// lo que se dibuja en canvas necesita las letras ya cargadas
+await Promise.race([
+  Promise.all(['700 20px "Chakra Petch"', '600 14px "Chakra Petch"', '600 14px "Barlow"'].map((font) => document.fonts.load(font))),
+  new Promise((done) => setTimeout(done, 1500)),
+]);
 
 let scene;
 try {
@@ -62,6 +71,8 @@ let lastTick = { t: -10, pri: 0 };
 let strip = null; // fotofinish de la carrera en curso
 let cup = null; // Gran Premio en juego
 let review = null; // Sala VAR
+let program = false; // en el podio, el programa otra vez a la vista
+let themed = null; // mundo cuyos colores viste la interfaz
 
 function photoStrip() {
   if (!strip) strip = scene.photoFinish();
@@ -73,7 +84,7 @@ const writtenNames = () => $("names").value.split(/[\n;,]+/).map((s) => s.trim()
 
 function parseNames() {
   return writtenNames()
-    .slice(0, 12)
+    .slice(0, MAX_RUNNERS)
     .map((s) => s.slice(0, 20));
 }
 
@@ -86,15 +97,13 @@ const worldOf = (r) => WORLDS[resolveWorld(r)];
 let pickers;
 
 function updateNamesHint() {
-  const raw = writtenNames();
-  const n = Math.min(raw.length, 12);
+  const count = writtenNames().length;
   const el = $("names-count");
-  if (raw.length < 2) { el.textContent = "Necesitas al menos 2 participantes."; el.classList.add("err"); }
-  else if (raw.length > 12) { el.textContent = `Máximo 12: correrán los primeros 12 (hay ${raw.length}).`; el.classList.add("err"); }
-  else { el.textContent = `${n} participantes inscritos.`; el.classList.remove("err"); }
-  const ok = raw.length >= 2;
-  $("btn-start").disabled = !ok || isBusy();
-  $("btn-start-overlay").disabled = $("btn-surprise").disabled = !ok;
+  el.classList.toggle("err", count < 2 || count > MAX_RUNNERS);
+  if (count < 2) el.textContent = "Faltan: mínimo 2";
+  else if (count > MAX_RUNNERS) el.textContent = `Corren los primeros ${MAX_RUNNERS} de ${count}`;
+  else el.textContent = `${count} en carrera`;
+  $("btn-start").disabled = $("btn-surprise").disabled = count < 2;
 }
 
 const isBusy = () => ["intro", "pre", "running", "bullet", "photo"].includes(mode);
@@ -105,7 +114,7 @@ function ticker(text, pri = 1) {
   lastTick = { t: performance.now() / 1000, pri };
   const old = $("ticker-text");
   const el = old.cloneNode(false);
-  el.textContent = text;
+  el.textContent = spoken(text); // los emojis del guion no salen en pantalla
   el.classList.toggle("hot", pri >= 3);
   old.replaceWith(el);
   voice.say(text, pri);
@@ -169,7 +178,7 @@ function updateBoard(t) {
   $("badge-dist").textContent = dist;
   showOnBigScreen(list, dist);
   const world = worldOf(race);
-  $("badge-info").textContent = `${DISTANCE} m · ${world.surface} · ${trackState(race)} · ${HOURS[resolveHour(race)].label} · ${race.n} competidores`;
+  $("badge-info").textContent = `${world.surface} · ${trackState(race)} · ${HOURS[resolveHour(race)].label} · ${race.n} competidores`;
 }
 
 // pantalla gigante del césped interior
@@ -218,7 +227,7 @@ function takePostcard() {
   const world = worldOf(race);
   const page = renderPostcard(scene.canvas, scene.overlay, {
     title: who,
-    subtitle: `${world.icon} ${world.label} · segundo ${raceT.toFixed(1)} · carrera n.º ${race.seed.toString(36).toUpperCase()}`,
+    subtitle: `${world.label} · segundo ${raceT.toFixed(1)} · carrera n.º ${race.seed.toString(36).toUpperCase()}`,
   });
   sound.shutter();
   showSheet("Postal desde el hipódromo", page, "postal", true);
@@ -301,8 +310,8 @@ function startRace(seed, cfg, round) {
   $("results").hidden = true;
   $("btn-reopen").hidden = true;
   $("photo-label").hidden = true;
-  $("panel").classList.add("locked");
-  $("btn-start").disabled = true;
+  program = false;
+  window.scrollTo(0, 0);
   updateBoard(0);
   sound.bugle();
   if ($("opt-intro").checked) startIntro();
@@ -338,10 +347,10 @@ function pickHolder(final) {
 // en la eliminación, cada carrera (salvo que ya haya algo en juego) dice quién se va
 function pickOut(final) {
   if (!race.round || !cup?.knockout || (final && race.cfg.stake?.text)) return null;
-  return { name: race.horses[race.order[race.n - 1]].name, text: "queda fuera", icon: "💀" };
+  return { name: race.horses[race.order[race.n - 1]].name, text: "queda fuera", out: true };
 }
 
-const stakeText = () => `${holder.icon ?? "🎯"} ${holder.name}: ${holder.text}`;
+const stakeText = () => `${holder.out ? "💀" : "🎯"} ${holder.name}: ${holder.text}`;
 
 // anota el sorteo en el libro de registros
 function record() {
@@ -351,7 +360,7 @@ function record() {
 
 function showHistory() {
   const records = loadRecords();
-  $("history-summary").textContent = records.length ? `${records.length} ${records.length === 1 ? "sorteo" : "sorteos"} en este navegador` : "todavía no hay sorteos";
+  $("history-summary").textContent = records.length ? `${records.length} ${records.length === 1 ? "sorteo" : "sorteos"} en este navegador` : "Todavía no hay sorteos";
   $("history-tally").textContent = records.length > 1 ? `Triunfos: ${winTally(records).slice(0, 6).map(([name, n]) => `${name} ${n}`).join(" · ")}` : "";
   $("history-clear").hidden = !records.length;
   $("history-list").innerHTML = records.map((r) => {
@@ -381,7 +390,7 @@ function setIntroCard(className, html) {
 function showTitle() {
   const world = worldOf(race);
   const series = race.round ? `${cup.knockout ? "Eliminación" : "Gran Premio"} · carrera ${race.round} de ${cup.total}` : "Hoy en el hipódromo";
-  setIntroCard("intro-card title-card", `<p class="kicker">${series}</p><h3>${world.icon} ${world.label}</h3><p>${DISTANCE} m · ${world.surface} · ${trackState(race)} · ${HOURS[resolveHour(race)].label} · ${race.n} competidores</p>${race.cfg.stake?.text ? `<p><strong>🎯 En juego: ${esc(race.cfg.stake.text)}</strong></p>` : ""}`);
+  setIntroCard("intro-card title-card", `<p class="kicker">${series}</p><h3>${world.label}</h3><p>${DISTANCE} m · ${world.surface} · ${trackState(race)} · ${HOURS[resolveHour(race)].label} · ${race.n} competidores</p>${race.cfg.stake?.text ? `<p class="in-play">En juego: ${esc(race.cfg.stake.text)}</p>` : ""}`);
 }
 
 const flying = () => mode === "intro" && modeT < FLYOVER;
@@ -390,7 +399,7 @@ function showRunner(i) {
   intro.idx = i;
   scene.present(i);
   const h = race.horses[i], m = MOUNTS[intro.mounts[i]];
-  setIntroCard("intro-card", `${clothHTML(h)}<p class="kicker">Competidor ${i + 1} de ${race.n}</p><h3>${esc(h.name)}</h3><p class="intro-mount">${m.icon} ${m.label}</p><p class="intro-trait">${intro.traits[i]}</p>`);
+  setIntroCard("intro-card", `${clothHTML(h)}<p class="kicker">Competidor ${i + 1} de ${race.n}</p><h3>${esc(h.name)}</h3><p class="intro-mount">${m.label}</p><p class="intro-trait">${intro.traits[i]}</p>`);
   ticker(`Con el número ${h.num}, ${h.name}.`, 2);
   sound.animal(intro.mounts[i]);
 }
@@ -517,15 +526,18 @@ function finish() {
   scene.fireworks.celebrate({ x: scene.podium.position.x, z: scene.podium.position.z - 25 }, { count: final ? 30 : 14, y0: 5, rise: 7, spread: 36 });
   $("badge-dist").textContent = final ? "Campeón" : "Podio";
   sound.fanfare();
-  $("panel").classList.remove("locked");
-  $("btn-start").textContent = nextLabel();
-  $("btn-new").textContent = nextLabel();
+  showNextLabel();
   updateNamesHint();
+}
+
+function showNextLabel(label = nextLabel()) {
+  $("start-label").textContent = label === "Nueva carrera" ? "Largar" : label;
+  $("btn-new").querySelector("span").textContent = label;
 }
 
 const nextLabel = () => {
   if (!race.round || !cup) return "Nueva carrera";
-  return isOver(cup) ? (cup.knockout ? "Nueva eliminación" : "Nuevo Gran Premio") : `Carrera ${cup.results.length + 1} de ${cup.total} ▸`;
+  return isOver(cup) ? (cup.knockout ? "Nueva eliminación" : "Nuevo Gran Premio") : `Carrera ${cup.results.length + 1} de ${cup.total}`;
 };
 
 // al cerrar el Gran Premio suben al podio los tres primeros de la tabla
@@ -547,14 +559,14 @@ function showCupTable() {
   const done = cup.results.length, final = isOver(cup);
   const gained = race.round === done ? racePoints(cup.results[done - 1].order, cup.results[done - 1].retired) : [];
   const rows = table(cup).map((r, k) =>
-    `<li><span>${final && k === 0 ? "🏆" : `${k + 1}°`}</span><span>${esc(r.name)}</span><span class="gained">${gained[r.idx] ? `+${gained[r.idx]}` : ""}</span><span class="total">${r.points}</span></li>`);
+    `<li><span>${final && k === 0 ? icon("trophy") : `${k + 1}°`}</span><span>${esc(r.name)}</span><span class="gained">${gained[r.idx] ? `+${gained[r.idx]}` : ""}</span><span class="total">${r.points}</span></li>`);
   box.innerHTML = `<h3>${final ? `Campeón del Gran Premio: ${esc(table(cup)[0].name)}` : `Gran Premio · tras ${done} de ${cup.total}`}</h3><ol>${rows.join("")}</ol>`;
 }
 
 function showKnockout(box) {
   const final = isOver(cup), left = survivors(cup).length;
   const rows = table(cup).map((r, k) =>
-    `<li><span>${final && k === 0 ? "🏆" : r.out ? "💀" : "🏇"}</span><span>${esc(r.name)}</span><span class="gained"></span><span class="total">${r.out ? `carrera ${r.out}` : final ? "campeón" : "sigue"}</span></li>`);
+    `<li><span>${icon(final && k === 0 ? "trophy" : r.out ? "skull" : "horse")}</span><span>${esc(r.name)}</span><span class="gained"></span><span class="total">${r.out ? `carrera ${r.out}` : final ? "campeón" : "sigue"}</span></li>`);
   box.innerHTML = `<h3>${final ? `El último en pie: ${esc(table(cup)[0].name)}` : `Eliminación · quedan ${left}`}</h3><ol>${rows.join("")}</ol>`;
 }
 
@@ -571,10 +583,16 @@ function showInterviews() {
 function showPodiumResults() {
   resultsShown = true;
   $("board").style.visibility = "hidden"; // que no tape el podio
-  const side = $("screen").clientWidth > 760;
+  const side = $("screen").clientWidth > 700;
   $("results").classList.toggle("side", side);
-  scene.podiumShift = side ? 0.27 : 0;
   showResults();
+  centerPodium();
+}
+
+// con la tarjeta al costado, el podio se centra en el espacio que queda libre
+function centerPodium() {
+  const side = !$("results").hidden && $("results").classList.contains("side");
+  scene.podiumShift = side ? $("results").querySelector(".results-card").offsetWidth / 2 / $("screen").clientWidth : 0;
 }
 
 // hoja a pantalla completa (fotofinish o diario), con descarga
@@ -636,12 +654,12 @@ function showResults() {
   const rows = race.order.map((idx, k) => {
     const h = race.horses[idx];
     const m = k === 0 ? "ganador" : marginText(race.margins[k]);
-    const mount = race.cfg.stable === "horses" || !race.cfg.stable ? "" : ` <span title="${MOUNTS[mounts[idx]].label}">${MOUNTS[mounts[idx]].icon}</span>`;
-    return `<li style="animation-delay:${k * 0.07}s"><span class="place">${k + 1}°</span>${clothHTML(h)}<span class="rname">${faceHTML(h.name)}${esc(h.name)}${mount}</span><span class="rmargin">${m}</span></li>`;
+    const mount = race.cfg.stable === "horses" || !race.cfg.stable ? "" : `<img class="mount" src="${mountArt(mounts[idx])}" alt="${MOUNTS[mounts[idx]].label}" title="${MOUNTS[mounts[idx]].label}" />`;
+    return `<li style="animation-delay:${k * 0.07}s"><span class="place">${k + 1}°</span>${clothHTML(h)}<span class="rname">${faceHTML(h.name)}<span class="text">${esc(h.name)}</span>${mount}</span><span class="rmargin">${m}</span></li>`;
   });
   $("results-list").innerHTML = rows.join("");
   $("stake-line").hidden = !holder;
-  $("stake-line").textContent = holder ? stakeText() : "";
+  if (holder) $("stake-line").innerHTML = `${icon(holder.out ? "skull" : "target")}<span>${esc(`${holder.name}: ${holder.text}`)}</span>`;
   $("seed-line").textContent = `Carrera n.º ${race.seed.toString(36).toUpperCase()} · ${trackState(race).toLowerCase()}`;
   showCupTable();
   showInterviews();
@@ -670,6 +688,30 @@ async function copy(text, okMsg) {
     try { document.execCommand("copy"); toast(okMsg); } catch { toast("No se pudo copiar."); }
     ta.remove();
   }
+}
+
+// ---------------------------------------------------------------- disposición
+// Durante la carrera la pantalla ocupa la ventana; antes (o al volver del podio)
+// se ve el programa. La interfaz viste los colores del mundo en cuestión.
+function syncStage() {
+  const onAir = mode !== "idle" && !(mode === "podium" && program);
+  document.body.classList.toggle("on-air", onAir);
+  $("btn-program").hidden = !(mode === "podium" && !program);
+  if (!race) return;
+  const world = mode === "idle" && !shared && pickers.world === "random" ? "random" : resolveWorld(race);
+  if (world === themed) return;
+  themed = world;
+  scene.theme = applyTheme(world);
+}
+
+// desde el podio: volver al programa para cambiar inscritos, mundo o monturas
+function openProgram() {
+  program = true;
+  $("results").hidden = true;
+  $("btn-reopen").hidden = false;
+  $("idle").hidden = false;
+  $("board").style.visibility = "hidden";
+  scene.podiumShift = 0;
 }
 
 // ---------------------------------------------------------------- bucle
@@ -802,6 +844,7 @@ function frame(now) {
   }
 
   $("screen").classList.toggle("racing", mode === "running");
+  syncStage();
 
   if (race) {
     const frozen = mode === "photo" || mode === "photoLast";
@@ -873,7 +916,7 @@ function onStart() {
   if (isBusy()) return;
   if (shared) {
     const s = shared; shared = null;
-    $("idle-note").textContent = "Cada orden posible tiene la misma probabilidad.";
+    idleNote();
     startRace(s.seed, s.cfg);
   } else startRace(newSeed(), undefined, nextCupRound() ?? undefined);
 }
@@ -922,13 +965,24 @@ function surpriseMe() {
   if (isBusy() || mode === "intro") return;
   const any = (list) => list[Math.floor(Math.random() * list.length)];
   shared = null;
-  $("idle-note").textContent = "Cada orden posible tiene la misma probabilidad.";
+  idleNote();
   pickers.set({ world: any(Object.keys(WORLDS).filter((w) => w !== "classic")), stable: "zoo" });
   $("hour").value = any(["day", "dusk", "night"]);
   $("narrator").value = any(Object.keys(NARRATORS));
   voice.style = NARRATORS[$("narrator").value].voice;
   $("opt-stunts").checked = true;
   onStart();
+}
+
+function idleNote(shared) {
+  $("idle-note").textContent = shared ?? "Cada orden posible tiene la misma probabilidad.";
+  $("idle-note").classList.toggle("shared", !!shared);
+}
+
+function showStake() {
+  const text = cleanStake($("stake-text").value);
+  $("stake-summary").textContent = text ? `En juego: ${text}` : "¿Qué está en juego?";
+  $("btn-stake").classList.toggle("set", !!text);
 }
 
 function loadShared() {
@@ -945,9 +999,8 @@ function loadShared() {
   $("opt-stunts").checked = cfg.stunts;
   $("stake-text").value = cfg.stake.text;
   $("stake-who").value = cfg.stake.who;
-  $("stake").open = !!cfg.stake.text;
   shared = link;
-  $("idle-note").textContent = "Carrera compartida: presiona Largar para verla exactamente como fue.";
+  idleNote("Carrera compartida: presiona Largar para verla exactamente como fue.");
   return true;
 }
 
@@ -955,11 +1008,12 @@ function init() {
   pickers = createPickers({
     names: parseNames,
     isBusy,
+    clothOf: (i) => CLOTHS[i % CLOTHS.length],
     onChange: () => {
       shared = null;
-      $("idle-note").textContent = "Cada orden posible tiene la misma probabilidad.";
+      idleNote();
       closeReview();
-      if (mode === "podium") { mode = "idle"; $("results").hidden = true; $("btn-reopen").hidden = true; $("board").style.visibility = ""; $("idle").hidden = false; }
+      if (mode === "podium") { mode = "idle"; $("results").hidden = true; $("btn-reopen").hidden = true; $("board").style.visibility = ""; $("idle").hidden = false; showNextLabel("Nueva carrera"); }
       if (mode === "idle") buildPreview();
     },
   });
@@ -968,6 +1022,8 @@ function init() {
     try { saved = localStorage.getItem(STORE_KEY); } catch {}
     $("names").value = saved || DEFAULT_NAMES.join("\n");
   }
+  const lineup = createLineup({ field: $("names"), cloths: $("cloths") });
+  lineup.render();
   updateNamesHint();
   pickers.renderList();
   renderFaces();
@@ -978,13 +1034,25 @@ function init() {
     updateNamesHint();
     try { localStorage.setItem(STORE_KEY, $("names").value); } catch {}
     shared = null;
-    $("idle-note").textContent = "Cada orden posible tiene la misma probabilidad.";
+    idleNote();
     clearTimeout(deb);
     deb = setTimeout(() => { pickers.renderList(); renderFaces(); if (mode === "idle") buildPreview(); }, 250);
   });
 
+  // los <select> se ven como filas de botones
+  for (const id of ["duration", "hour", "ev-rain-p", "ev-inc-p", "ev-bolt-p", "ev-col-p", "cup-total", "stake-who", "narrator", "look", "review-speed"]) segmented($(id));
+  segmented($("review-follow"), ({ value, dataset }) => (value === "" ? "Todos" : `<span class="cloth" style="background:${dataset.bg};color:${dataset.fg}">${dataset.num}</span>`));
+
+  document.addEventListener("click", (e) => {
+    const opener = e.target.closest("[data-dialog]");
+    if (opener) return $(opener.dataset.dialog).showModal();
+    // cerrar con la ✕ o tocando fuera del panel
+    if (e.target.closest("dialog [data-close]") || e.target.matches("dialog")) e.target.closest("dialog").close();
+  });
+  $("btn-program").addEventListener("click", openProgram);
+
   $("btn-skip").addEventListener("click", endIntro);
-  createStands({ bar: $("stands"), layer: $("stands-layer"), onThrow: (emoji) => (emoji === "🍅" ? sound.boing() : sound.cheer()) });
+  createStands({ bar: $("stands"), layer: $("stands-layer"), onThrow: (what) => (what === "tomato" ? sound.boing() : sound.cheer()) });
   $("screen").addEventListener("click", (e) => { if (!e.target.closest("button")) endIntro(); });
   try { if (localStorage.getItem("thr-intro") === "0") $("opt-intro").checked = false; } catch {}
   $("opt-intro").addEventListener("change", (e) => { try { localStorage.setItem("thr-intro", e.target.checked ? "1" : "0"); } catch {} });
@@ -994,16 +1062,19 @@ function init() {
   try {
     if (!shared) {
       const kept = JSON.parse(localStorage.getItem("thr-stake") || "null");
-      if (kept?.text) { $("stake-text").value = kept.text; $("stake-who").value = kept.who; $("stake").open = true; }
+      if (kept?.text) { $("stake-text").value = kept.text; $("stake-who").value = kept.who; }
     }
   } catch {}
-  $("stake").addEventListener("input", () => { try { localStorage.setItem("thr-stake", JSON.stringify({ text: $("stake-text").value, who: $("stake-who").value })); } catch {} });
+  for (const type of ["input", "change"]) $("stake").addEventListener(type, () => {
+    showStake();
+    try { localStorage.setItem("thr-stake", JSON.stringify({ text: $("stake-text").value, who: $("stake-who").value })); } catch {}
+  });
+  showStake();
   $("opt-antics").addEventListener("change", (e) => { try { localStorage.setItem("thr-antics", e.target.checked ? "1" : "0"); } catch {} });
   $("btn-start").addEventListener("click", onStart);
-  $("btn-start-overlay").addEventListener("click", onStart);
   $("btn-surprise").addEventListener("click", surpriseMe);
   $("btn-new").addEventListener("click", () => { $("results").hidden = true; onStart(); });
-  const syncCup = () => ($("cup-total").hidden = !$("opt-cup").checked);
+  const syncCup = () => ($("cup-pick").hidden = !$("opt-cup").checked);
   try {
     $("opt-cup").checked = !shared && localStorage.getItem("thr-cup") === "1";
     const total = localStorage.getItem("thr-cup-total");
@@ -1012,7 +1083,7 @@ function init() {
   syncCup();
   $("opt-cup").addEventListener("change", (e) => {
     cup = null; syncCup();
-    if (mode === "podium") $("btn-start").textContent = $("btn-new").textContent = "Nueva carrera";
+    if (mode === "podium") showNextLabel("Nueva carrera");
     try { localStorage.setItem("thr-cup", e.target.checked ? "1" : "0"); } catch {}
   });
   $("cup-total").addEventListener("change", (e) => {
@@ -1025,19 +1096,28 @@ function init() {
   // ocultar la tarjeta para mirar el podio, y volver a abrirla
   const showCard = (open) => {
     $("results").hidden = !open; $("btn-reopen").hidden = open;
-    // sin la tarjeta, el podio vuelve al centro
-    scene.podiumShift = open && $("results").classList.contains("side") ? 0.27 : 0;
+    if (open) { program = false; $("idle").hidden = true; }
+    centerPodium(); // sin la tarjeta, el podio vuelve al centro
   };
   $("btn-close").addEventListener("click", () => showCard(false));
   $("btn-reopen").addEventListener("click", () => showCard(true));
   $("btn-strip").addEventListener("click", showStrip);
   $("btn-paper").addEventListener("click", showPaper);
   showHistory();
-  $("history-clear").addEventListener("click", () => {
-    if (!confirm("¿Borrar todos los sorteos guardados en este navegador?")) return;
+  // borrar pide un segundo toque
+  const clear = $("history-clear");
+  const disarm = () => { clear.textContent = "Borrar el historial"; clear.classList.remove("primary"); };
+  clear.addEventListener("click", () => {
+    if (!clear.classList.contains("primary")) {
+      clear.textContent = "Toca otra vez para borrar todo";
+      clear.classList.add("primary");
+      return;
+    }
     saveRecords([]);
     showHistory();
+    disarm();
   });
+  $("history-dialog").addEventListener("close", disarm);
   review = createReview({ scene, onExit: closeReview, isActive: () => mode === "review" });
   $("btn-review").addEventListener("click", openReview);
   $("review-shot").addEventListener("click", () => (postcardWanted = true));
@@ -1123,11 +1203,23 @@ function init() {
     scene.setLook(look.value);
     try { localStorage.setItem("thr-look", look.value); } catch {}
   });
-  $("opt-voice").addEventListener("change", (e) => {
-    voice.enabled = e.target.checked;
-    if (!voice.ok && e.target.checked) toast("Tu navegador no tiene voz sintetizada.");
-    if (!e.target.checked) voice.stop();
-  });
+  // relato por voz: el interruptor del programa y el de la barra son el mismo, y se recuerda
+  const voices = [$("opt-voice"), $("opt-voice-bar")];
+  const setVoice = (on) => {
+    voice.enabled = on;
+    voices.forEach((box) => (box.checked = on));
+    if (!on) voice.stop();
+  };
+  // una frase de muestra, para oír cómo suena el relator elegido
+  const sample = () => { if (!isBusy()) { voice.stop(); voice.say(NARRATORS[narrator.value].start()[0], 4); } };
+  try { setVoice(localStorage.getItem("thr-voice") === "1"); } catch {}
+  voices.forEach((box) => box.addEventListener("change", () => {
+    setVoice(box.checked);
+    try { localStorage.setItem("thr-voice", box.checked ? "1" : "0"); } catch {}
+    if (box.checked && !voice.ok) toast("Tu navegador no tiene voz sintetizada.");
+    else if (box.checked) sample();
+  }));
+  narrator.addEventListener("change", sample);
   // modo cine: toda la ventana y, si el navegador deja, pantalla completa
   const setCinema = (on) => {
     $("screen").classList.toggle("cinema", on);
@@ -1142,7 +1234,7 @@ function init() {
 
   document.addEventListener("keydown", (e) => {
     if (e.code === "Escape" && inCinema()) return setCinema(false);
-    if (e.code === "KeyF" && !e.target.closest("input, textarea, select")) return setCinema(!inCinema());
+    if (e.code === "KeyF" && !e.target.closest("input, textarea, select, dialog")) return setCinema(!inCinema());
     if (e.target !== document.body) return;
     if (mode === "review") {
       if (e.code === "Space") { e.preventDefault(); review.toggle(); }
