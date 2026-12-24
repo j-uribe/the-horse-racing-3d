@@ -7,6 +7,7 @@ import { faceImage } from "./faces.js";
 import { COURSE, warp } from "./obstacles.js";
 import { REX, buildRex, poseRex } from "./rex.js";
 import { createDrones } from "./drones.js";
+import { createPeek } from "./peek.js";
 import { buildCourse, onPath, alignTo } from "./course.js";
 import { createRainbow } from "./rainbow.js";
 import { accessorize } from "./accessories.js";
@@ -142,6 +143,7 @@ export class Scene {
     this.overlay.className = "overlay";
     this.overlay.setAttribute("aria-hidden", "true");
     canvas.after(this.overlay);
+    this.peek = createPeek(canvas);
     this.octx = this.overlay.getContext("2d");
 
     this.scene = new THREE.Scene();
@@ -679,6 +681,7 @@ export class Scene {
   // ---- carrera -------------------------------------------------------------------
   reset(race) {
     this.race = race;
+    this.peek.reset();
     const world = resolveWorld(race);
     this.antics?.dispose();
     this.antics = null;
@@ -780,13 +783,34 @@ export class Scene {
     this.snap = true; // al volver a la carrera se corta, sin barrido
   }
 
-  // mode: "pre" | "race" | "photo" | "focus" | "headon" | "podium" | "showcase" | "flyover"
+  // Tiempo bala: con la carrera congelada, la cámara rodea al ganador. u va de 0 a 1.
+  bulletCamera(u) {
+    const at = this.horses[this.race.order[0]].root.position.clone().add(new V3(0, 1.6, 0));
+    if (!this.orbit) {
+      const d = this.camera.position.clone().sub(at);
+      this.orbit = { angle: Math.atan2(d.x, d.z), radius: Math.hypot(d.x, d.z), height: d.y };
+    }
+    const { angle, radius, height } = this.orbit;
+    const near = smooth(0, 0.3, u), a = angle + smooth(0, 1, u) * Math.PI * 1.7;
+    const r = radius + (7.5 - radius) * near, y = height + (1.1 - height) * near + 1.4 * smooth(0.5, 1, u);
+    this.camLook = at;
+    this.camera.position.set(at.x + Math.sin(a) * r, at.y + y, at.z + Math.cos(a) * r);
+    this.camera.lookAt(at);
+    // lo que se cruce delante (el poste del disco, la baranda) no se dibuja
+    this.camera.near = Math.max(0.4, r - 3.6);
+    this.camera.updateProjectionMatrix();
+    this.snap = true; // al seguir se corta, sin barrido
+  }
+
+  // mode: "pre" | "race" | "photo" | "focus" | "headon" | "bullet" | "podium" | "showcase" | "flyover"
   updateCamera(t, dtReal, dtRace, mode, focus) {
     const race = this.race;
     const c = this.cam;
     if (mode === "photo") return;
     this.pov = null;
     this.camera.up.set(0, 1, 0);
+    if (mode === "bullet") { this.zoomLens(1); return this.bulletCamera(focus); }
+    this.orbit = null;
     if (mode === "free") { this.zoomLens(1); return this.freeCamera(t, focus); }
     if (mode === "flyover") { this.zoomLens(1); return this.flyoverCamera(focus); }
     if (mode === "podium" || mode === "showcase") {
@@ -968,7 +992,7 @@ export class Scene {
     if (!this.rex) return;
     const { s, born } = this.rexAt(t);
     const { root } = this.rex;
-    root.visible = born > 0 && (mode === "race" || mode === "photo" || mode === "headon");
+    root.visible = born > 0 && (mode === "race" || mode === "bullet" || mode === "photo" || mode === "headon");
     if (!root.visible) return;
     const off = RAIL_OUT / 2, p = trackXZ(s, off), standing = s >= REX.until;
     const phase = poseRex(this.rex, { time: this.time, born, standing });
@@ -1264,9 +1288,12 @@ export class Scene {
     this.fill.position.copy(this.camera.position);
     this.fill.target.position.copy(L);
 
+    // la foto de llegada no se gira
+    const restore = opts.photo ? null : this.peek.apply(this.camera, this.camLook, !!this.pov, dtReal);
     this.glow.render(dtReal);
     this.drawOverlay(t, opts);
     if (!opts.photo) this.look?.paint?.(this.octx, this.W, this.H, this.time);
+    restore?.();
   }
 
   drawOverlay(t, opts) {

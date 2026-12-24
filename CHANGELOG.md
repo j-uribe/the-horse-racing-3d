@@ -630,4 +630,17 @@ figura de su montura. Sale siempre, sin tocar nada.
 **Pruébalo:** corre una carrera y mira arriba del podio (en el teléfono, cierra
 los resultados con ✕).
 
+**Commit:** `c53d4ac`
+
+## 42. 👆 Mira alrededor con el dedo
+
+**Arrastra la pantalla** (mouse o dedo) y la cámara gira alrededor de la
+carrera en cualquier momento: para ver a los caballos de frente, mirar el podio
+por detrás o, **Montado**, voltear la cabeza hacia la tribuna y los que vienen
+atrás. Al soltar vuelve sola; doble clic la devuelve al instante.
+
+![La carrera vista desde donde quieras](docs/changelog/42-mirar.jpg)
+
+**Pruébalo:** durante la carrera, arrastra de lado sobre la pantalla.
+
 **Commit:** `PENDING`
