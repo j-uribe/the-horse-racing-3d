@@ -7,9 +7,23 @@ export class Sound {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     const ctx = (this.ctx = new AC());
+    // efectos y música pasan por "bed", que se agacha cuando alguien habla
+    this.bed = ctx.createGain();
+    this.bed.connect(ctx.destination);
     this.master = ctx.createGain();
     this.master.gain.value = this.muted ? 0 : 0.9;
-    this.master.connect(ctx.destination);
+    this.master.connect(this.bed);
+    this.music = ctx.createGain();
+    this.music.connect(this.master);
+    // la voz va por su propio carril: no depende del interruptor de Sonido
+    this.voiceBus = ctx.createGain();
+    const lows = ctx.createBiquadFilter(); lows.type = "highpass"; lows.frequency.value = 75;
+    const air = ctx.createBiquadFilter(); air.type = "highshelf"; air.frequency.value = 5200; air.gain.value = 2;
+    this.glue = ctx.createDynamicsCompressor();
+    this.glue.threshold.value = -16; this.glue.knee.value = 8; this.glue.ratio.value = 3; this.glue.attack.value = 0.004; this.glue.release.value = 0.18;
+    this.analyser = ctx.createAnalyser();
+    this.analyser.fftSize = 1024;
+    this.voiceBus.connect(lows).connect(air).connect(this.glue).connect(this.analyser).connect(ctx.destination);
 
     const len = ctx.sampleRate * 2;
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -30,13 +44,25 @@ export class Sound {
   // pista de audio para grabar la llegada en video
   stream() {
     if (!this.ctx || !this.ctx.createMediaStreamDestination) return null;
-    if (!this.dest) { this.dest = this.ctx.createMediaStreamDestination(); this.master.connect(this.dest); }
+    if (!this.dest) {
+      this.dest = this.ctx.createMediaStreamDestination();
+      this.bed.connect(this.dest);
+      this.analyser.connect(this.dest);
+    }
     return this.dest.stream;
   }
 
   setMuted(m) {
     this.muted = m;
     if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.05);
+  }
+
+  // público y música bajan mientras se relata
+  duck(on) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, k = on ? 0.06 : 0.35;
+    this.bed.gain.setTargetAtTime(on ? 0.62 : 1, t, k);
+    this.music.gain.setTargetAtTime(on ? 0.55 : 1, t, k);
   }
 
   crowd(level) {
@@ -180,60 +206,5 @@ export class Sound {
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(lp).connect(g).connect(this.master); o.start(t); o.stop(t + dur + 0.05);
     }
-  }
-}
-
-// Relato por voz (Web Speech API), opcional.
-const STALE_MS = 6000;
-// los emojis son para la pantalla: leídos en voz alta suenan a "micrófono de estudio"
-export const spoken = (text) => text.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/\s+/g, " ").trim();
-export class Voice {
-  constructor() {
-    this.enabled = false;
-    this.voice = null;
-    this.ok = "speechSynthesis" in window;
-    if (this.ok) {
-      const choose = () => {
-        const vs = speechSynthesis.getVoices();
-        this.voice = vs.find((v) => /es[-_]CL/i.test(v.lang)) || vs.find((v) => /es[-_](419|MX|US|AR)/i.test(v.lang)) || vs.find((v) => /^es/i.test(v.lang)) || null;
-      };
-      choose();
-      speechSynthesis.onvoiceschanged = choose;
-    }
-  }
-  /**
-   * Una frase a la vez, entera. Mientras se habla queda en espera una sola (la
-   * más importante y reciente); solo un grito mayor (largada, caída, ganador) corta.
-   */
-  say(text, pri) {
-    if (!this.ok || !this.enabled) return;
-    const line = { text: spoken(text), pri, at: performance.now() };
-    if (!this.current) return this.speak(line);
-    if (pri >= 3 && pri > this.current.pri) {
-      this.pending = null;
-      speechSynthesis.cancel();
-      return this.speak(line);
-    }
-    if (!this.pending || pri >= this.pending.pri) this.pending = line;
-  }
-  speak(line) {
-    const u = new SpeechSynthesisUtterance(line.text);
-    u.lang = this.voice?.lang || "es-CL";
-    if (this.voice) u.voice = this.voice;
-    Object.assign(u, this.style ?? { rate: 1.15, pitch: 1 });
-    const done = () => {
-      if (this.current?.utterance !== u) return; // ya la reemplazó otra
-      const next = this.pending;
-      this.current = this.pending = null;
-      // lo que esperó demasiado ya no viene al caso
-      if (next && performance.now() - next.at < STALE_MS) this.speak(next);
-    };
-    u.onend = u.onerror = done;
-    this.current = { ...line, utterance: u };
-    speechSynthesis.speak(u);
-  }
-  stop() {
-    this.current = this.pending = null;
-    if (this.ok) speechSynthesis.cancel();
   }
 }

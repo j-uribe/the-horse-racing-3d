@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRace, posAt } from "../js/race.js";
 import { planAntics } from "../js/antics-plan.js";
 import { Commentator } from "../js/commentary.js";
-import { NARRATORS } from "../js/narrators.js";
+import { NARRATORS } from "../js/narrators/index.js";
 import { addRecord, winTally, LIMIT } from "../js/history.js";
 import { story } from "../js/gazette.js";
 import { interviews } from "../js/interviews.js";
@@ -128,25 +128,49 @@ for (const link of LINKS) {
   if (told.some((q) => !q.quote || race.order[q.place - 1] !== q.idx)) fail(`declaración mal puesta: ${link}`);
 }
 
-// relato por voz: frases enteras, sin emojis, y solo lo mayor interrumpe
+// director de cabina: frases enteras, sin emojis en la voz ni en pantalla, solo lo mayor interrumpe
 {
-  const heard = [];
-  let cut = 0;
-  globalThis.window = { speechSynthesis: true };
-  globalThis.speechSynthesis = { getVoices: () => [], speak: (u) => heard.push(u), cancel: () => cut++ };
-  globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
-  const { Voice } = await import("../js/audio.js");
-  const voice = new Voice();
-  voice.enabled = true;
-  voice.say("🎙️ Ana: «Hola»", 2);
-  voice.say("remonta Beto", 2);
-  voice.say("cierra Caro", 0);
-  if (heard.length !== 1 || cut || heard[0].text !== "Ana: «Hola»") fail("el relato por voz se pisa o lee emojis");
-  heard[0].onend();
-  if (heard[1]?.text !== "remonta Beto") fail("el relato por voz perdió la frase en espera");
-  voice.say("¡Ganó Ana!", 4);
-  if (cut !== 1 || heard[2]?.text !== "¡Ganó Ana!") fail("el ganador no interrumpe");
-  delete globalThis.window;
+  const { createAnnouncer } = await import("../js/announcer.js");
+  const { toSpeech } = await import("../js/voice/text.js");
+  const heard = [], shown = [], ends = [];
+  let cuts = 0;
+  const announcer = createAnnouncer({
+    sound: { ctx: null, duck() {} }, neural: { ready: false },
+    system: { ok: true, say: (text, how, done) => { heard.push(text); ends.push(done); }, stop: () => cuts++ },
+    show: (line, text) => shown.push(text),
+    cast: () => NARRATORS.classic,
+  });
+  announcer.enabled = true;
+  announcer.say({ text: "🎙️ Ana: «Hola»", pri: 2 });
+  announcer.say({ text: "remonta Beto", pri: 2, then: [{ text: "responde Pili", pri: 1, who: "side" }] });
+  announcer.say({ text: "cierra Caro", pri: 0 });
+  if (heard.length !== 1 || cuts || shown[0] !== "Ana: «Hola»") fail("el relato se pisa o muestra emojis");
+  const wait = () => new Promise((done) => setTimeout(done, 300));
+  ends[0](); await wait();
+  if (heard[1] !== "remonta Beto") fail("el relato perdió la frase en espera");
+  ends[1](); await wait();
+  if (heard[2] !== "responde Pili" || shown[2] !== "responde Pili") fail("se perdió la respuesta del comentarista");
+  announcer.say({ text: "¡Ganó Ana!", pri: 4 });
+  if (cuts !== 1 || heard[3] !== "¡Ganó Ana!") fail("el ganador no interrumpe");
+  announcer.stop();
+  if (toSpeech("🦖 ¡UN T-REX! Faltan 200, va 2°… «ya»") !== "¡UN tiranosaurio! Faltan doscientos, va segundo... ya") fail("la voz lee mal los símbolos: " + toSpeech("🦖 ¡UN T-REX! Faltan 200, va 2°… «ya»"));
+}
+
+// el guion: nunca nombra ganador antes de tiempo, ni repite frases, ni nombra mal al puntero
+for (const link of LINKS) {
+  for (const style of Object.keys(NARRATORS)) {
+    const { race } = open(link);
+    const make = () => new Commentator(race, {}, {}, style).full();
+    const script = make(), end = race.horses[race.order[0]].finishT;
+    if (JSON.stringify(script) !== JSON.stringify(make())) fail(`el guion no se repite: ${link}`);
+    if (script.some((l, i) => l.t >= end || (i && l.t < script[i - 1].t))) fail(`guion fuera de tiempo: ${link}`);
+    if (script.some((l) => l.still && !l.still(l.t))) fail(`frase falsa al nacer (${style}): ${link}`);
+    const said = script.map((l) => l.text);
+    if (new Set(said).size !== said.length) fail(`frase repetida (${style}): ${link}`);
+    // el guion de un tramo no depende de lo que venga después: cambiar el orden futuro no lo toca
+    const blind = new Commentator({ ...race, order: [race.order[0], ...race.order.slice(1).reverse()] }, {}, {}, style).full();
+    if (JSON.stringify(blind.map((l) => l.text)) !== JSON.stringify(said)) fail(`el guion mira el orden de llegada (${style}): ${link}`);
+  }
 }
 
 // pista loca: desvío continuo, nada en la partida ni en la llegada, y el enlace la recuerda

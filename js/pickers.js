@@ -3,7 +3,7 @@
 import { WORLDS } from "./worlds/index.js";
 import { MOUNTS } from "./mounts.js";
 import { ACCESSORIES } from "./accessories.js";
-import { spoken } from "./audio.js";
+import { spoken } from "./voice/text.js";
 import { icon } from "./controls.js";
 
 const worldArt = (key) => `<img class="thumb" src="assets/worlds/${key}.webp" alt="" />`;

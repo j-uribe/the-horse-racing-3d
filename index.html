@@ -207,8 +207,16 @@
       </div>
       <div class="deck-narrator">
         <h2>Relator</h2>
-        <label class="switch"><input type="checkbox" id="opt-voice" role="switch" /><span>Relato por voz</span></label>
+        <div class="voice-row">
+          <label class="switch"><input type="checkbox" id="opt-voice" role="switch" /><span>Relato por voz</span></label>
+          <button type="button" class="btn" id="voice-sample"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Escuchar muestra</span></button>
+        </div>
         <select id="narrator" aria-label="Estilo del relator"></select>
+        <div class="voice-status" id="voice-status" hidden>
+          <p id="voice-status-text" role="status"></p>
+          <progress id="voice-progress" max="1" value="0" aria-label="Descarga de la voz" hidden></progress>
+          <button type="button" class="btn" id="voice-action" hidden></button>
+        </div>
       </div>
       <div class="deck-show">
         <h2>Espectáculo</h2>

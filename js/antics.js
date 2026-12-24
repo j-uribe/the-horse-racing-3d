@@ -138,15 +138,7 @@ export class Antics {
         prop.object.visible = false;
         (prop.at === "horse" ? horses[a.horse].root : scene).add(prop.object);
       }
-      return { ...a, prop, said: false };
-    });
-  }
-
-  /** Frases de las locuras que comienzan hasta el instante t (cada una una vez). */
-  lines(t) {
-    return this.list.filter((a) => !a.said && t >= a.t0 && t < a.t0 + a.dur).map((a) => {
-      a.said = true;
-      return { horse: a.horse, text: `${ANTICS[a.type].icon} ${ANTICS[a.type].line(this.race.names[a.horse])}` };
+      return { ...a, prop };
     });
   }
 

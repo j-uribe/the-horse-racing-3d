@@ -80,7 +80,7 @@ export class Music {
     this.song = SONGS[key] ?? SONGS.classic;
     this.out = this.ctx.createGain();
     this.out.gain.value = 0.55;
-    this.out.connect(this.sound.master);
+    this.out.connect(this.sound.music);
     const start = this.ctx.currentTime + 0.1;
     this.lead = { i: 0, at: start };
     this.pulse = { i: 0, at: start };

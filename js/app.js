@@ -21,8 +21,12 @@ import { REX } from "./rex.js";
 import { createDuel, DUEL_SECONDS } from "./duel.js";
 import { cleanStake, stakeHolder } from "./stake.js";
 import { LOOKS } from "./looks.js";
-import { NARRATORS } from "./narrators.js";
-import { Sound, Voice, spoken } from "./audio.js";
+import { NARRATORS } from "./narrators/index.js";
+import { Sound } from "./audio.js";
+import { createAnnouncer } from "./announcer.js";
+import { NeuralVoice } from "./voice/neural.js";
+import { createSystemVoice } from "./voice/system.js";
+import { createVoicePanel } from "./voice/panel.js";
 import { Music } from "./music.js";
 import { smooth } from "./math.js";
 import { renderGazette } from "./gazette.js";
@@ -54,7 +58,6 @@ try {
 }
 const sound = new Sound();
 scene.fireworks.onBurst = () => sound.firework();
-const voice = new Voice();
 const music = new Music(sound);
 const recorder = new Recorder();
 let recStarted = false, resultsShown = false;
@@ -64,10 +67,10 @@ let comm = null;
 let mode = "idle"; // idle | intro | pre | running | photo | ...
 let intro = null; // { mounts, traits, step, idx }
 let raceT = 0, modeT = 0, timeScale = 1;
-let winnerCalled = false, closeCalled = false, announced = false, lastDecided = false, lastAnnounced = false, preLines = [], preIdx = 0, stuntsCalled = 0, dueled = false, duelUntil = 0, holder = null;
+let winnerCalled = false, closeCalled = false, announced = false, lastDecided = false, lastAnnounced = false, dueled = false, duelUntil = 0, holder = null;
+let script = [], scriptIdx = 0, lines = null, preSaid = false, preDur = 0;
 let shared = null;
 let lastBoard = 0, hoofAcc = 0, last = performance.now();
-let lastTick = { t: -10, pri: 0 };
 let strip = null; // fotofinish de la carrera en curso
 let cup = null; // Gran Premio en juego
 let review = null; // Sala VAR
@@ -109,15 +112,34 @@ function updateNamesHint() {
 const isBusy = () => ["intro", "pre", "running", "bullet", "photo"].includes(mode);
 
 // ---------------------------------------------------------------- HUD
-function ticker(text, pri = 1) {
-  if (pri < lastTick.pri && performance.now() / 1000 - lastTick.t < 1.6) return;
-  lastTick = { t: performance.now() / 1000, pri };
+// la frase se escribe cuando de verdad empieza a decirse
+function showLine(line, text) {
   const old = $("ticker-text");
   const el = old.cloneNode(false);
-  el.textContent = spoken(text); // los emojis del guion no salen en pantalla
-  el.classList.toggle("hot", pri >= 3);
+  el.textContent = text; // los emojis del guion no salen en pantalla
+  el.classList.toggle("hot", line.pri >= 3);
+  el.dataset.who = line.who ?? "lead";
   old.replaceWith(el);
-  voice.say(text, pri);
+}
+
+const narratorKey = () => (NARRATORS[$("narrator").value] ? $("narrator").value : "classic");
+const system = createSystemVoice();
+let voicePanel;
+const neural = new NeuralVoice(() => voicePanel?.update());
+const announcer = createAnnouncer({ sound, neural, system, show: showLine, cast: () => NARRATORS[narratorKey()] });
+
+/** Un aviso de la transmisión, dicho por el relator. */
+function ticker(text, pri = 1, more = {}) {
+  announcer.say({ text, pri, excite: pri >= 3 ? 2 : 0, ...more });
+}
+
+// lo que se sabe de sorteos anteriores (sin contar esta misma carrera)
+function memory(seed) {
+  const past = loadRecords().filter((r) => !r.link.includes(`s=${seed.toString(36)}&`));
+  const winner = past[0]?.order[0];
+  let streak = 0;
+  while (past[streak]?.order[0] === winner && winner) streak++;
+  return { winner, streak, last: past[0]?.order.at(-1) };
 }
 
 function toast(msg) {
@@ -291,32 +313,26 @@ function startRace(seed, cfg, round) {
   sound.setMuted(!$("opt-sound").checked);
   music.enabled = $("opt-music").checked;
   music.stop();
-  voice.stop();
+  announcer.stop();
 
   if (mode === "review") review.close();
   race = createRace({ names, seed, duration, events });
   race.cfg = { names, duration, events, lastZoom, hour, finishReplay, antics, stunts, stake, ...look };
   recorder.cancel(); recStarted = false; resultsShown = false;
-  voice.stop();
   strip = null; $("finish-strip").hidden = true; $("strip-view").hidden = true;
   $("btn-video").disabled = true;
   scene.reset(race);
   race.round = round?.number ?? 0;
   race.keep = round?.keep;
-  comm = new Commentator(race, worldOf(race), { mounts: resolveMounts(race), accessories: resolveAccessories(race) }, $("narrator").value);
+  comm = new Commentator(race, worldOf(race), { mounts: resolveMounts(race), accessories: resolveAccessories(race) }, narratorKey(), memory(seed));
 
   modeT = 0; raceT = 0; timeScale = 1;
   winnerCalled = false; closeCalled = false; announced = false; lastDecided = false; lastAnnounced = false;
-  stuntsCalled = 0;
   dueled = false; duelUntil = 0; duel.hide();
   holder = null; scene.stakeMessage = null;
   $("board").style.visibility = "";
   $("replay-label").hidden = true;
-  preLines = comm.pre(); preIdx = 0;
-  const hourLine = { dusk: "Cae la tarde sobre el hipódromo.", night: "Carrera nocturna bajo los focos." }[resolveHour(race)];
-  if (hourLine) preLines.splice(1, 0, hourLine);
-  if (round) preLines.splice(1, 0, cupLine(round.number));
-  lastTick = { t: -10, pri: 0 };
+  prepareScript();
 
   $("idle").hidden = true;
   $("results").hidden = true;
@@ -336,6 +352,46 @@ function cupLine(number) {
   if (number === 1) return `${title} ¡Comienza la disputa por la copa!`;
   const [first] = table(cup);
   return `${title} Encabeza ${first.name} con ${first.points} puntos.`;
+}
+
+const ROLL = (h) => `Con el número ${h.num}, ${h.name}.`;
+const welcome = () => `Bienvenidos al hipódromo: hoy se corre en ${worldOf(race).label}.`;
+
+// Se escribe todo el guion antes de largar, así la voz alcanza a prepararlo.
+function prepareScript() {
+  const before = comm.pre();
+  const hourLine = { dusk: "Cae la tarde sobre el hipódromo.", night: "Carrera nocturna bajo los focos." }[resolveHour(race)];
+  if (hourLine) before.splice(1, 0, hourLine);
+  if (race.round) before.splice(1, 0, cupLine(race.round));
+  preDur = 1.3 * before.length + 0.9; // largar no espera a la voz
+  preSaid = false;
+  script = comm.full();
+  scriptIdx = 0;
+  const margin = marginText(race.margins[1]);
+  const after = comm.afterword().map((l) => ({ ...l, pri: 2, excite: 1 }));
+  const places = comm.places();
+  const [a, b] = lastReplay() ? lastPair() : [];
+  lines = {
+    before: before.map((text) => ({ text, pri: 1 })),
+    cross: { text: comm.cross(), pri: 3.5, excite: 3 },
+    photo: { text: comm.text("photo"), pri: 3, excite: 2 },
+    winner: { text: comm.winner(margin), pri: 4, excite: 3, then: [...(places ? [{ text: places, pri: 2, excite: 1 }] : []), ...after] },
+    duel: { text: comm.duelShow(), pri: 3, excite: 3 },
+    last: a && { text: comm.lastPlace(a.name, b.name, marginText(race.margins[race.n - 1])), pri: 4, excite: 2 },
+  };
+  const intro = $("opt-intro").checked ? [{ text: welcome(), pri: 2 }, ...race.horses.map((h) => ({ text: ROLL(h), pri: 2 }))] : [];
+  announcer.prepare([...intro, ...lines.before, ...script, lines.cross, lines.photo, lines.winner, lines.duel, ...(lines.last ? [lines.last] : [])]);
+}
+
+// entrega al director de cabina lo que ya pasó en la pista
+function narrate() {
+  while (scriptIdx < script.length && script[scriptIdx].t <= raceT) {
+    const line = script[scriptIdx++];
+    if (line.roar) { sound.animal("trex"); setTimeout(() => sound.animal("trex"), 1500); }
+    else if (line.stunt) sound.boing();
+    if (line.antic !== undefined) { sound.boing(); sound.animal(resolveMounts(race)[line.antic]); }
+    announcer.say({ ...line, still: line.still && (() => line.still(raceT)) });
+  }
 }
 
 // ¿Esta carrera cerró el Gran Premio?
@@ -387,7 +443,7 @@ function startIntro() {
   mode = "intro"; modeT = 0;
   $("screen").classList.add("presenting");
   showTitle();
-  ticker(`Bienvenidos al hipódromo: hoy se corre en ${worldOf(race).label}.`, 2);
+  ticker(welcome(), 2, { now: true });
 }
 
 function setIntroCard(className, html) {
@@ -412,7 +468,7 @@ function showRunner(i) {
   scene.present(i);
   const h = race.horses[i], m = MOUNTS[intro.mounts[i]];
   setIntroCard("intro-card", `${clothHTML(h)}<p class="kicker">Competidor ${i + 1} de ${race.n}</p><h3>${esc(h.name)}</h3><p class="intro-mount">${m.label}</p><p class="intro-trait">${intro.traits[i]}</p>`);
-  ticker(`Con el número ${h.num}, ${h.name}.`, 2);
+  ticker(ROLL(h), 2);
   sound.animal(intro.mounts[i]);
 }
 
@@ -423,7 +479,6 @@ function endIntro() {
   $("intro-card").hidden = true;
   $("screen").classList.remove("presenting");
   mode = "pre"; modeT = 0;
-  lastTick = { t: -10, pri: 0 };
 }
 
 // ¿Habrá repetición del último lugar?
@@ -442,7 +497,7 @@ function crossLine() {
   $("finish-strip").replaceChildren(photoStrip());
   $("finish-strip").hidden = false;
   $("badge-dist").textContent = "Llegada";
-  ticker("¡Cruzan juntos el disco! Hay que esperar la fotografía…", 3);
+  announcer.say({ ...lines.photo });
 }
 
 function announceWinner() {
@@ -450,11 +505,8 @@ function announceWinner() {
   music.stop(1.2);
   sound.animal(resolveMounts(race)[race.order[0]]);
   if (!lastReplay()) $("board").style.visibility = "";
-  const [a, b, c] = race.order.map((i) => race.horses[i]);
-  const m = marginText(race.margins[1]);
-  let text = comm.winner(m);
-  if (b && !b.collapse) text += ` Segundo, ${b.name}${c && !c.collapse ? `; tercero, ${c.name}` : ""}.`;
-  ticker(text, 4);
+  const a = race.horses[race.order[0]];
+  announcer.say({ ...lines.winner });
   scene.bigScreen.show({ title: "¡GANADOR!", hero: screenTag(a) });
   scene.fireworks.celebrate({ x: -15, z: -55 });
   scene.fireworks.celebrate({ x: -95, z: -5 }, { count: 10, y0: 6, rise: 8, spread: 40 }); // al fondo de la recta
@@ -489,7 +541,7 @@ function startFinishReplay() {
   scene.snap = true;
   setReplayLabel("La llegada");
   $("badge-dist").textContent = "Repetición";
-  ticker("Repetición: así fue la llegada.", 3);
+  ticker("Repetición: así fue la llegada.", 1);
 }
 
 function startReplay() {
@@ -501,14 +553,12 @@ function startReplay() {
   scene.snap = true;
   setReplayLabel("Lucha por el último lugar");
   $("badge-dist").textContent = "Repetición";
-  ticker("Repetición: así se definió el último lugar.", 3);
+  ticker("Repetición: así se definió el último lugar.", 1);
 }
 
 function announceLast() {
   lastAnnounced = true;
-  const [a, b] = lastPair();
-  const m = marginText(race.margins[race.n - 1]);
-  ticker(`Último lugar para ${b.name}: ${a.name} lo superó ${m}.`, 4);
+  announcer.say({ ...lines.last });
 }
 
 function finish() {
@@ -520,7 +570,7 @@ function finish() {
   if (race.cfg.lastZoom && lastH.collapse) ticker(`Último lugar para ${lastH.name}, que no terminó la carrera.`, 2);
   else {
     const top = race.order.slice(0, 3).map((i, k) => `${k + 1}° ${race.horses[i].name}`).join(" · ");
-    ticker(`Podio: ${top}`, 2);
+    ticker(`Podio: ${top}`, 1, { mute: true }); // los puestos ya se cantaron
   }
   record();
   scoreCupRound();
@@ -584,7 +634,7 @@ function showKnockout(box) {
 
 // zona mixta: las declaraciones quedan en la tarjeta y van pasando por el relato
 let quotes = [], quoteIdx = 0;
-const quoteLine = (q) => `🎙️ ${race.horses[q.idx].name} (${q.place}°): «${q.quote}»`;
+const quoteLine = (q) => `🎙️ ${comm.quote(race.horses[q.idx].name, q.quote)}`;
 
 function showInterviews() {
   quotes = interviews(race, race.cfg.antics === false ? [] : planAntics(race));
@@ -751,8 +801,11 @@ function frame(now) {
     else if (i >= 0 && i !== intro.idx) showRunner(i);
   } else if (mode === "pre") {
     modeT += dtReal;
-    if (preIdx < preLines.length && modeT >= preIdx * 1.3) ticker(preLines[preIdx++], 1);
-    const preDur = 1.3 * preLines.length + 0.9;
+    if (!preSaid) {
+      preSaid = true;
+      const [first, ...then] = lines.before;
+      announcer.say({ ...first, then });
+    }
     if (modeT >= preDur) { mode = "running"; sound.bell(); music.play(resolveWorld(race)); }
   } else if (mode === "running") {
     const winner = race.horses[race.order[0]];
@@ -764,9 +817,6 @@ function frame(now) {
       if (race.photo && !closeCalled && rem < 45) {
         closeCalled = true;
         $("board").style.visibility = "hidden";
-        const [a, b] = [race.horses[race.order[0]], race.horses[race.order[1]]];
-        const [p, q] = Math.random() < 0.5 ? [a, b] : [b, a];
-        ticker(`¡${p.name} y ${q.name} vienen cabeza a cabeza!`, 3);
       }
     } else target = 1.3;
     if (performance.now() < duelUntil) target = 0.08;
@@ -780,14 +830,13 @@ function frame(now) {
         mode = "bullet"; modeT = 0;
         duel.hide();
         sound.shutter();
+        if (!race.photo) announcer.say({ ...lines.cross });
       } else crossLine(next = race.photo ? winner.finishT : next);
     }
     dtRace = next - raceT;
     raceT = next;
-    for (const l of comm.update(raceT)) ticker(l.text, l.pri);
-    callStunts(raceT);
+    narrate();
     if (mode === "running" && !winnerCalled) checkDuel(raceT);
-    for (const l of scene.antics?.lines(raceT) ?? []) { ticker(l.text, 3); sound.boing(); sound.animal(resolveMounts(race)[l.horse]); }
     if (mode === "running" && raceT >= race.endT) finish();
   } else if (mode === "bullet") {
     modeT += dtReal;
@@ -844,7 +893,7 @@ function frame(now) {
     modeT += dtReal;
     if (modeT > 3.2 && recorder.recording) recorder.stop().then(() => { $("btn-video").disabled = false; });
     if (modeT > 3.6 && !resultsShown) showPodiumResults();
-    if (quoteIdx < quotes.length && modeT > 6 + quoteIdx * 5) ticker(quoteLine(quotes[quoteIdx++]), 2);
+    if (quoteIdx < quotes.length && modeT > 7 + quoteIdx * 5) ticker(quoteLine(quotes[quoteIdx++]), 2, { who: "side" });
   } else if (mode === "review") {
     dtRace = review.tick(dtReal);
     raceT = review.state.t;
@@ -952,27 +1001,8 @@ function checkDuel(t) {
   const close = order.filter((o) => order[0].x - o.x < 3).slice(0, 3);
   duel.show(close.map(({ h }) => ({ portrait: scene.portrait(h.idx, shade(h.cloth[0])), name: h.name, cloth: h.cloth, num: h.num })));
   duelUntil = performance.now() + DUEL_SECONDS * 1000;
-  ticker("⚔️ ¡Se miran, se miden! ¡Esto se define ahora!", 3);
+  announcer.say({ ...lines.duel });
   sound.bugle();
-}
-
-// el relator avisa cuando el puntero llega a cada obstáculo de la pista loca
-const STUNT_CALLS = [
-  { at: COURSE.hurdles[0], text: "🚧 ¡Vallas! ¡A saltar se ha dicho!" },
-  { at: COURSE.loop.from, text: "🎢 ¡El rizo! ¡Se van todos para arriba!" },
-  { at: COURSE.ring.at - 18, text: "🔥 ¡El aro de fuego! ¡Que no se chamusque nadie!" },
-  { at: REX.from, text: "🦖 ¡UN T-REX! ¡Se escapó un T-Rex! ¡CORRAN!", roar: true },
-  { at: COURSE.hurdles[2], text: "🚧 Últimas vallas antes de la recta final" },
-];
-
-function callStunts(t) {
-  const next = STUNT_CALLS[stuntsCalled];
-  if (!race.cfg.stunts || !next) return;
-  if (Math.max(...race.horses.map((h) => posAt(h, t))) < next.at) return;
-  stuntsCalled++;
-  ticker(next.text, 3);
-  if (next.roar) { sound.animal("trex"); setTimeout(() => sound.animal("trex"), 1500); }
-  else sound.boing();
 }
 
 function surpriseMe() {
@@ -983,7 +1013,6 @@ function surpriseMe() {
   pickers.set({ world: any(Object.keys(WORLDS).filter((w) => w !== "classic")), stable: "zoo" });
   $("hour").value = any(["day", "dusk", "night"]);
   $("narrator").value = any(Object.keys(NARRATORS));
-  voice.style = NARRATORS[$("narrator").value].voice;
   $("opt-stunts").checked = true;
   onStart();
 }
@@ -1204,9 +1233,7 @@ function init() {
   const narrator = $("narrator");
   narrator.append(...Object.entries(NARRATORS).map(([key, n]) => new Option(n.label, key)));
   try { const saved = localStorage.getItem("thr-narrator"); if (NARRATORS[saved]) narrator.value = saved; } catch {}
-  voice.style = NARRATORS[narrator.value].voice;
   narrator.addEventListener("change", () => {
-    voice.style = NARRATORS[narrator.value].voice;
     try { localStorage.setItem("thr-narrator", narrator.value); } catch {}
   });
   const look = $("look");
@@ -1217,23 +1244,13 @@ function init() {
     scene.setLook(look.value);
     try { localStorage.setItem("thr-look", look.value); } catch {}
   });
-  // relato por voz: el interruptor del programa y el de la barra son el mismo, y se recuerda
-  const voices = [$("opt-voice"), $("opt-voice-bar")];
-  const setVoice = (on) => {
-    voice.enabled = on;
-    voices.forEach((box) => (box.checked = on));
-    if (!on) voice.stop();
-  };
-  // una frase de muestra, para oír cómo suena el relator elegido
-  const sample = () => { if (!isBusy()) { voice.stop(); voice.say(NARRATORS[narrator.value].start()[0], 4); } };
-  try { setVoice(localStorage.getItem("thr-voice") === "1"); } catch {}
-  voices.forEach((box) => box.addEventListener("change", () => {
-    setVoice(box.checked);
-    try { localStorage.setItem("thr-voice", box.checked ? "1" : "0"); } catch {}
-    if (box.checked && !voice.ok) toast("Tu navegador no tiene voz sintetizada.");
-    else if (box.checked) sample();
-  }));
-  narrator.addEventListener("change", sample);
+  // voz: interruptores, descarga de la voz neuronal y muestra del relator
+  voicePanel = createVoicePanel({
+    neural, system, announcer, sound,
+    isBusy, narrator: () => NARRATORS[narratorKey()], names: parseNames,
+    onReady: () => { if (race && lines && isBusy()) announcer.prepare([...script.slice(scriptIdx), lines.cross, lines.winner]); },
+  });
+  narrator.addEventListener("change", voicePanel.sample);
   // modo cine: toda la ventana y, si el navegador deja, pantalla completa
   const setCinema = (on) => {
     $("screen").classList.toggle("cinema", on);
@@ -1266,7 +1283,7 @@ function init() {
   requestAnimationFrame((t) => { last = t; frame(t); });
 
   // Para pruebas automatizadas
-  window.__gp = { get race() { return race; }, get mode() { return mode; }, get t() { return raceT; }, startRace, scene };
+  window.__gp = { get race() { return race; }, get mode() { return mode; }, get t() { return raceT; }, startRace, scene, sound, neural, announcer, get script() { return script; } };
 }
 
 init();

@@ -1,7 +1,8 @@
 // El T-Rex de la pista loca: el modelo de la montura, gigante y sin jinete.
 import { buildHorse, poseHorse } from "./horse3d.js";
+import { REX } from "./obstacles.js";
 
-export const REX = { from: 540, until: 835, gap: 15, size: 5.2 };
+export { REX };
 
 /** template: cualquier competidor de la carrera (solo aporta lo que el modelo exige). */
 export function buildRex(template) {

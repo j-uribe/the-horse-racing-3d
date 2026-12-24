@@ -46,3 +46,6 @@ export function warp(s) {
   const hit = jump(s, at, half, height) ?? COURSE.hurdles.reduce((found, h) => found ?? jump(s, h, HURDLE.half, HURDLE.height), null);
   return hit ? { ds: 0, side: 0, y: hit.y, pitch: Math.atan(hit.slope) * 0.8, loop: false } : FLAT;
 }
+
+// el T-Rex suelto: desde dónde aparece (lo usan la escena y el relato)
+export const REX = { from: 540, until: 835, gap: 15, size: 5.2 };

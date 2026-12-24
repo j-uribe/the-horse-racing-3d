@@ -310,6 +310,17 @@ body:not(.on-air) .board { visibility: hidden; }
 .deck-narrator .switch { min-height: 30px; font-size: 14px; }
 @media (pointer: coarse) { .deck-narrator .switch { min-height: var(--target); } }
 .deck-narrator .seg button { flex: 1 1 auto; padding-inline: var(--s2); }
+.voice-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
+.voice-row .btn { padding-inline: var(--s3); font-size: 13px; }
+.voice-row .btn .i { width: 14px; height: 14px; }
+.voice-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); font-size: 12px; line-height: 1.3; color: var(--muted); }
+.voice-status p { flex: 1 1 200px; }
+.voice-status .btn { font-size: 12px; min-height: 30px; }
+@media (pointer: coarse) { .voice-status .btn { min-height: var(--target); } }
+.voice-status progress { appearance: none; width: 100%; height: 6px; border: 0; background: var(--raise); }
+.voice-status progress::-webkit-progress-bar { background: var(--raise); }
+.voice-status progress::-webkit-progress-value { background: var(--accent); }
+.voice-status progress::-moz-progress-bar { background: var(--accent); }
 .deck-show { flex-direction: row !important; flex-wrap: wrap; align-content: flex-start; max-width: 292px; }
 .deck-show h2 { width: 100%; }
 .deck-show .chip { flex: 1 1 auto; }
