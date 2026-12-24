@@ -8,6 +8,7 @@ import { Commentator } from "../js/commentary.js";
 import { NARRATORS } from "../js/narrators.js";
 import { addRecord, winTally, LIMIT } from "../js/history.js";
 import { story } from "../js/gazette.js";
+import { interviews } from "../js/interviews.js";
 import { createCup, addResult, table } from "../js/championship.js";
 import { parseShare, shareParams, resolveHour, resolveWorld, resolveMounts, resolveAccessories, MOUNT_KEYS, ACCESSORY_KEYS } from "../js/share.js";
 
@@ -117,6 +118,14 @@ for (const link of LINKS) {
     for (let t = 0; t < race.endT; t += 0.05) said.push(...comm.update(t).map((l) => l.text));
     if (said.some((line) => !line || /undefined|NaN/.test(line))) fail(`relato roto (${style}): ${link}`);
   }
+}
+
+// zona mixta: las mismas frases para la misma carrera, sin huecos
+for (const link of LINKS) {
+  const { race } = open(link);
+  const told = interviews(race, planAntics(race));
+  if (JSON.stringify(told) !== JSON.stringify(interviews(open(link).race, planAntics(race)))) fail("las declaraciones cambian");
+  if (told.some((q) => !q.quote || race.order[q.place - 1] !== q.idx)) fail(`declaración mal puesta: ${link}`);
 }
 
 // libro de registros: sin duplicados, con tope y con la cuenta bien hecha

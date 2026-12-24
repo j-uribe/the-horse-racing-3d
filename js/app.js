@@ -8,6 +8,8 @@ import { createPickers } from "./pickers.js";
 import { introTraits, introStep } from "./intro.js";
 import { Recorder } from "./recorder.js";
 import { Commentator } from "./commentary.js";
+import { interviews } from "./interviews.js";
+import { planAntics } from "./antics-plan.js";
 import { LOOKS } from "./looks.js";
 import { NARRATORS } from "./narrators.js";
 import { Sound, Voice } from "./audio.js";
@@ -467,6 +469,16 @@ function showCupTable() {
   box.innerHTML = `<h3>${final ? `Campeón del Gran Premio: ${esc(table(cup)[0].name)}` : `Gran Premio · tras ${done} de ${cup.total}`}</h3><ol>${rows.join("")}</ol>`;
 }
 
+// zona mixta: las declaraciones quedan en la tarjeta y van pasando por el relato
+let quotes = [], quoteIdx = 0;
+const quoteLine = (q) => `🎙️ ${race.horses[q.idx].name} (${q.place}°): «${q.quote}»`;
+
+function showInterviews() {
+  quotes = interviews(race, race.cfg.antics === false ? [] : planAntics(race));
+  quoteIdx = 0;
+  $("interviews-list").innerHTML = quotes.map((q) => `<li><strong>${q.place}° ${esc(race.horses[q.idx].name)}</strong> «${esc(q.quote)}»</li>`).join("");
+}
+
 function showPodiumResults() {
   resultsShown = true;
   $("board").style.visibility = "hidden"; // que no tape el podio
@@ -541,6 +553,7 @@ function showResults() {
   $("results-list").innerHTML = rows.join("");
   $("seed-line").textContent = `Carrera n.º ${race.seed.toString(36).toUpperCase()} · ${trackState(race).toLowerCase()}`;
   showCupTable();
+  showInterviews();
   $("results").hidden = false;
 }
 
@@ -680,6 +693,7 @@ function frame(now) {
     modeT += dtReal;
     if (modeT > 3.2 && recorder.recording) recorder.stop().then(() => { $("btn-video").disabled = false; });
     if (modeT > 3.6 && !resultsShown) showPodiumResults();
+    if (quoteIdx < quotes.length && modeT > 6 + quoteIdx * 5) ticker(quoteLine(quotes[quoteIdx++]), 2);
   } else if (mode === "review") {
     dtRace = review.tick(dtReal);
     raceT = review.state.t;

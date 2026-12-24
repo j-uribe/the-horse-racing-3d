@@ -456,4 +456,18 @@ chispitas, y tiene su propia música.
 
 **Pruébalo:** elige **🍭 Dulcelandia** en «Mundo» y larga.
 
+**Commit:** `d3169bc`
+
+## 30. Zona mixta: las excusas después de la carrera
+
+En la premiación, el ganador, el segundo y **el último** declaran ante el
+micrófono, y la excusa cuenta lo que de verdad les pasó: «Me abdujeron, me
+hicieron preguntas y me devolvieron», «Me tropecé con una hormiga. Una hormiga
+grande.», «Me distrajo una mariposa preciosa». Salen por el relato (con voz, si
+está activada) y quedan en la tarjeta de resultados, en **🎙️ Zona mixta**.
+
+![El ganador declara](docs/changelog/30-zona-mixta.jpg)
+
+**Pruébalo:** corre una carrera y quédate en el podio unos segundos.
+
 **Commit:** `PENDING`

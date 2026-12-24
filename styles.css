@@ -387,3 +387,10 @@ select option { color: #111; }
 
 .narrator { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
 .narrator select { width: auto; }
+
+.interviews { margin: 8px 0 0; text-align: left; }
+.interviews summary { cursor: pointer; font-weight: 600; text-align: center; }
+.interviews ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; font-style: italic; }
+.interviews strong { font-style: normal; }
+/* con la tarjeta al costado, el relato se queda en el espacio libre */
+@media (min-width: 761px) { .screen:has(.results.side:not([hidden])) .ticker { right: 46%; } }
