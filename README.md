@@ -9,8 +9,8 @@ Sortea turnos y órdenes con una carrera de caballos con estilo de transmisión 
 ## La pantalla
 
 - **La escena manda.** La interfaz es la gráfica de una transmisión: placas facetadas, los colores de los mandiles e iconos propios. Toma el ambiente y el acento del mundo elegido.
-- **El programa** (antes de largar): participantes con su número y mandil, mundo y monturas con miniaturas, el relator (voz y estilo, se recuerda) y el espectáculo (pista loca, locuras, Gran Premio). En un computador cabe sin desplazar.
-- **En vivo:** la pantalla ocupa toda la ventana, con la tabla, la distancia, las cámaras y los interruptores de nombres, sonido, música y voz. **Volver al programa** aparece al terminar.
+- **El programa** (antes de largar): participantes con su número y mandil, mundo y monturas con miniaturas, el relator (estilo, voz y una muestra para escucharlo; se recuerda) y el espectáculo (pista loca, locuras, Gran Premio). En un computador cabe sin desplazar.
+- **En vivo:** la pantalla ocupa toda la ventana, con la tabla, la distancia, las cámaras y los interruptores de nombres, sonido, música, voz y cabina. **Volver al programa** aparece al terminar.
 - **Ajustes** (arriba) guarda lo avanzado: distancia, duración, hora, estilo de imagen e imprevistos. **Registros** abre los últimos sorteos.
 - En el celular, **Largar** queda fijo abajo.
 
@@ -39,8 +39,10 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 - **👆 Mira alrededor:** arrastra la pantalla para girar la cámara; al soltar vuelve sola.
 - **⚔️ Duelo final:** si llegan pegados a la meta, el tiempo se frena y entran los primeros planos al estilo anime (cámara Director).
 - **⏱️ Tiempo bala:** el ganador cruza, todo se congela y la cámara gira a su alrededor (cámara Director).
-- **Relato en vivo** en pantalla y, si quieres, por voz (Web Speech API); el relator nombra la montura y el accesorio de cada uno.
-- **Relatores a elección:** clásico, documental de naturaleza, telenovela, gol eufórico o la abuelita (también cambian el tono del relato por voz). La voz y el estilo se eligen a la vista, antes de largar, y se recuerdan.
+- **Relato en vivo** en pantalla y, si quieres, por voz: cuenta lo que se ve (adelantamientos, duelos, remontadas, rezagados, locuras), sube de intensidad hacia la meta, corta un relleno cuando pasa algo importante y deja silencios. Nunca adelanta el resultado.
+- **Cinco duplas de relatores:** clásico, documental de naturaleza, telenovela, gol eufórico y la abuelita, cada una con un comentarista, guion propio y voces distintas.
+- **La cabina:** el personaje que relata aparece en una esquina, mueve la boca con el audio y gesticula según la jugada. Se oculta con ✕ o con el botón **Cabina**, y se recuerda.
+- **Voz neuronal en el navegador** (opcional): ver [La voz](#la-voz).
 - **Estilos de imagen:** normal, cine mudo 1920, videojuego 8 bits o cinta VHS, cambiables a media carrera.
 - **La tribuna:** durante la carrera se puede aplaudir, celebrar o tirar zanahorias y tomates a la pantalla.
 - **Hinchada** con nombre propio, público que salta, pantalla gigante, fuegos artificiales y resplandor de luces.
@@ -62,6 +64,34 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 - **Video de la llegada** grabado solo (MP4 o WebM según el navegador).
 
 Sin frameworks y sin compilar: HTML, CSS y JavaScript (módulos ES). La escena 3D usa [Three.js](https://threejs.org) 0.160, importado como módulo desde jsDelivr. Caballos, jinetes y escenarios se arman por código (sin modelos externos) y el sonido está sintetizado con Web Audio.
+
+## La voz
+
+Al encender **Relato por voz** el juego descarga una sola vez la voz neuronal [Supertonic 2](https://huggingface.co/Supertone/supertonic-2) y la ejecuta **en el equipo de quien juega**, en un worker: los nombres no salen del navegador. Largar no espera la descarga: se puede cancelar, sigue donde quedó (también al recargar) y mientras tanto habla la mejor voz en español del sistema. También se usa la del sistema si el equipo no puede (iPhone/iPad, menos de 4 GB de memoria o síntesis demasiado lenta).
+
+- **Descarga:** unos 289 MB con WebGPU (unos 278 MB sin WebGPU), guardados en la caché del navegador. Desde caché, la voz queda lista en 1,2 s.
+- **Consumo:** como máximo 2 hilos de CPU.
+- **Qué se probó antes de elegir** (MacBook con M4 Pro, Chrome; duración del audio de la frase entre paréntesis; palabras mal reconocidas por Whisper sobre 4 frases):
+
+| Voz | Descarga aprox. | Síntesis por frase | Palabras mal reconocidas |
+|---|---|---|---|
+| **Supertonic 2** (elegida), WebGPU | 263 MB + 22 MB | 0,09–0,10 s (4–7 s) | 0 % |
+| Supertonic 2, solo CPU | igual | 0,8–1,4 s (4–7 s) | 0 % |
+| Supertonic 3, WebGPU | 398 MB | 0,15–0,20 s (4–8 s) | 3–7 % |
+| Piper (es_MX, es_ES, es_AR) | 63–114 MB + 18 MB | 0,4–2,4 s (2–3 s) | 3–38 % |
+| Kokoro q8, solo CPU | ~92 MB | 3,7 s (3 s) | 3 % (la versión WebGPU salió ininteligible) |
+
+Las cifras de la tabla se tomaron sin el límite de 2 hilos. Con 12 frases y diez voces, Supertonic 2 quedó entre 2 % y 12 %; a veces se come una palabra. Pronuncia con seseo. **La naturalidad no está medida: hay que juzgarla de oído.**
+
+### Licencias de la voz
+
+| Qué | Licencia | Cómo se usa |
+|---|---|---|
+| Modelo y voces Supertonic 2 (Supertone) | [BigScience OpenRAIL-M](https://huggingface.co/Supertone/supertonic-2/blob/main/LICENSE): permite usar y publicar, con restricciones de uso (nada dañino, engañoso o de suplantación) que también obligan a quien lo use | Se descarga desde Hugging Face en una revisión fija; no está en este repositorio |
+| Código de ejemplo de Supertonic | MIT (Supertone) | Base de `js/voice/supertonic.js` |
+| [onnxruntime-web](https://github.com/microsoft/onnxruntime) 1.22.0 | MIT | Desde jsDelivr |
+
+Las voces son las que trae el modelo; no se clonó a ninguna persona.
 
 ## Publicación
 
@@ -110,7 +140,10 @@ js/
   faces.js       fotos de los participantes (solo en el navegador)
   postcard.js    el marco de las postales
   looks.js       estilos de imagen de la transmisión
-  narrators.js   las frases de cada relator
+  narrators/     un archivo por dupla: nombres, voces y guion
+  announcer.js   decide qué se dice y cuándo (prioridades, cortes, silencios)
+  voice/         voz neuronal (descarga, worker, inferencia), voz del sistema y panel
+  booth/         la cabina y sus diez personajes
   rainbow.js     arcoíris de la premiación
   render.js      escena 3D: óvalo, partidor, tribuna con público, cámaras, hora del día, lluvia, podio, nombres y minimapa
   track.js       geometría del óvalo (metros recorridos y distancia a la baranda → mundo)
@@ -130,8 +163,8 @@ js/
   antics.js      su puesta en escena
   director.js    cámara automática
   spectacle.js   pantalla gigante y fuegos artificiales
-  commentary.js  relator
-  audio.js       sonido (Web Audio) y voz
+  commentary.js  escribe el guion de la carrera a partir de la semilla
+  audio.js       sonido (Web Audio) y mezcla de la voz
   music.js       la música de cada mundo
 ```
 

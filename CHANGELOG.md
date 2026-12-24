@@ -740,3 +740,30 @@ mecánicas, mundos ni eventos nuevos.
 **Pruébalo:** abre el juego, cambia de mundo y toca **Largar**.
 
 **Commits:** los que empiezan con `UI:` (`git log --grep '^UI'`).
+
+---
+
+## 47. 🎙️ El narrador, de nuevo
+
+- **Voz neuronal en tu equipo** (Supertonic 2): se descarga una sola vez al
+  encender la voz, se puede cancelar y sigue donde quedó; largar no la espera.
+  Ningún nombre sale del navegador. Cómo se eligió y sus licencias están en el
+  [README](README.md#la-voz).
+- **Cinco duplas** con voces distintas: un relator y un comentarista que le
+  responde, cada uno con guion propio.
+- **Relato según lo que se ve:** el guion sale de la semilla, se sintetiza por
+  adelantado, sube de intensidad hacia la meta, corta el relleno cuando pasa algo
+  importante y deja silencios. La música y el ambiente bajan mientras habla.
+- **La cabina:** el personaje en la misma geometría facetada del juego, con la
+  boca según el audio. También sale en el video descargado. Se puede ocultar.
+
+| Elegir relator | En carrera |
+| --- | --- |
+| <img src="docs/changelog/47-relator-pc.jpg" width="420" alt="El relator elegido en su cabina, junto a las opciones"> | <img src="docs/changelog/47-cabina-pc.jpg" width="420" alt="La cabina en la esquina durante la carrera"> |
+
+<img src="docs/changelog/47-cabina-cel.jpg" width="220" alt="La cabina en un celular">
+
+**Pruébalo:** elige un relator, toca **Escuchar muestra**, enciende **Relato por
+voz** y **Largar**.
+
+**Commits:** los que empiezan con `Relato` y `Cabina` (`git log --grep '^Relato\|^Cabina'`).
