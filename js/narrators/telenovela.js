@@ -20,7 +20,7 @@ export default {
     stumble: ["¡{a} tropieza! ¡Alguien aflojó esa herradura!", "¡{a} trastabilla! ¡Sabotaje!"],
     collapse: ["¡{a} se desploma! ¡Un médico! ¡Y un primer plano!", "¡{a} no puede más! ¡Traigan las sales!"],
     early: ["{a} va adelante, pero guarda un secreto terrible.", "{a} sonríe en la punta. Sabe demasiado."],
-    half: ["{a} le saca {gap} a {b}. {b} jura venganza.", "Mitad de capítulo: {a} primero, {b} indignado."],
+    half: ["{a} le saca {gap} a {b}. {b} jura venganza.", "Mitad de capítulo: {a} primero, {b} no lo perdona."],
     stretch: ["¡La recta final! ¡El momento de las confesiones!", "¡Llegó la hora de la verdad!", "¡Que nadie vaya a comerciales!"],
     close200: ["¡{a} y {b}, eran hermanos! ¡Y pelean por todo!", "¡Doscientos metros! ¡{a} o {b}, el corazón no sabe!"],
     solo200: ["¡{a} se escapa con la herencia!", "¡A doscientos, {a} ya elige el vestido!"],

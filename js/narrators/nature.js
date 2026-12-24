@@ -15,7 +15,7 @@ export default {
     charge: ["Desde la retaguardia, {a} inicia la cacería.", "{a} guardó energías, como el guepardo.", "Algo se mueve entre el grupo: es {a}."],
     comeback: ["Contra todo pronóstico, {a} regresa del fondo.", "La adaptación de {a} es asombrosa."],
     fade: ["El desgaste alcanza a {a}.", "{a} necesita agua, y sombra."],
-    straggler: ["{a} queda rezagado. Los buitres toman nota.", "{a} se separa de la manada, pensativo.", "Lejos del grupo, {a} contempla el paisaje."],
+    straggler: ["{a} se queda atrás. Los buitres toman nota.", "{a} se separa de la manada, con aire pensativo.", "Lejos del grupo, {a} contempla el paisaje."],
     pack: ["La manada viaja compacta. Es su defensa.", "Todos juntos. Nadie quiere ser el primero en caer."],
     stumble: ["{a} tropieza. La pradera contiene el aliento.", "Un paso en falso de {a}."],
     collapse: ["{a} se detiene. Quizás solo quiere contemplar la vida.", "{a} no seguirá. La naturaleza es implacable."],
@@ -42,7 +42,7 @@ export default {
     champion: ["{a} venció la última vez. La manada lo recuerda."],
     revenge: ["{a} cerró la columna la última vez. Vuelve distinto."],
     again: ["{a} suma {n} triunfos seguidos. Nace una dinastía."],
-    redeemed: ["De último a primero: {a} ha evolucionado."],
+    redeemed: ["Del fondo a la cima: {a} ha evolucionado."],
     lastPlace: ["{b} superó a {a} {margin}. {a} cierra la manada."],
   },
   sideLines: {

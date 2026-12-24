@@ -62,7 +62,7 @@ const ANTIC_CALLS = {
   flip: ["¡Voltereta de {a}!", "¡{a} da una vuelta completa!"],
   giant: ["¡{a} está gigante!", "¡{a} comió un hongo y creció!"],
   tiny: ["¡{a} se encogió!", "¡{a} mide un dedal!"],
-  bees: ["¡Abejas sobre {a}!", "¡A {a} lo persiguen las abejas!"],
+  bees: ["¡Abejas sobre {a}!", "¡A {a} le zumban las abejas!"],
   dog: ["¡Un perro en la pista!", "¡Se metió un perro a correr!"],
 };
 

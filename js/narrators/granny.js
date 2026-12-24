@@ -33,7 +33,7 @@ export default {
     winnerPhoto: ["La fotito dice que ganó {a}, {margin}.", "¡Salió en la foto {a}, {margin}!"],
     places: ["Y después {b} y {c}. Para todos hay."],
     second: ["Y {b} segundo, muy bien."],
-    second3: ["{a}, segundito, muy bien portado.", "{a} va segundo, con su buena letra."],
+    second3: ["{a}, en segundo lugar y con muy buena conducta.", "{a} va segundo, con su buena letra."],
     third: ["{a} va tercero. Para mí es el más bonito.", "Qué tranquilo {a}, en tercer lugar."],
     last: ["{a} va último, pero con mucha dignidad.", "Al final va {a}. Le guardé torta."],
     front: ["Miren qué bien corre {a}.", "{a} ni se despeina."],
@@ -42,7 +42,7 @@ export default {
     champion: ["{a} ganó la otra vez. Qué aplicado."],
     revenge: ["{a} llegó último la otra vez. Hoy desayunó bien."],
     again: ["¡Van {n} seguidas de {a}! ¡Qué familia!"],
-    redeemed: ["¡La otra vez último y hoy primero! ¡{a}!"],
+    redeemed: ["¡La otra vez al final y hoy adelante de todos! ¡{a}!"],
     lastPlace: ["{b} le ganó a {a} {margin}. No llore, mijo."],
   },
   sideLines: {
