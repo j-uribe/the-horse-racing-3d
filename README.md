@@ -69,6 +69,8 @@ Sin frameworks y sin compilar: HTML, CSS y JavaScript (módulos ES). La escena 3
 
 **Relato por voz** usa de entrada la mejor voz en español del sistema. La voz neuronal [Supertonic 2](https://huggingface.co/Supertone/supertonic-2) es opcional: se baja solo con su botón, que dice cuánto pesa, y nunca sola (tampoco con datos móviles o ahorro de datos, donde además lo avisa). Se ejecuta **en el equipo de quien juega**, en un worker: los nombres no salen del navegador. Largar no espera la descarga; se puede cancelar y después sigue donde quedó. Una vez guardada, se carga sola desde el equipo. No se ofrece en iPhone/iPad ni con menos de 4 GB de memoria, y se descarta si sintetiza demasiado lento.
 
+La descarga va por trozos (Range) y acepta el archivo completo cuando un nodo de la CDN ignora el pedido, como pasa a veces en jsDelivr. Ante un corte breve se reintenta solo; si no, se explica la causa, con un detalle para copiar (archivo, error, cuánto bajó y motor), y se ofrece **Reintentar**. Los modelos se comprueban con SHA-256 y un archivo dañado se borra.
+
 Si la voz, la cabina, el sonido o el video fallan, la carrera sigue y queda un aviso en la consola.
 
 - **Descarga:** unos 289 MB con WebGPU (unos 278 MB sin WebGPU), guardados en la caché del navegador. Desde caché, la voz queda lista en 1,2 s.
@@ -107,6 +109,8 @@ https://j-uribe.github.io/the-horse-racing-3d/?p=Ana|Benjamín|Constanza&s=<semi
 ```
 
 El botón **Compartir carrera** del resultado lo genera solo.
+
+GitHub Pages deja los archivos 10 minutos en la caché del navegador: justo después de publicar puede mezclar archivos viejos y nuevos. Si algo se ve raro, recarga forzando (Cmd/Ctrl + Mayús + R) o espera esos minutos.
 
 ## Probar en local
 

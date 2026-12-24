@@ -3,7 +3,7 @@
 import { manifest, totalBytes } from "./model.js";
 import { missingBytes } from "./download.js";
 
-const BUSY_FLAG = "thr-voice-loading"; // si la pestaña muere cargando, no se insiste
+const BUSY_FLAG = "thr-voice-loading"; // si la pestaña muere cargando, no se vuelve a cargar sola
 const KEEP = 400; // frases sintetizadas que se guardan en memoria
 const store = (key, value) => { try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch {} };
 const stored = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
@@ -19,8 +19,24 @@ function unfit() {
   if ((navigator.deviceMemory ?? 8) < 4) return "A este equipo le falta memoria para la voz neuronal.";
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if (ios) return "En iPhone y iPad se usa la voz del sistema.";
-  if (stored(BUSY_FLAG)) return "La voz neuronal cerró el navegador la última vez.";
   return null;
+}
+
+const CAUSES = {
+  network: "La conexión se cortó durante la descarga. Lo que alcanzó a bajar queda guardado.",
+  http: "El servidor de la descarga no entregó un archivo. Prueba en unos minutos.",
+  damaged: "Un archivo guardado estaba dañado y se borró.",
+  storage: "No se pudo guardar ni armar la descarga en este navegador.",
+  runtime: "No se pudo cargar el motor de la voz. Revisa la conexión o el bloqueador de contenido.",
+  model: "La voz se descargó, pero este navegador no pudo ponerla en marcha.",
+  memory: "A este navegador le faltó memoria para la voz neuronal. Cierra otras pestañas.",
+};
+
+/** La causa en palabras simples, con un detalle corto para copiar si hay que rastrearla. */
+function explain(kind, detail = "") {
+  const fetching = /fetch|network|dynamically imported/i.test(detail);
+  const cause = /memory|allocation/i.test(detail) ? "memory" : kind === "model" && fetching ? "runtime" : kind;
+  return `${CAUSES[cause] ?? CAUSES.model} (Detalle: ${detail})`;
 }
 
 export class NeuralVoice {
@@ -29,7 +45,11 @@ export class NeuralVoice {
     this.onStatus = onStatus;
     this.state = "off";
     this.progress = 0;
-    this.message = "";
+    // recargar o cerrar no es caerse: solo una caída deja la marca
+    this.crashed = !!stored(BUSY_FLAG);
+    this.message = this.crashed ? "El navegador se cerró mientras preparaba la voz." : "";
+    this.unsaved = "";
+    globalThis.addEventListener?.("pagehide", () => { if (this.worker) store(BUSY_FLAG, null); });
     this.worker = null;
     this.audio = new Map(); // clave → { pcm, rate }
     this.jobs = []; // pendientes, el primero es el siguiente
@@ -56,6 +76,7 @@ export class NeuralVoice {
     const problem = unfit();
     if (problem) return this.set("off", problem);
     this.progress = 0;
+    this.crashed = false;
     this.set("loading");
     const backend = await detectBackend();
     if (this.state !== "loading") return; // se canceló mientras tanto
@@ -65,26 +86,28 @@ export class NeuralVoice {
 
   start(backend) {
     this.worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
-    const fail = (message) => {
+    const fail = (message, gpuMayBeAtFault) => {
       this.kill();
       // con la tarjeta de video falló: queda la vía lenta, que ya no descarga casi nada
-      if (backend === "webgpu" && this.state === "loading") return this.start("wasm");
+      if (gpuMayBeAtFault && backend === "webgpu" && this.state === "loading") return this.start("wasm");
       this.set("off", message);
     };
-    this.worker.onerror = () => fail("No se pudo iniciar la voz neuronal.");
+    this.worker.onerror = (event) => fail(`No se pudo iniciar la voz neuronal. Recarga la página. (Detalle: ${event.message || "worker"} · ${backend})`, true);
     this.worker.onmessage = ({ data }) => {
       if (data.type === "progress") { this.progress = data.loaded / data.total; this.set("loading"); }
       else if (data.type === "starting") { this.progress = 1; store(BUSY_FLAG, "1"); this.set("loading"); }
       else if (data.type === "ready") {
         store(BUSY_FLAG, null);
         this.backend = data.backend;
+        this.unsaved = data.unsaved;
         this.rtf = data.rtf;
-        if (data.rtf > 0.9) { this.kill(); return this.set("off", "Este equipo sintetiza demasiado lento; se usa la voz del sistema."); }
+        if (data.rtf > 0.9) { this.kill(); return this.set("off", "Este equipo sintetiza demasiado lento para la voz neuronal."); }
         this.set("ready");
         this.next();
       } else if (data.type === "error") {
         store(BUSY_FLAG, null);
-        fail(/descarga|fetch|network/i.test(data.message) ? "Se cortó la descarga. Vuelve a encender la voz para seguir donde quedó." : "La voz neuronal no funcionó en este equipo.");
+        console.warn(`Voz neuronal (${backend}, ${data.kind}): ${data.detail}`);
+        fail(explain(data.kind, `${data.detail} · ${backend}`), data.kind === "model" || data.kind === "runtime");
       } else this.finish(data);
     };
     this.worker.postMessage({ type: "load", backend });

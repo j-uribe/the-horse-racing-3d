@@ -21,10 +21,12 @@ export function createVoicePanel({ neural, system, announcer, sound, isBusy, nar
     bar.value = neural.progress;
     action.hidden = state === "ready" || neural.unfit;
     const stored = missing === 0, partial = missing > 0 && missing < size;
-    action.textContent = state === "loading" ? "Cancelar" : stored ? "Activar voz neuronal" : partial ? `Seguir: faltan ${megas(missing)}` : `Descargar ${megas(size)}`;
+    const retry = state === "off" && !!neural.message;
+    const rest = partial ? `: faltan ${megas(missing)}` : "";
+    action.textContent = state === "loading" ? "Cancelar" : retry ? `Reintentar${rest}` : stored ? "Activar voz neuronal" : partial ? `Seguir${rest}` : `Descargar ${megas(size)}`;
     if (state === "ready") {
-      missing = 0;
-      text.textContent = "Voz neuronal lista. Se genera en este equipo.";
+      if (!neural.unsaved) missing = 0;
+      text.textContent = neural.unsaved ? `Voz neuronal lista, pero no quedó guardada: la próxima vez habrá que bajarla de nuevo. (Detalle: ${neural.unsaved})` : "Voz neuronal lista. Se genera en este equipo.";
     } else if (state === "loading") {
       text.textContent = neural.progress >= 1 ? "Preparando la voz neuronal…" : `Descargando voz neuronal: ${Math.round(neural.progress * 100)} % de ${megas(size)}. Mientras, voz del sistema.`;
     } else {
@@ -63,7 +65,7 @@ export function createVoicePanel({ neural, system, announcer, sound, isBusy, nar
     setVoice(box.checked);
     if (!box.checked) return;
     // lo ya descargado se carga solo; lo demás espera al botón
-    if (missing === 0) neural.enable();
+    if (missing === 0 && !neural.crashed) neural.enable();
     else sample();
   }));
   action.addEventListener("click", () => {
@@ -79,7 +81,7 @@ export function createVoicePanel({ neural, system, announcer, sound, isBusy, nar
 
   // segunda visita: solo se carga sola si ya está entera en el equipo
   setVoice(read("thr-voice") === "1");
-  count().then((bytes) => { if (bytes === 0 && announcer.enabled) neural.enable(); });
+  count().then((bytes) => { if (bytes === 0 && announcer.enabled && !neural.crashed) neural.enable(); });
 
   return { update, sample };
 }

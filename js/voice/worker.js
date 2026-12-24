@@ -4,7 +4,7 @@ import { download } from "./download.js";
 import { createSupertonic } from "./supertonic.js";
 import { master } from "./master.js";
 
-let engine = null, steps = 5;
+let engine = null, steps = 5, loaded = 0;
 const abort = new AbortController();
 
 async function loadRuntime(backend, binary) {
@@ -16,21 +16,32 @@ async function loadRuntime(backend, binary) {
   return ort;
 }
 
+// la excepción en una línea, sin direcciones largas
+const describe = (error) => {
+  const name = error?.name && error.name !== "Error" ? `${error.name}: ` : "";
+  return `${name}${error?.message ?? error}`.replace(/https?:\/\/\S*\/([^/?\s]*)\S*/g, "$1").slice(0, 80);
+};
+// anota en qué paso y con qué archivo falló, para explicarlo bien
+const during = (kind, task, file) => Promise.resolve(task).catch((error) => {
+  throw { kind: error?.kind ?? kind, detail: [error?.file ?? file, describe(error)].filter(Boolean).join(" · ") };
+});
+
 async function load(backend) {
   const files = manifest(backend), total = totalBytes(backend);
-  let loaded = 0, told = 0;
-  const data = await download(files, (n) => {
+  let told = 0;
+  loaded = 0;
+  const { files: data, unsaved } = await during("storage", download(files, (n) => {
     loaded += n;
     if (loaded - told > total / 200 || loaded === total) postMessage({ type: "progress", loaded: (told = loaded), total });
-  }, abort.signal);
+  }, abort.signal));
   postMessage({ type: "starting" });
 
-  const ort = await loadRuntime(backend, data.runtime);
+  const ort = await during("runtime", loadRuntime(backend, data.runtime), "onnxruntime");
   const json = (buffer) => JSON.parse(new TextDecoder().decode(buffer));
   const options = { executionProviders: [backend], graphOptimizationLevel: "all", intraOpNumThreads: 2, interOpNumThreads: 1 };
   const sessions = {};
   for (const name of ["duration", "encoder", "estimator", "vocoder"]) {
-    sessions[name] = await ort.InferenceSession.create(new Uint8Array(data[name]), options);
+    sessions[name] = await during("model", ort.InferenceSession.create(new Uint8Array(data[name]), options), name);
     data[name] = null;
   }
   const styles = {};
@@ -43,17 +54,20 @@ async function load(backend) {
   steps = backend === "webgpu" ? 5 : 4;
 
   // la primera pasada compila; la segunda dice si el equipo alcanza
-  await engine.say("Buenas tardes.", { steps });
+  await during("model", engine.say("Buenas tardes.", { steps }));
   const start = performance.now();
-  const probe = await engine.say("Los competidores se acomodan.", { steps });
+  const probe = await during("model", engine.say("Los competidores se acomodan.", { steps }));
   const rtf = (performance.now() - start) / 1000 / (probe.length / engine.rate);
-  postMessage({ type: "ready", backend, rtf });
+  postMessage({ type: "ready", backend, rtf, unsaved });
 }
 
 let queue = Promise.resolve();
 onmessage = ({ data }) => {
   if (data.type === "load") {
-    load(data.backend).catch((error) => postMessage({ type: "error", message: String(error?.message ?? error) }));
+    load(data.backend).catch((error) => {
+      const progress = `${Math.round(loaded / 1e6)}/${Math.round(totalBytes(data.backend) / 1e6)} MB`;
+      postMessage({ type: "error", kind: error?.kind ?? "model", detail: `${error?.detail ?? describe(error)} · ${progress}` });
+    });
   } else if (data.type === "say") {
     queue = queue.then(async () => {
       try {
