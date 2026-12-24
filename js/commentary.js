@@ -203,11 +203,13 @@ export class Commentator {
       this.said.add(text);
       out.push({ t, text, pri, who, excite: who === "side" ? Math.min(1, excite) : excite, ttl, still, ...extra });
       // después de cada frase la cabina respira: que se oiga la pista
-      const rest = pri >= 2.5 ? 0.35 : 0.7 + 0.9 * this.rnd();
+      const rest = pri >= 2.5 ? 0.35 : 1 + 1.1 * this.rnd();
       this.busy = t + this.lasts(text, who) + rest + (extra?.reply ? this.lasts(extra.reply) : 0);
       return true;
     };
     const free = t >= this.busy;
+    // si está por venir un grito de distancia, lo demás espera: lo cuenta ese grito
+    const crowded = [320, 205, 105].some((m) => remaining > m - 15 && remaining - m < 40);
     // cada hecho se cuenta una vez; si la cabina está ocupada, se intenta luego
     const event = (id, when, make, pri, opts) => {
       if (this.once.has(id) || !when) return false;
@@ -254,8 +256,6 @@ export class Commentator {
       }
     } else if (lead.i !== this.leader) {
       if (this.pending?.i !== lead.i) this.pending = { i: lead.i, since: t };
-      // si está por venir un grito de distancia, el cambio lo cuenta ese grito
-      const crowded = [320, 205, 105].some((m) => remaining > m - 15 && remaining - m < 32);
       // cerca del disco un cambio de mando es un grito, no un comentario
       const late = remaining < 130;
       const settled = late ? t - this.pending.since > 0.2 && remaining > 18 : free && t - this.pending.since > 0.35 && t - this.lastLead > 1.6 && remaining > 35 && !crowded;
@@ -313,7 +313,7 @@ export class Commentator {
       if (remaining < 620) {
         for (const [now, o] of list.slice(0, Math.max(2, Math.ceil(list.length / 3))).entries()) {
           const before = earlier.findIndex((e) => e.i === o.i);
-          if ((this.lastCharge[o.i] ?? -99) > t - 6 || t < this.busy || now === 0) continue;
+          if ((this.lastCharge[o.i] ?? -99) > t - 6 || t < this.busy || now === 0 || crowded) continue;
           const still = (at) => this.rank(o.i, at) <= now + 1;
           if (now <= 1 && list.length >= 5 && (this.worst[o.i] ?? 0) >= Math.ceil(list.length * 0.6) && !this.once.has(`back${o.i}`)) {
             this.once.add(`back${o.i}`);
