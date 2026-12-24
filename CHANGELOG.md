@@ -334,6 +334,16 @@ al galope, 🥸 bigote, ⛓️ cadena de oro o 🎀 moño. Sirven en cualquier m
 
 **Pruébalo:** toca **✏️ A elección** y usa los dos selectores junto a cada nombre.
 
-**Commit:** `PENDING`
+**Commit:** `6e4358d`
 
 También: se arregló un parpadeo de la laguna vista desde muy arriba (commit de esta entrada).
+
+## 21. Tercera revisión
+
+**Qué cambia:** se repasaron 17 escenarios en el navegador (mundos, cámaras,
+Gran Premio, Sala VAR, diario, celular, rendimiento con 12 competidores) y se
+ordenó el README para que se entienda de un vistazo cómo largar y qué trae.
+
+**Pruébalo:** abre el [README](README.md).
+
+**Commit:** `PENDING`

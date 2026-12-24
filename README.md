@@ -2,42 +2,45 @@
 
 Sortea turnos y órdenes con una carrera de caballos con estilo de transmisión hípica.
 
-La carrera se transmite en 3D:
-
-- **Óvalo completo**: largada en la recta opuesta, curva y recta final frente a la tribuna, con laguna en el césped interior y cordillera alrededor.
-- **Caballos y jinetes 3D** armados por código (sin modelos externos). Se cierran hacia la baranda y abren por fuera para adelantar; es solo escenificación, el orden de llegada sigue siendo el sorteado.
-- **Modo cine** (botón ⛶ o tecla F): la carrera ocupa toda la ventana y, si el navegador lo permite, toda la pantalla. Escape para salir.
-- **Cámaras** Director (automática), Transmisión, Cerca, Aérea y Jinete (teclas 1 a 5); tocar un nombre de la tabla hace que lo sigan.
-- **Repetición de la llegada** vista de frente y en cámara lenta (opcional).
-- **Podio** con los tres primeros, el ganador celebrando y papel picado.
-- **Pantalla gigante** con las posiciones en vivo, **fuegos artificiales** y ovación en la llegada.
-- **Público animado** que se levanta y salta en la recta final.
-- **Hinchada** con nombre propio: lienzos en la tribuna y vallas en la recta con cada participante; el del puntero salta más y el de quien abandona se desinfla.
-- **Hora del día**: tarde, atardecer, noche con focos o al azar (el azar sale de la semilla, así que un enlace compartido se ve igual).
-- **Música** propia de cada mundo, clarín de largada y la voz de cada montura, todo sintetizado (las melodías ajenas, *Obertura de Guillermo Tell* y *Jingle Bells*, son de dominio público).
-- **Fotofinish** hecha como la real (rendija sobre el disco), en pantalla cuando la llegada es estrecha y descargable desde el resultado.
-- **Video de la llegada**: se graba solo desde unos segundos antes del disco hasta el podio y se descarga desde el resultado (MP4 o WebM según el navegador).
-
 **▶ Jugar:** https://rinorambuena.github.io/the-horse-racing/
 
-- **Sorteo justo:** el orden de llegada se sortea antes de largar (Fisher–Yates con una semilla del generador criptográfico del navegador). **Cada orden posible tiene la misma probabilidad.** La carrera solo lo escenifica: remontadas, imprevistos y llegadas apretadas no cambian quién gana.
-- **Transmisión:** cámara que sigue al grupo de punta, zoom y cámara lenta en los últimos metros, y fotografía en blanco y negro cuando la llegada es estrecha.
-- **Relato en vivo** en pantalla y, si quieres, por voz (Web Speech API).
-- **Seis mundos:** Cordillera, Navidad, Atacama, la Luna, Neón 1986 y Fondo del mar (o sorpresa), cada uno con su paisaje, clima y disfraces.
-- **Monturas:** caballos, o unicornio, cebra, vaca, chancho, llama, avestruz, T-Rex y dragón, al azar (Zoológico) o elegidas por cada participante.
-- **Sobrevuelo de apertura** por el paisaje del mundo elegido, con rótulo de televisión.
-- **Accesorios** para cada participante (en *A elección*): corona, lentes, gorro de fiesta, capa que flamea, bigote, cadena de oro o moño. Viajan en el enlace compartido.
-- **Presentación** de cada competidor antes de largar, con ficha de televisión (se salta con un toque).
-- **Locuras en carrera** (OVNI, cohete, globos, plátano, perro invasor…): puro espectáculo, no cambian el resultado. Se pueden apagar.
-- **Gran Premio (opcional):** 3, 5 o 6 carreras seguidas, cada una en un mundo distinto, con puntos (10, 8, 6, 5, 4, 3, 2, 1), tabla general, desempate por mejores puestos y copa para el campeón. Cada carrera se sortea por separado y todos tienen la misma probabilidad de ganar la copa. La tabla se pierde al recargar la página.
-- **Imprevistos opcionales:** lluvia (pista pesada), trastabillones, salida lenta, caballo desbocado y colapso. El caballo que colapsa ya estaba sorteado último.
-- **Zoom al último lugar (opcional):** tras anunciar al ganador, repetición en cámara lenta de la lucha por el último puesto, con fotografía si llegan juntos.
-- **Sala VAR:** después de la carrera, recórrela adelante y atrás, en cámara lenta, siguiendo a quien quieras y girando la cámara con el dedo o el mouse (espacio y flechas en el teclado).
-- **La Gaceta del Hipódromo:** la portada de diario de cada carrera, con titular según lo que pasó, retrato del ganador, foto de llegada, resultado y notas, descargable como imagen.
-- **Resultado oficial** con márgenes (nariz, cabeza, cuerpos), botón para copiar el orden y un enlace que reproduce la misma carrera.
-- De 2 a 12 participantes, con mandiles numerados en los colores estándar.
+**Para largar en segundos:** abre, escribe los nombres (de 2 a 12) y toca **Largar**. Todo lo demás es opcional. El detalle de lo nuevo, con capturas, está en el [CHANGELOG](CHANGELOG.md).
 
-Sin frameworks y sin compilar: HTML, CSS y JavaScript (módulos ES). La escena 3D usa [Three.js](https://threejs.org) 0.160, importado como módulo desde jsDelivr. El sonido está sintetizado con Web Audio.
+## Sorteo justo
+
+El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla del generador criptográfico del navegador). **Cada orden posible tiene la misma probabilidad.** La carrera solo lo escenifica: mundos, monturas, locuras, remontadas, imprevistos y llegadas apretadas no cambian quién gana.
+
+## Qué trae
+
+**Tu carrera**
+
+- **Seis mundos:** Cordillera, Navidad, Atacama, la Luna, Neón 1986 y Fondo del mar (o sorpresa), cada uno con su paisaje, clima, disfraces y música.
+- **Nueve monturas:** caballo, unicornio, cebra, vaca, chancho, llama, avestruz, T-Rex y dragón, al azar (Zoológico) o a elección.
+- **Accesorios** (en *A elección*): corona, lentes, gorro de fiesta, capa, bigote, cadena de oro o moño.
+- **Locuras en carrera** (OVNI, cohete, globos, plátano, perro invasor…). Se pueden apagar.
+- **Gran Premio:** 3, 5 o 6 carreras, cada una en un mundo distinto, con puntos (10, 8, 6, 5, 4, 3, 2, 1), desempate por mejores puestos y copa. Todos tienen la misma probabilidad de ganarla. La tabla se pierde al recargar la página.
+- **Imprevistos opcionales:** lluvia, trastabillones, salida lenta, caballo desbocado y colapso (el que colapsa ya estaba sorteado último).
+
+**La transmisión**
+
+- **Sobrevuelo de apertura** y **presentación** de cada competidor con ficha de televisión (se saltan con un toque).
+- **Cámaras** Director (automática), Transmisión, Cerca, Aérea y Jinete (teclas 1 a 5); tocar un nombre de la tabla hace que lo sigan.
+- **Relato en vivo** en pantalla y, si quieres, por voz (Web Speech API).
+- **Hinchada** con nombre propio, público que salta, pantalla gigante, fuegos artificiales y resplandor de luces.
+- **Modo cine** (botón ⛶ o tecla F) a pantalla completa; Escape para salir.
+- **Hora del día:** tarde, atardecer, noche con focos o al azar.
+- **Sonido** sintetizado: música propia de cada mundo, clarín y la voz de cada montura (las melodías ajenas, *Obertura de Guillermo Tell* y *Jingle Bells*, son de dominio público).
+- **Repetición de la llegada** de frente y en cámara lenta, y **zoom al último lugar** (opcional).
+
+**Después de la llegada**
+
+- **Podio** y **resultado oficial** con márgenes (nariz, cabeza, cuerpos), botón para copiar el orden y enlace que reproduce la misma carrera.
+- **Sala VAR:** recorre la carrera adelante y atrás, sigue a quien quieras y gira la cámara con el dedo o el mouse (espacio y flechas en el teclado).
+- **La Gaceta del Hipódromo:** la portada de diario de la carrera, descargable como imagen.
+- **Fotofinish** hecha como la real (rendija sobre el disco), descargable.
+- **Video de la llegada** grabado solo (MP4 o WebM según el navegador).
+
+Sin frameworks y sin compilar: HTML, CSS y JavaScript (módulos ES). La escena 3D usa [Three.js](https://threejs.org) 0.160, importado como módulo desde jsDelivr. Caballos, jinetes y escenarios se arman por código (sin modelos externos) y el sonido está sintetizado con Web Audio.
 
 ## Publicación
 
