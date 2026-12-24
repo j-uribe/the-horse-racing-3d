@@ -71,6 +71,7 @@ Al encender **Relato por voz** el juego descarga una sola vez la voz neuronal [S
 
 - **Descarga:** unos 289 MB con WebGPU (unos 278 MB sin WebGPU), guardados en la caché del navegador. Desde caché, la voz queda lista en 1,2 s.
 - **Consumo:** como máximo 2 hilos de CPU.
+- **Medido dentro del juego** (mismo equipo, 2 hilos): sintetizar toma entre 0,04 y 0,08 veces lo que dura el audio con WebGPU y 0,18 sin él; con 12 caballos la carrera va a 59,8 fps sin voz ni cabina y a 59,5 con ambas.
 - **Qué se probó antes de elegir** (MacBook con M4 Pro, Chrome; duración del audio de la frase entre paréntesis; palabras mal reconocidas por Whisper sobre 4 frases):
 
 | Voz | Descarga aprox. | Síntesis por frase | Palabras mal reconocidas |
