@@ -514,4 +514,4 @@ leyenda lo alienta por su nombre.
 
 **Pruébalo:** al terminar, **🎥 Sala VAR** → **📷 Postal** (o la tecla P).
 
-**Commit:** `PENDING`
+**Commit:** `cc96ac6`

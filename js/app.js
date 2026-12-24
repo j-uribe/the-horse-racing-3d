@@ -65,11 +65,10 @@ function photoStrip() {
 }
 
 // ---------------------------------------------------------------- entradas
+const writtenNames = () => $("names").value.split(/[\n;,]+/).map((s) => s.trim()).filter(Boolean);
+
 function parseNames() {
-  return $("names").value
-    .split(/[\n;,]+/)
-    .map((s) => s.trim())
-    .filter(Boolean)
+  return writtenNames()
     .slice(0, 12)
     .map((s) => s.slice(0, 20));
 }
@@ -83,7 +82,7 @@ const worldOf = (r) => WORLDS[resolveWorld(r)];
 let pickers;
 
 function updateNamesHint() {
-  const raw = $("names").value.split(/[\n;,]+/).map((s) => s.trim()).filter(Boolean);
+  const raw = writtenNames();
   const n = Math.min(raw.length, 12);
   const el = $("names-count");
   if (raw.length < 2) { el.textContent = "Necesitas al menos 2 participantes."; el.classList.add("err"); }
@@ -122,8 +121,7 @@ function faceHTML(name) {
 
 // las fotos se ofrecen para los nombres inscritos en este momento
 function renderFaces() {
-  const names = $("names").value.split(/[\n;,]+/).map((s) => s.trim()).filter(Boolean).slice(0, 12);
-  renderFaceList($("faces-list"), names, renderFaces, () => toast("No pude leer esa imagen."));
+  renderFaceList($("faces-list"), parseNames(), renderFaces, () => toast("No pude leer esa imagen."));
 }
 
 function clothHTML(h) {
