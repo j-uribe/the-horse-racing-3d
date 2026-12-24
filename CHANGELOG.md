@@ -6,7 +6,8 @@ son de la misma carrera para poder comparar.
 ## ⭐ Si solo tienes dos minutos
 
 Levanta el juego (`python3 -m http.server 8000` en esta carpeta y abre
-http://localhost:8000) y mira estas tres:
+http://localhost:8000). Para verlo todo de una vez, toca **🎲 Sorpréndeme**. Y
+no te pierdas estas tres:
 
 1. **Ocho mundos con todo cambiado.** Elige **🌋 Volcán** o **🍭 Dulcelandia** y
    toca **Largar**: la cámara sobrevuela el escenario antes de partir
@@ -533,3 +534,15 @@ leyenda lo alienta por su nombre.
 **Pruébalo:** al terminar, **🎥 Sala VAR** → **📷 Postal** (o la tecla P).
 
 **Commit:** `cc96ac6`
+
+## 34. 🎲 Sorpréndeme
+
+Un botón bajo **Largar** que arma la función completa al azar: mundo, zoológico
+de monturas, hora del día y relator, y larga. Es solo por esa vez (no cambia tus
+preferencias guardadas) y el orden se sortea igual de justo que siempre.
+
+![El botón, bajo Largar](docs/changelog/34-sorprendeme.jpg)
+
+**Pruébalo:** abre el juego y tócalo un par de veces.
+
+**Commit:** `PENDING`

@@ -419,3 +419,7 @@ select option { color: #111; }
 .faces button { background: none; border: 0; color: inherit; cursor: pointer; font-size: 14px; }
 .panel.locked .faces { opacity: 0.5; pointer-events: none; }
 .results-list .face { width: 24px; height: 24px; margin-right: 6px; vertical-align: middle; }
+
+.btn-surprise { background: rgba(10,25,18,0.72); color: var(--ivory); border: 1px solid rgba(201,165,75,0.6); border-radius: 999px; padding: 7px 16px; font-size: 14px; cursor: pointer; }
+.btn-surprise:hover { background: rgba(10,25,18,0.9); }
+.btn-surprise:disabled { opacity: 0.45; cursor: not-allowed; }

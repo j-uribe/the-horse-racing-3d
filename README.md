@@ -4,7 +4,7 @@ Sortea turnos y órdenes con una carrera de caballos con estilo de transmisión 
 
 **▶ Jugar:** https://rinorambuena.github.io/the-horse-racing/ (la versión publicada no cambia hasta que se suba esta rama; para ver lo nuevo, mira [Probar en local](#probar-en-local))
 
-**Para largar en segundos:** abre, escribe los nombres (de 2 a 12) y toca **Largar**. Todo lo demás es opcional. El detalle de lo nuevo, con capturas, está en el [CHANGELOG](CHANGELOG.md).
+**Para largar en segundos:** abre, escribe los nombres (de 2 a 12) y toca **Largar** (o **🎲 Sorpréndeme**, que elige mundo, monturas, hora y relator al azar). Todo lo demás es opcional. El detalle de lo nuevo, con capturas, está en el [CHANGELOG](CHANGELOG.md).
 
 ## Sorteo justo
 

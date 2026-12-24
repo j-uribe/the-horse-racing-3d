@@ -90,7 +90,7 @@ function updateNamesHint() {
   else { el.textContent = `${n} participantes inscritos.`; el.classList.remove("err"); }
   const ok = raw.length >= 2;
   $("btn-start").disabled = !ok || isBusy();
-  $("btn-start-overlay").disabled = !ok;
+  $("btn-start-overlay").disabled = $("btn-surprise").disabled = !ok;
 }
 
 const isBusy = () => ["intro", "pre", "running", "photo"].includes(mode);
@@ -806,6 +806,19 @@ function onStart() {
   } else startRace(newSeed(), undefined, nextCupRound() ?? undefined);
 }
 
+// un botón para verlo todo: mundo, monturas, hora y relator al azar (solo por esta vez)
+function surpriseMe() {
+  if (isBusy() || mode === "intro") return;
+  const any = (list) => list[Math.floor(Math.random() * list.length)];
+  shared = null;
+  $("idle-note").textContent = "Cada orden posible tiene la misma probabilidad.";
+  pickers.set({ world: any(Object.keys(WORLDS).filter((w) => w !== "classic")), stable: "zoo" });
+  $("hour").value = any(["day", "dusk", "night"]);
+  $("narrator").value = any(Object.keys(NARRATORS));
+  voice.style = NARRATORS[$("narrator").value].voice;
+  onStart();
+}
+
 function loadShared() {
   const link = parseShare(location.search);
   if (!link) return false;
@@ -863,6 +876,7 @@ function init() {
   $("opt-antics").addEventListener("change", (e) => { try { localStorage.setItem("thr-antics", e.target.checked ? "1" : "0"); } catch {} });
   $("btn-start").addEventListener("click", onStart);
   $("btn-start-overlay").addEventListener("click", onStart);
+  $("btn-surprise").addEventListener("click", surpriseMe);
   $("btn-new").addEventListener("click", () => { $("results").hidden = true; onStart(); });
   const syncCup = () => ($("cup-total").hidden = !$("opt-cup").checked);
   try {
