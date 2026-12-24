@@ -14,6 +14,7 @@ import { createStands } from "./stands.js";
 import { renderPostcard } from "./postcard.js";
 import { planAntics } from "./antics-plan.js";
 import { COURSE } from "./obstacles.js";
+import { createDuel, DUEL_SECONDS } from "./duel.js";
 import { LOOKS } from "./looks.js";
 import { NARRATORS } from "./narrators.js";
 import { Sound, Voice } from "./audio.js";
@@ -52,7 +53,7 @@ let comm = null;
 let mode = "idle"; // idle | intro | pre | running | photo | ...
 let intro = null; // { mounts, traits, step, idx }
 let raceT = 0, modeT = 0, timeScale = 1;
-let winnerCalled = false, closeCalled = false, announced = false, lastDecided = false, lastAnnounced = false, preLines = [], preIdx = 0, stuntsCalled = 0;
+let winnerCalled = false, closeCalled = false, announced = false, lastDecided = false, lastAnnounced = false, preLines = [], preIdx = 0, stuntsCalled = 0, dueled = false, duelUntil = 0;
 let shared = null;
 let lastBoard = 0, hoofAcc = 0, last = performance.now();
 let lastTick = { t: -10, pri: 0 };
@@ -275,6 +276,7 @@ function startRace(seed, cfg, round) {
   modeT = 0; raceT = 0; timeScale = 1;
   winnerCalled = false; closeCalled = false; announced = false; lastDecided = false; lastAnnounced = false;
   stuntsCalled = 0;
+  dueled = false; duelUntil = 0; duel.hide();
   $("board").style.visibility = "";
   $("replay-label").hidden = true;
   preLines = comm.pre(); preIdx = 0;
@@ -650,6 +652,7 @@ function frame(now) {
         ticker(`¡${p.name} y ${q.name} vienen cabeza a cabeza!`, 3);
       }
     } else target = 1.3;
+    if (performance.now() < duelUntil) target = 0.08;
     timeScale = ease(timeScale, target, 5, dtReal);
     let next = raceT + dtReal * timeScale;
     if (!winnerCalled && next >= winner.finishT) {
@@ -669,6 +672,7 @@ function frame(now) {
     raceT = next;
     for (const l of comm.update(raceT)) ticker(l.text, l.pri);
     callStunts(raceT);
+    if (mode === "running" && !winnerCalled) checkDuel(raceT);
     for (const l of scene.antics?.lines(raceT) ?? []) { ticker(l.text, 3); sound.boing(); sound.animal(resolveMounts(race)[l.horse]); }
     if (mode === "running" && raceT >= race.endT) finish();
   } else if (mode === "photo") {
@@ -812,6 +816,26 @@ function onStart() {
 }
 
 // un botón para verlo todo: mundo, monturas, hora y relator al azar (solo por esta vez)
+const duel = createDuel($("duel"));
+// el color de la chaquetilla, más oscuro, como telón del primer plano
+const shade = (hex) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.5 + 18).toString(16).padStart(2, "0")).join("");
+
+// Con la cámara del director, si a la entrada de la meta vienen pegados,
+// el tiempo casi se detiene y entran los primeros planos.
+function checkDuel(t) {
+  if (dueled || scene.view !== "auto") return;
+  const order = race.horses.filter((h) => !(h.collapse && t > h.collapse.t)).map((h) => ({ h, x: posAt(h, t) })).sort((a, b) => b.x - a.x);
+  const left = DISTANCE - order[0]?.x;
+  if (!(left < 115)) return;
+  dueled = true;
+  if (left < 60 || !order[1] || order[0].x - order[1].x > 2.2) return;
+  const close = order.filter((o) => order[0].x - o.x < 3).slice(0, 3);
+  duel.show(close.map(({ h }) => ({ portrait: scene.portrait(h.idx, shade(h.cloth[0])), name: h.name, cloth: h.cloth, num: h.num })));
+  duelUntil = performance.now() + DUEL_SECONDS * 1000;
+  ticker("⚔️ ¡Se miran, se miden! ¡Esto se define ahora!", 3);
+  sound.bugle();
+}
+
 // el relator avisa cuando el puntero llega a cada obstáculo de la pista loca
 const STUNT_CALLS = [
   { at: COURSE.hurdles[0], text: "🚧 ¡Vallas! ¡A saltar se ha dicho!" },

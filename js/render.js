@@ -964,7 +964,7 @@ export class Scene {
     return this.sharp(() => renderPhotoFinish(this.renderer, this.race, this.horses, (i, t) => this.offsetOf(i, t), this.H));
   }
 
-  portrait(i) { return this.sharp(() => renderPortrait(this.renderer, this.horses[i])); }
+  portrait(i, backdrop) { return this.sharp(() => renderPortrait(this.renderer, this.horses[i], backdrop)); }
 
   liftOf(i, t) { return this.antics?.effect(i, t).lift ?? 0; }
 

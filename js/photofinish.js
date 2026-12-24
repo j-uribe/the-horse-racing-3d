@@ -114,7 +114,7 @@ export function renderPhotoFinish(renderer, race, horses, offsetOf, maxHeight) {
 const PORTRAIT = 2.25; // ancho / alto del hueco en el diario
 
 /** Retrato del ganador en pleno galope, para el diario. H: su modelo en Scene. */
-export function renderPortrait(renderer, H) {
+export function renderPortrait(renderer, H, backdrop = null) {
   // se dibuja a tamaño fijo (también en celular) y después se restaura el de pantalla
   const size = renderer.getSize(new THREE.Vector2()), dpr = renderer.getPixelRatio(), gl = renderer.domElement;
   const width = 1200, height = Math.round(width / PORTRAIT);
@@ -122,11 +122,12 @@ export function renderPortrait(renderer, H) {
   out.width = width; out.height = height;
 
   const scene = studio();
-  scene.background = new THREE.Color("#a9c8e2");
-  scene.fog = new THREE.Fog("#a9c8e2", 14, 34);
+  // con "backdrop" es un fondo liso, sin pasto ni neblina
+  scene.background = new THREE.Color(backdrop ?? "#a9c8e2");
+  if (!backdrop) scene.fog = new THREE.Fog("#a9c8e2", 14, 34);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 48), new THREE.MeshStandardMaterial({ color: "#5f7f3a", roughness: 1 }));
   floor.rotation.x = -Math.PI / 2;
-  scene.add(floor);
+  if (!backdrop) scene.add(floor);
   const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
   camera.position.set(3.5, 1.75, 4.7);
   camera.lookAt(0.1, 1.6, 0);

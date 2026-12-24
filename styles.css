@@ -428,3 +428,25 @@ select option { color: #111; }
 .btn-surprise { background: rgba(10,25,18,0.72); color: var(--ivory); border: 1px solid rgba(201,165,75,0.6); border-radius: 999px; padding: 7px 16px; font-size: 14px; cursor: pointer; }
 .btn-surprise:hover { background: rgba(10,25,18,0.9); }
 .btn-surprise:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ---------- duelo final ---------- */
+.duel { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.2%; overflow: hidden; pointer-events: none; z-index: 8; background: rgba(8,10,14,0.6); animation: duel-fade 2.4s both; }
+.duel[hidden] { display: none; }
+.duel-band { position: relative; flex: 0 1 30%; margin: 0 -6%; overflow: hidden; background: var(--silk); border-block: 3px solid #fff; rotate: -5deg; animation: duel-in 0.32s cubic-bezier(0.2, 0.9, 0.2, 1) var(--delay) both; }
+.duel-band:nth-child(even) { animation-name: duel-in-back; }
+.duel-band canvas { position: absolute; top: 50%; left: 60%; translate: -50% -48%; height: 160%; animation: duel-zoom 2.4s linear both; }
+.duel-band:nth-child(even) canvas { left: 40%; }
+.duel-band::after { content: ""; position: absolute; inset: 0 -200px; opacity: 0.6; background: repeating-linear-gradient(0deg, transparent 0 9px, rgba(255,255,255,0.28) 9px 11px, transparent 11px 23px); -webkit-mask: repeating-linear-gradient(90deg, #000 0 90px, transparent 90px 200px); mask: repeating-linear-gradient(90deg, #000 0 90px, transparent 90px 200px); animation: duel-speed 0.18s linear infinite; }
+.duel-band p { position: absolute; left: 9%; bottom: 10%; margin: 0; display: flex; align-items: center; gap: 10px; max-width: 46%; color: #fff; font: italic 900 clamp(20px, 4.4vw, 46px)/1 var(--serif); text-shadow: 0 0 6px #000, 3px 3px 0 #000; }
+.duel-band p { z-index: 1; }
+.duel-band:nth-child(even) p { left: auto; right: 9%; }
+.duel-band p b { background: var(--silk); color: var(--ink); border: 2px solid #fff; padding: 2px 10px; text-shadow: none; font-size: 0.7em; }
+.duel-band p span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 4px 4px 0; }
+.duel strong { position: absolute; z-index: 2; left: 50%; top: 34%; translate: -50% -50%; white-space: nowrap; rotate: -5deg; color: #ffe14a; font: italic 900 clamp(26px, 6.5vw, 70px)/1 var(--serif); -webkit-text-stroke: 2px #7a0d12; text-shadow: 5px 5px 0 #7a0d12, 0 0 24px #000; animation: duel-slam 0.45s 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes duel-in { from { transform: translateX(-110%); } }
+@keyframes duel-in-back { from { transform: translateX(110%); } }
+@keyframes duel-zoom { from { scale: 1; } to { scale: 1.14; } }
+@keyframes duel-speed { to { transform: translateX(200px); } }
+@keyframes duel-slam { from { scale: 3; opacity: 0; } }
+@keyframes duel-fade { 0% { opacity: 0; } 6%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 640px) { .duel strong { top: 50%; } }

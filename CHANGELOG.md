@@ -587,4 +587,18 @@ En el panel, Pista loca, Locuras y Gran Premio van juntas en **Espectáculo**.
 
 **Pruébalo:** toca **⚙️ Ajustes**.
 
+**Commit:** `abeeb05`
+
+## 38. ⚔️ Duelo final, estilo anime
+
+Si a unos cien metros de la meta los punteros vienen pegados, **el tiempo casi
+se detiene** y entran sus primeros planos en franjas diagonales, con líneas de
+velocidad, su número y su nombre: «¡DUELO FINAL!», o «¡TODOS POR TODO!» si son
+tres. Toque de clarín y a correr. Sale con la cámara **Director** (la de fábrica).
+
+![Tres punteros en el duelo final](docs/changelog/38-duelo.jpg)
+
+**Pruébalo:** larga con la cámara Director; no pasa en todas las carreras, solo
+en las apretadas.
+
 **Commit:** `PENDING`
