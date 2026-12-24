@@ -68,6 +68,23 @@
   </header>
 
   <main class="layout">
+    <aside class="entries" id="entries" aria-labelledby="entries-title">
+      <header class="section-head">
+        <h2 id="entries-title"><label for="names">Participantes</label></h2>
+        <p id="names-count" aria-live="polite"></p>
+      </header>
+      <div class="lineup">
+        <ol class="cloths" id="cloths" aria-hidden="true"></ol>
+        <textarea id="names" rows="12" spellcheck="false" autocomplete="off" wrap="off" placeholder="Un nombre por línea, o pega la lista" aria-describedby="names-help"></textarea>
+      </div>
+      <p class="hint" id="names-help">Uno por línea, de 2 a 12. También puedes pegar una lista.</p>
+      <div class="entry-extras">
+        <button type="button" class="btn" data-dialog="faces-dialog"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg><span>Ponerles foto</span></button>
+        <button type="button" class="btn" data-dialog="stake-dialog" id="btn-stake"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg><span id="stake-summary">¿Qué está en juego?</span></button>
+      </div>
+      <p class="fair">El orden se sortea al largar con el generador criptográfico del navegador: <strong>cada orden posible tiene la misma probabilidad</strong>. Lo que pasa en la pista lo escenifica, no lo cambia.</p>
+    </aside>
+
     <section class="stage" aria-label="Carrera">
       <div class="screen" id="screen">
         <canvas id="track" aria-label="Transmisión de la carrera"></canvas>
@@ -178,23 +195,6 @@
         <button type="button" class="btn" id="btn-program" hidden><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>Volver al programa</span></button>
       </div>
     </section>
-
-    <aside class="entries" id="entries" aria-labelledby="entries-title">
-      <header class="section-head">
-        <h2 id="entries-title"><label for="names">Participantes</label></h2>
-        <p id="names-count" aria-live="polite"></p>
-      </header>
-      <div class="lineup">
-        <ol class="cloths" id="cloths" aria-hidden="true"></ol>
-        <textarea id="names" rows="12" spellcheck="false" autocomplete="off" wrap="off" placeholder="Un nombre por línea, o pega la lista" aria-describedby="names-help"></textarea>
-      </div>
-      <p class="hint" id="names-help">Uno por línea, de 2 a 12. También puedes pegar una lista.</p>
-      <div class="entry-extras">
-        <button type="button" class="btn" data-dialog="faces-dialog"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg><span>Ponerles foto</span></button>
-        <button type="button" class="btn" data-dialog="stake-dialog" id="btn-stake"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg><span id="stake-summary">¿Qué está en juego?</span></button>
-      </div>
-      <p class="fair">El orden se sortea al largar con el generador criptográfico del navegador: <strong>cada orden posible tiene la misma probabilidad</strong>. Lo que pasa en la pista lo escenifica, no lo cambia.</p>
-    </aside>
 
     <section class="deck" id="deck" aria-label="Programa de la carrera">
       <div class="deck-worlds">

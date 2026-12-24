@@ -37,11 +37,11 @@
 
 /* ---------- un ambiente por mundo ---------- */
 :root, [data-world="classic"] { --bg: #0d2018; --surface: #153024; --raise: #204534; --line: #3b6a54; --accent: #ffc93c; --accent-ink: #231a00; }
-[data-world="xmas"]    { --bg: #0d1a2e; --surface: #152843; --raise: #1f395c; --line: #3d5c8a; --accent: #ff6a5e; --accent-ink: #230603; }
+[data-world="xmas"]    { --bg: #0d1a2e; --surface: #152843; --raise: #1f395c; --line: #3b5884; --accent: #ff8076; --accent-ink: #230603; }
 [data-world="desert"]  { --bg: #26160d; --surface: #382115; --raise: #4f2f1d; --line: #7d5034; --accent: #ffa13d; --accent-ink: #2a1200; }
 [data-world="moon"]    { --bg: #0f1017; --surface: #1c1e2b; --raise: #2a2e40; --line: #4a516e; --accent: #c5d1ff; --accent-ink: #101534; }
 [data-world="neon"]    { --bg: #120726; --surface: #1f0f40; --raise: #30195c; --line: #5c389c; --accent: #ff5cbc; --accent-ink: #23001a; }
-[data-world="ocean"]   { --bg: #04242f; --surface: #093643; --raise: #11505f; --line: #27798a; --accent: #3fe6c4; --accent-ink: #00261e; }
+[data-world="ocean"]   { --bg: #04242f; --surface: #093643; --raise: #11505f; --line: #237082; --accent: #3fe6c4; --accent-ink: #00261e; }
 [data-world="volcano"] { --bg: #1b0c0b; --surface: #2e1513; --raise: #46201b; --line: #7a3b2f; --accent: #ff8133; --accent-ink: #240c00; }
 [data-world="candy"]   { --bg: #2a0e2a; --surface: #43183d; --raise: #5e2554; --line: #93437f; --accent: #ff9ccc; --accent-ink: #3a0626; }
 [data-world="random"]  { --bg: #15171f; --surface: #222633; --raise: #313747; --line: #576079; --accent: #f2eee2; --accent-ink: #15171f; }
@@ -304,6 +304,7 @@ canvas.overlay { position: absolute; inset: 0; width: 100%; height: 100%; displa
 .stables .name { padding: 2px 0 var(--s1); }
 
 .deck-narrator .switch { min-height: 30px; font-size: 14px; }
+@media (pointer: coarse) { .deck-narrator .switch { min-height: var(--target); } }
 .deck-narrator .seg button { flex: 1 1 auto; padding-inline: var(--s2); }
 .deck-show { flex-direction: row !important; flex-wrap: wrap; align-content: flex-start; max-width: 292px; }
 .deck-show h2 { width: 100%; }
@@ -539,7 +540,8 @@ input[type="text"]:focus-visible { outline: 3px solid var(--accent); }
   .screen.cinema .idle { position: absolute; }
   .idle p { display: none; }
   .idle p.shared { display: block; text-align: center; }
-  .btn-start { flex: 1; min-height: 56px; font-size: 24px; }
+  .btn-start { flex: 1; min-height: 56px; font-size: 22px; padding-inline: var(--s3); }
+  .btn-surprise { padding-inline: var(--s3); }
   .screen:has(.idle:not([hidden])) .btn-reopen, .btn-reopen { bottom: 64px; }
   .badge { min-width: 0; top: var(--s2); left: var(--s2); padding: var(--s1) var(--s3); }
   .badge strong { font-size: 17px; }
@@ -574,7 +576,10 @@ input[type="text"]:focus-visible { outline: 3px solid var(--accent); }
   .review-hint { display: none; }
   .screen.reviewing .board { display: none; }
   .review-bar { gap: var(--s1); padding: var(--s2); }
-  .review-bar .seg[data-for="review-follow"] { width: 100%; }
+  .review-bar { padding-inline: var(--s2); }
+  .review-bar .seg[data-for="review-follow"] { width: 100%; order: 1; }
+  #review-shot span { display: none; }
+  #review-exit { margin-left: auto; }
   .duel strong { top: 50%; }
 }
 
