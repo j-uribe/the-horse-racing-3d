@@ -76,8 +76,24 @@ De paso, duración, hora, repeticiones e imprevistos quedaron plegados en
 
 **Pruébalo:** Monturas → **Zoológico** → **Largar**.
 
-**Commit:** `PENDING`
+**Commit:** `dd798d6`
 
 ![Zoológico en carrera](docs/changelog/03-zoologico.jpg)
 ![Una cebra y un unicornio de cerca](docs/changelog/03-cerca.jpg)
 ![Podio con chancho, llama y dragón](docs/changelog/03-podio.jpg)
+
+---
+
+## 4. 📺 Presentación de los competidores
+
+Antes de largar, la transmisión presenta uno por uno: cada montura posa en una
+tarima con foco, la tribuna detrás y una ficha con número, nombre, especie y un
+dato de color ("Brazos cortos, ambiciones largas"). Dura como mucho 11 segundos
+y se salta con un toque, con **Saltar presentación** o con la barra espaciadora.
+Se puede apagar en Opciones avanzadas.
+
+**Pruébalo:** Monturas → **Zoológico** → **Largar**.
+
+**Commit:** `PENDING`
+
+![Ficha de presentación de un T-Rex](docs/changelog/04-presentacion.jpg)

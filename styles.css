@@ -274,3 +274,28 @@ select option { color: #111; }
 .mount-list label { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 8px; align-items: center; font-size: 13px; }
 .mount-list span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mount-list select { padding: 4px 6px; font-size: 13px; }
+
+/* ---------- presentación ---------- */
+.btn-skip {
+  display: none; position: absolute; top: 10px; right: 10px; z-index: 2; font-size: 12px; padding: 6px 12px;
+  background: rgba(10,25,18,0.78); color: var(--ivory); border: 1px solid rgba(201,165,75,0.6); border-radius: 999px;
+}
+.screen.presenting { cursor: pointer; }
+.screen.presenting .btn-skip { display: block; }
+.screen.presenting .board, .screen.presenting .badge { display: none; }
+.intro-card {
+  position: absolute; right: 5%; top: 50%; translate: 0 -50%; width: min(290px, 40%); padding: 18px 20px;
+  background: var(--ivory); color: var(--ink); border-radius: 8px; animation: row-in 0.3s ease-out;
+  box-shadow: 0 0 0 1px var(--gold), 0 0 0 5px var(--ivory), 0 0 0 6px var(--gold), 0 18px 50px rgba(0,0,0,0.45);
+}
+.intro-card .cloth { width: 46px; height: 38px; font-size: 24px; float: right; }
+.intro-card .kicker { color: var(--burgundy); font-size: 10px; }
+.intro-card h3 { margin: 6px 0 2px; font: 700 clamp(20px, 3vw, 30px)/1.1 var(--serif); overflow-wrap: anywhere; }
+.intro-mount { margin: 0; font-weight: 700; font-size: 14px; color: var(--green-3); }
+.intro-trait { margin: 8px 0 0; font: italic 14px/1.4 var(--serif); color: #5a5548; }
+@media (max-width: 640px) {
+  .intro-card { right: 10px; left: 10px; width: auto; top: auto; bottom: 62px; translate: 0; padding: 10px 14px; }
+  .intro-card h3 { font-size: 20px; margin-top: 2px; }
+  .intro-trait { margin-top: 4px; font-size: 12.5px; }
+  .intro-card .cloth { width: 36px; height: 30px; font-size: 18px; }
+}

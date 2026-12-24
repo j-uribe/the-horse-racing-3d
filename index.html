@@ -44,6 +44,9 @@
           <small>Revisando la llegada…</small>
         </div>
 
+        <div class="intro-card" id="intro-card" hidden></div>
+        <button type="button" class="btn-skip" id="btn-skip">Saltar presentación ▸▸</button>
+
         <div class="idle" id="idle">
           <button class="btn-gold big" id="btn-start-overlay">Largar</button>
           <p id="idle-note">Cada orden posible tiene la misma probabilidad.</p>
@@ -117,6 +120,10 @@
           <option value="night">Noche, con focos</option>
           <option value="random">Al azar</option>
         </select>
+        <div class="event opt">
+          <label><input type="checkbox" id="opt-intro" checked /> Presentación de competidores</label>
+          <small>Antes de largar, cada uno posa para las cámaras. Se salta con un toque.</small>
+        </div>
         <div class="event opt">
           <label><input type="checkbox" id="opt-finish" checked /> Repetición de la llegada</label>
           <small>Tras el ganador, la llegada otra vez en cámara lenta, vista de frente.</small>

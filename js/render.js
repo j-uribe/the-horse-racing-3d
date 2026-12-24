@@ -23,6 +23,7 @@ const MAX_PARTICLES = 700;
 const STAND_S0 = DISTANCE - 220, STAND_S1 = DISTANCE + 45;
 const STAND_Z0 = RAIL_OUT + 28;
 const PODIUM_S = DISTANCE + 14, PODIUM_OFF = -32;
+const SHOW_S = DISTANCE - 70, SHOW_OFF = -16; // tarima de la presentación
 
 export const HOURS = {
   day: {
@@ -135,6 +136,7 @@ export class Scene {
     this.buildSky();
     this.buildLamps();
     this.buildPodium();
+    this.buildShowcase();
     this.buildEffects();
     this.buildMiniMap();
     this.setEnvironment("day", false, "classic");
@@ -441,6 +443,48 @@ export class Scene {
     g.updateMatrixWorld(true);
   }
 
+  buildShowcase() {
+    const g = placeOnTrack(new THREE.Group(), SHOW_S, SHOW_OFF);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.9, 0.36, 48), new THREE.MeshStandardMaterial({ color: "#14241c", roughness: 0.4, metalness: 0.4 }));
+    disc.position.y = 0.18; disc.receiveShadow = true;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(2.62, 0.07, 8, 64), new THREE.MeshStandardMaterial({ color: "#222", emissive: "#ffd36a", emissiveIntensity: 2 }));
+    rim.rotation.x = Math.PI / 2; rim.position.y = 0.37;
+    // foco propio para que se vean bien a cualquier hora
+    const spot = new THREE.PointLight("#fff1d6", 45, 14, 1.6);
+    spot.position.set(1.5, 4.2, -3.2);
+    g.add(disc, rim, spot);
+    g.visible = false;
+    this.showcase = g;
+    this.scene.add(g);
+    this.showIdx = null;
+    this.showT = 0;
+  }
+
+  /** Muestra a un solo competidor en la tarima; null vuelve a la carrera. */
+  present(idx) {
+    if (idx === this.showIdx) return;
+    this.showIdx = idx;
+    this.showT = 0;
+    this.showcase.visible = idx != null;
+    for (const H of this.horses) H.root.visible = true;
+    if (idx == null) { this.camera.clearViewOffset(); this.snap = true; }
+  }
+
+  showcaseCamera(dt) {
+    this.showT += dt;
+    const P = this.showcase.position;
+    // se mira desde el césped interior hacia la tribuna, girando un poco
+    const ang = this.showcase.rotation.y + Math.PI + 0.55 - this.showT * 0.3;
+    const narrow = this.camera.aspect < 1.2;
+    const r = (narrow ? 9.6 : 8.6) - Math.min(0.8, this.showT * 0.5);
+    this.showAngle = ang;
+    this.camera.position.set(P.x + Math.sin(ang) * r, 2.5, P.z + Math.cos(ang) * r);
+    this.camLook.set(P.x, 1.75, P.z);
+    this.camera.lookAt(this.camLook);
+    // deja el lado derecho (o abajo, en celular) libre para la ficha
+    this.camera.setViewOffset(this.W, this.H, narrow ? 0 : this.W * 0.16, narrow ? this.H * 0.12 : 0, this.W, this.H);
+  }
+
   buildEffects() {
     const s = this.scene;
     this.clods = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1 }), MAX_PARTICLES);
@@ -609,6 +653,7 @@ export class Scene {
     const c = this.cam;
     if (mode === "photo") return;
     if (mode === "podium") { this.podiumCamera(dtReal); return; }
+    if (mode === "showcase") { this.showcaseCamera(dtReal); return; }
 
     const alive = race.horses.filter((h) => !(h.collapse && t > h.collapse.t));
     let target, zt = 1, v = 0, lead = null, winnerDone = false;
@@ -721,6 +766,7 @@ export class Scene {
 
   stopPodium() {
     this.podiumOn = false; this.podiumShift = 0; this.confetti.count = 0;
+    this.showIdx = null; this.showcase.visible = false;
     this.camera.clearViewOffset();
     for (const H of this.horses) H.root.visible = true;
   }
@@ -780,6 +826,18 @@ export class Scene {
         poseHorse(H, {
           phase: 0, run: 0, time: this.time, headDrop: 0.06 * Math.sin(this.time * 1.4 + place),
           celebrate: place === 0 ? smooth(0.3, 1.2, this.podiumT) : 0,
+        });
+        return;
+      }
+      if (this.showIdx != null) {
+        H.root.visible = i === this.showIdx;
+        if (!H.root.visible) return;
+        const P = this.showcase.position;
+        H.root.position.set(P.x, 0.36, P.z);
+        H.root.rotation.y = this.showAngle - Math.PI / 2 + 0.72 - this.showT * 0.45; // de tres cuartos, mirando a cámara
+        poseHorse(H, {
+          phase: this.time * 0.9, run: 0.16, time: this.time, headDrop: 0.05 * Math.sin(this.time * 2),
+          celebrate: smooth(0.15, 0.5, this.showT),
         });
         return;
       }
@@ -878,6 +936,7 @@ export class Scene {
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
     if (this.podiumOn) { this.drawPodiumLabels(); return; }
+    if (this.showIdx != null) return;
     if (this.labels && !opts.photo && !opts.noLabels) this.drawLabels(t, opts);
     if (opts.photo) {
       ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 6;

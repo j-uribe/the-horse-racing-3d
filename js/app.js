@@ -5,6 +5,7 @@ import { parseShare, shareParams, resolveHour, resolveWorld, resolveMounts } fro
 import { WORLDS } from "./worlds/index.js";
 import { MOUNTS } from "./mounts.js";
 import { createPickers } from "./pickers.js";
+import { introTraits, introStep } from "./intro.js";
 import { Recorder } from "./recorder.js";
 import { Commentator } from "./commentary.js";
 import { Sound, Voice } from "./audio.js";
@@ -35,7 +36,8 @@ let recStarted = false, resultsShown = false;
 
 let race = null;
 let comm = null;
-let mode = "idle"; // idle | pre | running | photo | done
+let mode = "idle"; // idle | intro | pre | running | photo | ...
+let intro = null; // { mounts, traits, step, idx }
 let raceT = 0, modeT = 0, timeScale = 1;
 let winnerCalled = false, closeCalled = false, announced = false, lastDecided = false, lastAnnounced = false, preLines = [], preIdx = 0;
 let shared = null;
@@ -72,7 +74,7 @@ function updateNamesHint() {
   $("btn-start-overlay").disabled = !ok;
 }
 
-const isBusy = () => mode === "pre" || mode === "running" || mode === "photo";
+const isBusy = () => ["intro", "pre", "running", "photo"].includes(mode);
 
 // ---------------------------------------------------------------- HUD
 function ticker(text, pri = 1) {
@@ -172,7 +174,7 @@ function startRace(seed, cfg) {
   scene.reset(race);
   comm = new Commentator(race, worldOf(race));
 
-  mode = "pre"; modeT = 0; raceT = 0; timeScale = 1;
+  modeT = 0; raceT = 0; timeScale = 1;
   winnerCalled = false; closeCalled = false; announced = false; lastDecided = false; lastAnnounced = false;
   $("board").style.visibility = "";
   $("replay-label").hidden = true;
@@ -187,6 +189,36 @@ function startRace(seed, cfg) {
   $("panel").classList.add("locked");
   $("btn-start").disabled = true;
   updateBoard(0);
+  if ($("opt-intro").checked) startIntro();
+  else mode = "pre";
+}
+
+function startIntro() {
+  const mounts = resolveMounts(race);
+  intro = { mounts, traits: introTraits(race, mounts), step: introStep(race.n), idx: -1 };
+  mode = "intro"; modeT = 0;
+  $("screen").classList.add("presenting");
+}
+
+function showRunner(i) {
+  intro.idx = i;
+  scene.present(i);
+  const h = race.horses[i], m = MOUNTS[intro.mounts[i]];
+  const card = $("intro-card").cloneNode(false);
+  card.innerHTML = `${clothHTML(h)}<p class="kicker">Competidor ${i + 1} de ${race.n}</p><h3>${esc(h.name)}</h3><p class="intro-mount">${m.icon} ${m.label}</p><p class="intro-trait">${intro.traits[i]}</p>`;
+  card.hidden = false;
+  $("intro-card").replaceWith(card);
+  ticker(`Con el número ${h.num}, ${h.name}.`, 2);
+}
+
+function endIntro() {
+  if (mode !== "intro") return;
+  intro = null;
+  scene.present(null);
+  $("intro-card").hidden = true;
+  $("screen").classList.remove("presenting");
+  mode = "pre"; modeT = 0;
+  lastTick = { t: -10, pri: 0 };
 }
 
 // ¿Habrá repetición del último lugar?
@@ -352,7 +384,12 @@ function frame(now) {
   last = now;
   let dtRace = 0;
 
-  if (mode === "pre") {
+  if (mode === "intro") {
+    modeT += dtReal;
+    const i = Math.floor(modeT / intro.step);
+    if (i >= race.n) endIntro();
+    else if (i !== intro.idx) showRunner(i);
+  } else if (mode === "pre") {
     modeT += dtReal;
     if (preIdx < preLines.length && modeT >= preIdx * 1.3) ticker(preLines[preIdx++], 1);
     const preDur = 1.3 * preLines.length + 0.9;
@@ -454,7 +491,8 @@ function frame(now) {
     if (!frozen && !podium) scene.updateParticles(raceT, dtRace, race.rain);
     const camMode = mode === "pre" || mode === "idle" ? "pre" : "race";
     let cm = camMode, focus = null;
-    if (frozen) cm = "photo";
+    if (mode === "intro") cm = "showcase";
+    else if (frozen) cm = "photo";
     else if (mode === "follow") { cm = "focus"; focus = [race.horses[race.order[0]]]; }
     else if (mode === "replay") { cm = "focus"; focus = lastPair(); }
     else if (mode === "headon") { cm = "headon"; focus = [race.horses[race.order[0]], race.horses[race.order[1]]]; }
@@ -468,6 +506,7 @@ function frame(now) {
       excitement = winnerCalled ? 1 : 0.1 + 0.85 * smooth(0.55, 1, prog);
     } else if (mode === "follow" || mode === "headon" || mode === "replay" || mode === "photoLast") excitement = 0.85;
     else if (podium) excitement = Math.max(0.35, 1 - modeT * 0.08);
+    if (mode === "intro") excitement = 0.5;
     scene.excitement = excitement;
 
     // grabación: desde unos segundos antes de la llegada hasta el podio
@@ -476,7 +515,7 @@ function frame(now) {
       if (raceT >= w.finishT - 7 * (race.duration / 30)) { recStarted = true; recorder.start(sound.stream()); }
     }
 
-    scene.draw(raceT, { mode: camMode, photo: frozen, dtReal, hideMap: replaying, noLabels: mode === "headon" });
+    scene.draw(raceT, { mode: mode === "intro" ? "pre" : camMode, photo: frozen, dtReal, hideMap: replaying, noLabels: mode === "headon" });
     if (recorder.recording) recorder.capture(scene.canvas, scene.overlay, hud());
 
     if (now - lastBoard > 140 && !frozen && !replaying) { lastBoard = now; updateBoard(raceT); }
@@ -484,7 +523,7 @@ function frame(now) {
     // sonido
     if (sound.ctx) {
       let level = 0.08;
-      if (mode === "pre") level = 0.15;
+      if (mode === "pre" || mode === "intro") level = 0.15;
       if (mode === "follow" || mode === "replay" || mode === "photoLast") level = 0.45;
       else if (mode === "running" || mode === "photo") {
         const prog = Math.min(1, posAt(race.horses[race.order[0]], raceT) / DISTANCE);
@@ -507,6 +546,7 @@ function frame(now) {
 
 // ---------------------------------------------------------------- arranque
 function onStart() {
+  if (mode === "intro") return endIntro();
   if (isBusy()) return;
   if (shared) {
     const s = shared; shared = null;
@@ -560,6 +600,10 @@ function init() {
     deb = setTimeout(() => { pickers.renderList(); if (mode === "idle") buildPreview(); }, 250);
   });
 
+  $("btn-skip").addEventListener("click", endIntro);
+  $("screen").addEventListener("click", (e) => { if (!e.target.closest("button")) endIntro(); });
+  try { if (localStorage.getItem("thr-intro") === "0") $("opt-intro").checked = false; } catch {}
+  $("opt-intro").addEventListener("change", (e) => { try { localStorage.setItem("thr-intro", e.target.checked ? "1" : "0"); } catch {} });
   $("btn-start").addEventListener("click", onStart);
   $("btn-start-overlay").addEventListener("click", onStart);
   $("btn-new").addEventListener("click", () => { $("results").hidden = true; startRace(newSeed()); });

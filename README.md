@@ -20,6 +20,7 @@ La carrera se transmite en 3D:
 - **Relato en vivo** en pantalla y, si quieres, por voz (Web Speech API).
 - **Seis mundos:** Cordillera, Navidad, Atacama, la Luna, Neón 1986 y Fondo del mar (o sorpresa), cada uno con su paisaje, clima y disfraces.
 - **Monturas:** caballos, o unicornio, cebra, vaca, chancho, llama, avestruz, T-Rex y dragón, al azar (Zoológico) o elegidas por cada participante.
+- **Presentación** de cada competidor antes de largar, con ficha de televisión (se salta con un toque).
 - **Imprevistos opcionales:** lluvia (pista pesada), trastabillones, salida lenta, caballo desbocado y colapso. El caballo que colapsa ya estaba sorteado último.
 - **Zoom al último lugar (opcional):** tras anunciar al ganador, repetición en cámara lenta de la lucha por el último puesto, con fotografía si llegan juntos.
 - **Resultado oficial** con márgenes (nariz, cabeza, cuerpos), botón para copiar el orden y un enlace que reproduce la misma carrera.
@@ -69,6 +70,7 @@ js/
   mounts.js      el cuerpo de cada montura
   primitives.js  piezas y materiales básicos
   pickers.js     selectores de mundo y monturas
+  intro.js       fichas de la presentación
   commentary.js  relator
   audio.js       sonido (Web Audio) y voz
 ```
