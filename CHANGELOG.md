@@ -393,6 +393,6 @@ noche, apenas un arco de luna). De paso, el hipódromo de la Cordillera ganó
 
 ![El arcoíris sobre el podio](docs/changelog/25-arcoiris.jpg)
 
-**Pruébalo:** en «Imprevistos» sube «Lluvia» al máximo, larga y espera el podio.
+**Pruébalo:** abre `?p=Ana|Beto|Caro&s=abc123&e=100-0-0-0`, larga y espera el podio.
 
 **Commit:** `PENDING`
