@@ -822,7 +822,7 @@ function init() {
   try {
     $("opt-cup").checked = !shared && localStorage.getItem("thr-cup") === "1";
     const total = localStorage.getItem("thr-cup-total");
-    if (["3", "5", "6"].includes(total)) $("cup-total").value = total;
+    if (["3", "5", "7"].includes(total)) $("cup-total").value = total;
   } catch {}
   syncCup();
   $("opt-cup").addEventListener("change", (e) => {

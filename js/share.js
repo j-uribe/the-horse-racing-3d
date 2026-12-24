@@ -3,7 +3,7 @@ import { mulberry32, shuffle } from "./rng.js";
 
 export const HOUR_KEYS = ["day", "dusk", "night"];
 export const DURATIONS = [20, 30, 45];
-export const WORLD_KEYS = ["classic", "xmas", "desert", "moon", "neon", "ocean"];
+export const WORLD_KEYS = ["classic", "xmas", "desert", "moon", "neon", "ocean", "volcano"];
 export const MOUNT_KEYS = ["horse", "unicorn", "zebra", "cow", "pig", "llama", "ostrich", "trex", "dragon"];
 export const ACCESSORY_KEYS = ["none", "crown", "shades", "party", "cape", "moustache", "chain", "bow"];
 const EVENT_KEYS = ["rain", "incidents", "bolter", "collapse"];

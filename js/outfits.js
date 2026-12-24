@@ -69,6 +69,13 @@ const OUTFITS = {
     part(upper, G.scarf, M.kerchief, [0.45, 0.17], { rz: 0.9, ry: Math.PI / 2 });
     if (horseBody) part(neck, G.collar, M.leather, [0.3, 0.3], { rx: Math.PI / 2, ry: 0.75, s: [1, 1, 1.6] });
   },
+  // bomberos: casco amarillo con visera
+  fire({ upper, head }) {
+    part(upper, G.wide, M.gold, [HEAD[0], 0.28], { rz: -0.25, s: [0.75, 1, 0.75] });
+    part(upper, G.crown, M.gold, [0.55, 0.32], { rz: -0.25, s: [1.15, 0.8, 1.15] });
+    part(head, G.wide, M.red, [0, 0.27], { rz: -0.5, s: [0.7, 1.6, 0.7] });
+    part(head, G.crown, M.red, [0.03, 0.33], { rz: -0.5 });
+  },
   space({ upper, head }) {
     part(upper, G.bowl, M.glass, [0.59, 0.22]);
     part(upper, G.tank, M.steel, [0.16, 0.24, 0.07], { rz: -1.2 });

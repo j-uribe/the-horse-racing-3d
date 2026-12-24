@@ -45,6 +45,12 @@ export const SONGS = {
       C5:.75 B4:.75 G4:.5 E4:1 G4:.5 A4:.5 B4:1.5 -:.5 D5:.5 E5:1.5`),
     bass: ["E2", "E3", "E2", "E3", "C2", "C3", "D2", "D3"],
   },
+  volcano: {
+    bpm: 140, wave: "square", cutoff: 1500, beat: "drive",
+    lead: tune(`D5:.5 D5:.25 D5:.25 F5:.5 D5:.5 C5:.5 A4:.5 D5:1 D5:.5 F5:.5 G5:.5 A5:.5 G5:.5 F5:.5 E5:1
+      A5:.75 G5:.25 F5:.5 E5:.5 D5:.5 E5:.5 F5:1 A#4:.5 C5:.5 D5:.5 E5:.5 D5:2`),
+    bass: ["D2", "D2", "C2", "C2", "A#1", "A#1", "A1", "A1"],
+  },
   ocean: {
     bpm: 112, wave: "marimba", beat: "soft",
     lead: tune(`G4:.5 C5:.5 E5:.5 D5:.5 C5:1 G4:1 A4:.5 C5:.5 F5:.5 E5:.5 D5:2

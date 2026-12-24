@@ -368,4 +368,18 @@ enlace para volver a ver cualquiera. Se guarda solo en tu navegador y se puede b
 
 **Pruébalo:** corre un par de carreras y abre **Libro de registros** en el panel.
 
+**Commit:** `06d66e0`
+
+## 24. Séptimo mundo: el Volcán
+
+**Qué se ve:** se corre a las faldas de un volcán en erupción, con ríos de lava,
+columna de humo, bombas incandescentes, laguna de magma, brasas en el aire,
+jinetes con casco de bombero, lluvia de ceniza como imprevisto y música propia.
+La apertura parte mirando el cráter.
+
+![Apertura en el Volcán](docs/changelog/24-volcan-apertura.jpg)
+![Recta final bajo el volcán](docs/changelog/24-volcan.jpg)
+
+**Pruébalo:** elige el mundo **🌋 Volcán** y toca **Largar**.
+
 **Commit:** `PENDING`

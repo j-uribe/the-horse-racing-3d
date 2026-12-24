@@ -731,6 +731,13 @@ export class Scene {
     this.camLook.copy(center).lerp(new V3(-20, 9, 24), k);
     const ang = mix(Math.PI + 2.3, Math.PI + 0.25), r = mix(245, 82);
     this.camera.position.set(this.camLook.x + Math.sin(ang) * r, mix(58, 24), this.camLook.z + Math.cos(ang) * r);
+    // mundos con algo grande en el horizonte: se parte mirándolo y se gira a la tribuna
+    const { vista } = this.world.def;
+    if (vista) {
+      const turn = smooth(0.4, 0.85, p);
+      this.camLook.lerpVectors(new V3(vista.x, vista.y, vista.z), this.camLook.clone(), turn);
+      this.camera.position.lerpVectors(new V3(center.x + 60 - 120 * p, 34, center.z + 140), this.camera.position.clone(), turn);
+    }
     this.camera.lookAt(this.camLook);
     this.snap = true; // al volver a la carrera se corta, sin barrido
   }
