@@ -106,7 +106,17 @@ function cover(g, image, x, y, width, height) {
   g.strokeStyle = INK; g.lineWidth = 2; g.strokeRect(x, y, width, height);
 }
 
-export function renderGazette({ race, place, dateText, portrait, strip, champion }) {
+// la foto del ganador, en un recuadro redondo sobre la portada
+function inset(g, face, x, y, r) {
+  g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip();
+  g.filter = "grayscale(1) contrast(1.15)";
+  g.drawImage(face, x - r, y - r, r * 2, r * 2);
+  g.restore();
+  g.strokeStyle = "#f3ecdb"; g.lineWidth = 12; g.beginPath(); g.arc(x, y, r + 5, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r + 11, 0, Math.PI * 2); g.stroke();
+}
+
+export function renderGazette({ race, place, dateText, portrait, strip, champion, face }) {
   const out = document.createElement("canvas");
   out.width = W; out.height = H;
   const g = out.getContext("2d");
@@ -133,6 +143,7 @@ export function renderGazette({ race, place, dateText, portrait, strip, champion
   y = paragraph(g, deck, W / 2, y + 28, balance(g, deck, INNER - 80), 40) - 16;
 
   cover(g, portrait, PAD, y, INNER, 440);
+  if (face) inset(g, face, PAD + 112, y + 112, 92);
   y += 470;
   g.textAlign = "left"; g.font = `italic 22px ${SERIF}`; g.fillStyle = SOFT;
   g.fillText(`${winner.name}, con el número ${winner.num}, celebra antes de la ducha.`, PAD, y);

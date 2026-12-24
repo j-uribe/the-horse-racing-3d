@@ -9,7 +9,7 @@ import { introTraits, introStep } from "./intro.js";
 import { Recorder } from "./recorder.js";
 import { Commentator } from "./commentary.js";
 import { interviews } from "./interviews.js";
-import { faceSrc, renderFaceList } from "./faces.js";
+import { faceSrc, faceImage, renderFaceList } from "./faces.js";
 import { createStands } from "./stands.js";
 import { planAntics } from "./antics-plan.js";
 import { LOOKS } from "./looks.js";
@@ -518,7 +518,7 @@ const showStrip = () => showSheet("Foto de llegada", photoStrip(), "fotofinish")
 function showPaper() {
   const champion = isCupFinal() ? table(cup)[0].name : undefined;
   const page = renderGazette({
-    race, champion, strip: photoStrip(), portrait: scene.portrait(race.order[0]),
+    race, champion, strip: photoStrip(), portrait: scene.portrait(race.order[0]), face: faceImage(race.horses[race.order[0]].name),
     place: worldOf(race).label, dateText: new Date().toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" }),
   });
   showSheet("Edición extra", page, "diario", true);

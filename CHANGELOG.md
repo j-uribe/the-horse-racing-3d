@@ -492,9 +492,13 @@ caballo, en grande en el podio y en la tabla de resultados. La foto se recorta y
 se queda en el navegador (no se sube a ninguna parte ni viaja en el enlace), y
 se recuerda por nombre para la próxima carrera.
 
-![El podio con fotos (de prueba)](docs/changelog/32-fotos.jpg)
+![El podio y la pantalla gigante con fotos (de prueba)](docs/changelog/32-fotos.jpg)
+![La foto del ganador en la portada](docs/changelog/32-fotos-diario.jpg)
+
+La foto del ganador sale además en la **pantalla gigante** y en la portada del
+diario.
 
 **Pruébalo:** bajo los nombres, abre **📷 Ponerles foto** y elige una imagen
 para quien quieras.
 
-**Commit:** `PENDING`
+**Commit:** `b1184fc`

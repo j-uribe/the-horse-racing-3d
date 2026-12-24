@@ -1,5 +1,6 @@
 // Pantalla gigante del césped interior y fuegos artificiales de la llegada.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import { faceImage } from "./faces.js";
 
 const TAU = Math.PI * 2;
 const W = 1024, H = 512;
@@ -54,7 +55,14 @@ export class BigScreen {
       g.fillText(String(h.num), x + s * 0.6, y + 3);
     };
     if (info.hero) {
-      tag(info.hero, W / 2 - 84, 210, 140);
+      const face = faceImage(info.hero.name);
+      tag(info.hero, W / 2 - (face ? 190 : 84), 210, face ? 120 : 140);
+      if (face) {
+        g.save(); g.beginPath(); g.arc(W / 2 + 80, 214, 96, 0, Math.PI * 2); g.clip();
+        g.drawImage(face, W / 2 - 16, 118, 192, 192);
+        g.restore();
+        g.strokeStyle = "#c9a54b"; g.lineWidth = 8; g.beginPath(); g.arc(W / 2 + 80, 214, 96, 0, Math.PI * 2); g.stroke();
+      }
       g.fillStyle = "#fff"; g.font = "700 130px Georgia, serif"; g.textAlign = "center";
       g.fillText(info.hero.name, W / 2, 388, W - 60);
     }
