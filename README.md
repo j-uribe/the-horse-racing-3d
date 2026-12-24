@@ -2,7 +2,7 @@
 
 Sortea turnos y órdenes con una carrera de caballos con estilo de transmisión hípica.
 
-**▶ Jugar:** https://rinorambuena.github.io/the-horse-racing/
+**▶ Jugar:** https://rinorambuena.github.io/the-horse-racing/ (la versión publicada no cambia hasta que se suba esta rama; para ver lo nuevo, mira [Probar en local](#probar-en-local))
 
 **Para largar en segundos:** abre, escribe los nombres (de 2 a 12) y toca **Largar**. Todo lo demás es opcional. El detalle de lo nuevo, con capturas, está en el [CHANGELOG](CHANGELOG.md).
 
@@ -17,6 +17,7 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 - **Ocho mundos:** Cordillera, Navidad, Atacama, la Luna, Neón 1986, Fondo del mar, Volcán y Dulcelandia (o sorpresa), cada uno con su paisaje, clima, disfraces y música.
 - **Nueve monturas:** caballo, unicornio, cebra, vaca, chancho, llama, avestruz, T-Rex y dragón, al azar (Zoológico) o a elección.
 - **Accesorios** (en *A elección*): corona, lentes, gorro de fiesta, capa, bigote, cadena de oro o moño.
+- **Fotos:** opcionalmente, cada participante lleva su foto en un medallón (se queda en el navegador).
 - **Locuras en carrera** (OVNI, cohete, globos, plátano, perro invasor…). Se pueden apagar.
 - **Gran Premio:** 3, 5 u 8 carreras, cada una en un mundo distinto, con puntos (10, 8, 6, 5, 4, 3, 2, 1), desempate por mejores puestos y copa. Todos tienen la misma probabilidad de ganarla. La tabla se pierde al recargar la página.
 - **Imprevistos opcionales:** lluvia, trastabillones, salida lenta, caballo desbocado y colapso (el que colapsa ya estaba sorteado último). Después de una carrera con lluvia sale el arcoíris sobre el podio.
@@ -26,6 +27,9 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 - **Sobrevuelo de apertura** y **presentación** de cada competidor con ficha de televisión (se saltan con un toque).
 - **Cámaras** Director (automática), Transmisión, Cerca, Aérea, Jinete y **Montado** (primera persona, entre las orejas; teclas 1 a 6); tocar un nombre de la tabla hace que lo sigan.
 - **Relato en vivo** en pantalla y, si quieres, por voz (Web Speech API); el relator nombra la montura y el accesorio de cada uno.
+- **Relatores a elección:** clásico, documental de naturaleza, telenovela, gol eufórico o la abuelita (también cambian el tono del relato por voz).
+- **Estilos de imagen:** normal, cine mudo 1920, videojuego 8 bits o cinta VHS, cambiables a media carrera.
+- **La tribuna:** durante la carrera se puede aplaudir, celebrar o tirar zanahorias y tomates a la pantalla.
 - **Hinchada** con nombre propio, público que salta, pantalla gigante, fuegos artificiales y resplandor de luces.
 - **Modo cine** (botón ⛶ o tecla F) a pantalla completa; Escape para salir.
 - **Hora del día:** tarde, atardecer, noche con focos o al azar.
@@ -36,12 +40,8 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 
 - **Podio** y **resultado oficial** con márgenes (nariz, cabeza, cuerpos), botón para copiar el orden y enlace que reproduce la misma carrera.
 - **Libro de registros:** los últimos 30 sorteos hechos en el navegador, con la cuenta de triunfos y un enlace para volver a ver cada uno.
-- **Relatores a elección:** clásico, documental de naturaleza, telenovela, gol eufórico o la abuelita (también cambian el tono del relato por voz).
-- **Estilos de imagen:** normal, cine mudo 1920, videojuego 8 bits o cinta VHS, cambiables a media carrera.
 - **Zona mixta:** en el podio declaran el ganador, el segundo y el último, con excusas según lo que les pasó.
 - **Postales:** desde la Sala VAR, una foto enmarcada de cualquier instante y ángulo (tecla P).
-- **La tribuna:** durante la carrera se puede aplaudir, celebrar o tirar zanahorias y tomates a la pantalla.
-- **Fotos:** opcionalmente, cada participante lleva su foto en un medallón (se queda en el navegador).
 - **Sala VAR:** recorre la carrera adelante y atrás, sigue a quien quieras y gira la cámara con el dedo o el mouse (espacio y flechas en el teclado).
 - **La Gaceta del Hipódromo:** la portada de diario de la carrera, descargable como imagen.
 - **Fotofinish** hecha como la real (rendija sobre el disco), descargable.

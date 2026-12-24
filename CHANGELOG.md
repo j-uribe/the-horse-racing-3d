@@ -3,6 +3,24 @@
 Todo lo que cambió respecto del juego original (rama `carrera-3d`). Las capturas
 son de la misma carrera para poder comparar.
 
+## ⭐ Si solo tienes dos minutos
+
+Levanta el juego (`python3 -m http.server 8000` en esta carpeta y abre
+http://localhost:8000) y mira estas tres:
+
+1. **Ocho mundos con todo cambiado.** Elige **🌋 Volcán** o **🍭 Dulcelandia** y
+   toca **Largar**: la cámara sobrevuela el escenario antes de partir
+   ([volcán](#24-séptimo-mundo-el-volcán), [dulces](#29-dulcelandia-el-octavo-mundo)).
+2. **¡Montado!** Durante la carrera toca **Montado** bajo la pantalla y luego un
+   nombre de la tabla: vas en primera persona, entre las orejas
+   ([detalle](#26-montado-la-carrera-en-primera-persona)).
+3. **Tus amigos, con su cara y sus excusas.** Abre **📷 Ponerles foto**, corre, y
+   quédate en el podio: fotos en grande, pantalla gigante, portada del diario y
+   las declaraciones del último ([fotos](#32-ponle-cara-a-cada-uno),
+   [excusas](#30-zona-mixta-las-excusas-después-de-la-carrera)).
+
+---
+
 **Así era antes:**
 
 ![El juego original](docs/changelog/00-original.jpg)
