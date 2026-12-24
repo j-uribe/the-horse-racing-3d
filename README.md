@@ -74,6 +74,7 @@ js/
   horse3d.js     jinete, riendas y animación del galope
   mounts.js      el cuerpo de cada montura
   primitives.js  piezas y materiales básicos
+  canvas-texture.js, math.js  utilidades compartidas
   pickers.js     selectores de mundo y monturas
   intro.js       fichas de la presentación
   antics-plan.js qué locuras pasan y cuándo (sale de la semilla)

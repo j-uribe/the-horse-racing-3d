@@ -4,19 +4,20 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const UP = new THREE.Vector3(0, 1, 0);
 const shared = (g) => ((g.userData.shared = true), g);
 
-export const SPHERE = shared(new THREE.SphereGeometry(1, 28, 18));
+export const SPHERE = shared(new THREE.SphereGeometry(1, 22, 14));
 /** Esfera con los polos en el eje x: las franjas de una textura quedan verticales. */
-export const SPHERE_X = shared(new THREE.SphereGeometry(1, 28, 18).rotateZ(Math.PI / 2));
-const capsuleCache = new Map();
-function capsuleGeo(r, len) {
-  const key = `${r}|${len.toFixed(3)}`;
-  if (!capsuleCache.has(key)) capsuleCache.set(key, shared(new THREE.CapsuleGeometry(r, len, 6, 14)));
-  return capsuleCache.get(key);
+export const SPHERE_X = shared(new THREE.SphereGeometry(1, 22, 14).rotateZ(Math.PI / 2));
+// Las geometrías se comparten entre carreras: una por cada combinación de medidas.
+const cache = new Map();
+function cached(key, make) {
+  if (!cache.has(key)) cache.set(key, shared(make()));
+  return cache.get(key);
 }
-export const cone = (r, h, sides = 10) => shared(new THREE.ConeGeometry(r, h, sides));
-export const box = (x, y, z) => shared(new THREE.BoxGeometry(x, y, z));
-export const cylinder = (top, bottom, h, sides = 12) => shared(new THREE.CylinderGeometry(top, bottom, h, sides));
-export const torus = (r, tube, arc) => shared(new THREE.TorusGeometry(r, tube, 8, 24, arc));
+const capsuleGeo = (r, len) => cached(`capsule|${r}|${len.toFixed(3)}`, () => new THREE.CapsuleGeometry(r, len, 6, 14));
+export const cone = (r, h, sides = 10) => cached(`cone|${r}|${h}|${sides}`, () => new THREE.ConeGeometry(r, h, sides));
+export const box = (x, y, z) => cached(`box|${x}|${y}|${z}`, () => new THREE.BoxGeometry(x, y, z));
+export const cylinder = (top, bottom, h, sides = 12) => cached(`cylinder|${top}|${bottom}|${h}|${sides}`, () => new THREE.CylinderGeometry(top, bottom, h, sides));
+export const torus = (r, tube, arc) => cached(`torus|${r}|${tube}|${arc}`, () => new THREE.TorusGeometry(r, tube, 8, 24, arc));
 
 export const std = (color, roughness = 0.55, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
 const common = (color, roughness, extra) => {

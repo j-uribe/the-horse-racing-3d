@@ -185,7 +185,25 @@ descarga como PNG, con las monturas que hayan corrido.
 
 **Pruébalo:** al terminar cualquier carrera, botón **📸 Fotofinish**.
 
-**Commit:** `PENDING`
+**Commit:** `c6c3845`
 
 ![Revisando la fotografía en plena transmisión](docs/changelog/09-fotofinish-vivo.jpg)
 ![La foto descargable](docs/changelog/09-fotofinish.jpg)
+
+---
+
+## 10. 🔧 Primera revisión a fondo
+
+- Se corrigió una fuga de memoria (unas 15 geometrías por carrera que no se
+  liberaban): tras 18 carreras seguidas el consumo queda estable.
+- Con 12 competidores en cualquier mundo, dibujar un cuadro toma unos 3 ms en el
+  computador donde se probó.
+- En celular, el **resultado oficial** se abre a pantalla completa (antes se
+  cortaba con muchos competidores) y la fotofinish parte mostrando al ganador.
+- En todas partes, la tarjeta de resultados se puede **cerrar** (✕) para mirar
+  el podio, y volver a abrir.
+- Menos código repetido.
+
+**Pruébalo:** al terminar una carrera, toca ✕ y luego **Ver resultados**.
+
+**Commit:** `PENDING`

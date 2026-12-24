@@ -14,12 +14,10 @@ import { Antics } from "./antics.js";
 import { directorShot } from "./director.js";
 import { BigScreen, Fireworks } from "./spectacle.js";
 import { renderPhotoFinish } from "./photofinish.js";
+import { smooth } from "./math.js";
+import { canvasTexture } from "./canvas-texture.js";
 
 const TAU = Math.PI * 2;
-const smooth = (a, b, x) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
 const lerpK = (k, dt) => 1 - Math.exp(-k * dt);
 const V3 = THREE.Vector3;
 const FOV = 28;
@@ -47,17 +45,8 @@ export const HOURS = {
   },
 };
 
-function canvasTex(w, h, draw, repeat) {
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
-  draw(c.getContext("2d"), w, h);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
-  return t;
-}
 const rng = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-const gradient = (stops) => canvasTex(4, 256, (g, w, h) => {
+const gradient = (stops) => canvasTexture(4, 256, (g, w, h) => {
   const gr = g.createLinearGradient(0, 0, 0, h);
   gr.addColorStop(0, stops[0]); gr.addColorStop(0.55, stops[1]); gr.addColorStop(1, stops[2]);
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
@@ -224,7 +213,7 @@ export class Scene {
       const g = placeOnTrack(new THREE.Group(), d, -0.5);
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.6, 8), white);
       pole.position.y = 1.3; pole.castShadow = true; g.add(pole);
-      const tex = canvasTex(256, 196, (c, w, h) => {
+      const tex = canvasTexture(256, 196, (c, w, h) => {
         c.fillStyle = rem <= 200 ? "#b3201f" : "#1d3a6b"; c.fillRect(0, 0, w, h);
         c.strokeStyle = "#f4f2ec"; c.lineWidth = 10; c.strokeRect(6, 6, w - 12, h - 12);
         c.fillStyle = "#fff"; c.font = "bold 110px Georgia, serif"; c.textAlign = "center"; c.textBaseline = "middle";
@@ -239,7 +228,7 @@ export class Scene {
     const fin = placeOnTrack(new THREE.Group(), DISTANCE, 0);
     const line = new THREE.Mesh(new THREE.PlaneGeometry(0.24, RAIL_OUT), new THREE.MeshStandardMaterial({ color: "#fafaf5", roughness: 0.8 }));
     line.rotation.x = -Math.PI / 2; line.position.set(0, 0.02, RAIL_OUT / 2); line.receiveShadow = true; fin.add(line);
-    const discTex = canvasTex(256, 256, (c, w) => {
+    const discTex = canvasTexture(256, 256, (c, w) => {
       c.fillStyle = "#b3201f"; c.beginPath(); c.arc(w / 2, w / 2, w / 2 - 2, 0, TAU); c.fill();
       c.fillStyle = "#f4f2ea"; c.beginPath(); c.arc(w / 2, w / 2, w * 0.3, 0, TAU); c.fill();
       c.fillStyle = "#b3201f"; c.font = "bold 46px Georgia, serif"; c.textAlign = "center"; c.textBaseline = "middle";
@@ -366,7 +355,7 @@ export class Scene {
       this.scene.add(group);
       const api = def.build(group);
       const surface = (spec, repeat) => {
-        const tex = canvasTex(256, 256, (g, w, h) => {
+        const tex = canvasTexture(256, 256, (g, w, h) => {
           g.fillStyle = spec.base; g.fillRect(0, 0, w, h);
           if (spec.stripe) { g.fillStyle = spec.stripe; g.fillRect(0, 0, w / 2, h); }
           speckle(g, w, h, spec.specks, repeat ? 4000 : 3000, repeat ? 3 : 2);
@@ -408,7 +397,7 @@ export class Scene {
 
   buildLamps() {
     // torres de iluminación por fuera de la pista
-    const glowTex = canvasTex(64, 64, (c, w) => {
+    const glowTex = canvasTexture(64, 64, (c, w) => {
       const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
       g.addColorStop(0, "rgba(255,250,235,1)"); g.addColorStop(0.25, "rgba(255,240,200,0.55)"); g.addColorStop(1, "rgba(255,240,200,0)");
       c.fillStyle = g; c.fillRect(0, 0, w, w);
@@ -436,7 +425,7 @@ export class Scene {
     this.podiumSpots = [];
     const blocks = [[-4.4, 1.15, 2], [0, 1.7, 1], [4.4, 0.8, 3]];
     for (const [x, h, place] of blocks) {
-      const tex = canvasTex(256, 128, (c, w, hh) => {
+      const tex = canvasTexture(256, 128, (c, w, hh) => {
         c.fillStyle = "#0e2a1f"; c.fillRect(0, 0, w, hh);
         c.fillStyle = "#c9a54b"; c.font = "bold 92px Georgia, serif"; c.textAlign = "center"; c.textBaseline = "middle";
         c.fillText(`${place}°`, w / 2, hh / 2 + 4);
@@ -522,7 +511,10 @@ export class Scene {
   }
 
   buildGate(n) {
-    if (this.gate) { this.scene.remove(this.gate); this.gate.traverse((o) => o.geometry && o.geometry.dispose()); }
+    if (this.gate) {
+      this.scene.remove(this.gate);
+      this.gate.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
+    }
     const g = placeOnTrack(new THREE.Group(), 0, 0);
     const frame = new THREE.MeshStandardMaterial({ color: "#2f5d3a", roughness: 0.6 });
     const door = new THREE.MeshStandardMaterial({ color: "#3b7448", roughness: 0.5 });
@@ -538,7 +530,7 @@ export class Scene {
       add(new THREE.BoxGeometry(xf - xb - 0.4, 0.22, 0.1), pad, (xf + xb) / 2, 1.35, z);
     }
     for (const x of [xf, xb]) add(new THREE.BoxGeometry(0.16, 0.3, zB - zA + 0.2), frame, x, top + 0.1, (zA + zB) / 2);
-    const banner = canvasTex(512, 64, (c, w, h) => {
+    const banner = canvasTexture(512, 64, (c, w, h) => {
       c.fillStyle = "#2f5d3a"; c.fillRect(0, 0, w, h);
       c.fillStyle = "#e9e0c9"; c.font = "bold 34px Georgia, serif"; c.textAlign = "center"; c.textBaseline = "middle";
       c.fillText("THE HORSE RACING", w / 2, h / 2 + 2);

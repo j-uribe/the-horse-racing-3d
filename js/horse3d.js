@@ -4,6 +4,7 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { MOUNTS } from "./mounts.js";
 import { std, mesh, blob, capsule, group, SHARED_MATS, SKIN, BLACK, PANTS, GLOVE } from "./primitives.js";
+import { canvasTexture } from "./canvas-texture.js";
 
 const TAU = Math.PI * 2;
 export const NOSE = 1.9;
@@ -16,17 +17,9 @@ const CLOTH_L = shared(new THREE.SphereGeometry(1, 16, 12, Math.PI / 2 - 0.36, 0
 const CLOTH_R = shared(new THREE.SphereGeometry(1, 16, 12, Math.PI * 1.5 - 0.36, 0.72, 0.55, 0.95));
 const WHIP = shared(new THREE.CylinderGeometry(0.008, 0.012, 0.55, 5));
 
-function canvasTex(w, h, draw) {
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
-  draw(c.getContext("2d"), w, h);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
 
 function clothTexture(cloth, num) {
-  return canvasTex(256, 200, (g, w, h) => {
+  return canvasTexture(256, 200, (g, w, h) => {
     g.fillStyle = cloth[0]; g.fillRect(0, 0, w, h);
     g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
     g.fillStyle = cloth[1];
@@ -37,7 +30,7 @@ function clothTexture(cloth, num) {
 }
 
 function jacketTexture(silks) {
-  return canvasTex(128, 128, (g, w, h) => {
+  return canvasTexture(128, 128, (g, w, h) => {
     g.fillStyle = silks.jacket; g.fillRect(0, 0, w, h);
     g.fillStyle = silks.sleeves;
     switch (silks.pattern) {

@@ -2,6 +2,9 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { LAKE } from "../scenery.js";
 import { CENTER } from "../track.js";
+import { canvasTexture } from "../canvas-texture.js";
+
+export { canvasTexture };
 
 const TAU = Math.PI * 2;
 
@@ -17,15 +20,6 @@ export function add(parent, geometry, material, x = 0, y = 0, z = 0, shadows = f
   return m;
 }
 
-export function canvasTexture(w, h, draw, repeat) {
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
-  draw(c.getContext("2d"), w, h);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
-  return t;
-}
 
 export function speckle(g, w, h, colors, count, size) {
   for (let i = 0; i < count; i++) {

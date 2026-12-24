@@ -10,12 +10,9 @@ import { Recorder } from "./recorder.js";
 import { Commentator } from "./commentary.js";
 import { Sound, Voice } from "./audio.js";
 import { Music } from "./music.js";
+import { smooth } from "./math.js";
 
 const $ = (id) => document.getElementById(id);
-const smooth = (a, b, x) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
 
 const DEFAULT_NAMES = ["Ana", "Benjamín", "Constanza", "Diego", "Elena", "Felipe"];
 const STORE_KEY = "gp-orden-names";
@@ -211,6 +208,7 @@ function startRace(seed, cfg) {
 
   $("idle").hidden = true;
   $("results").hidden = true;
+  $("btn-reopen").hidden = true;
   $("photo-label").hidden = true;
   $("panel").classList.add("locked");
   $("btn-start").disabled = true;
@@ -353,6 +351,7 @@ function showPodiumResults() {
 function showStrip() {
   $("strip-image").replaceChildren(photoStrip());
   $("strip-view").hidden = false;
+  $("strip-image").scrollLeft = $("strip-image").scrollWidth; // se parte por el ganador
 }
 
 function downloadStrip() {
@@ -635,7 +634,7 @@ function init() {
     onChange: () => {
       shared = null;
       $("idle-note").textContent = "Cada orden posible tiene la misma probabilidad.";
-      if (mode === "podium") { mode = "idle"; $("results").hidden = true; $("board").style.visibility = ""; $("idle").hidden = false; }
+      if (mode === "podium") { mode = "idle"; $("results").hidden = true; $("btn-reopen").hidden = true; $("board").style.visibility = ""; $("idle").hidden = false; }
       if (mode === "idle") buildPreview();
     },
   });
@@ -669,6 +668,10 @@ function init() {
   $("btn-new").addEventListener("click", () => { $("results").hidden = true; startRace(newSeed()); });
   $("btn-replay").addEventListener("click", () => startRace(race.seed, race.cfg));
   $("btn-copy").addEventListener("click", () => copy(orderText(), "Orden copiado."));
+  // ocultar la tarjeta para mirar el podio, y volver a abrirla
+  const showCard = (open) => { $("results").hidden = !open; $("btn-reopen").hidden = open; };
+  $("btn-close").addEventListener("click", () => showCard(false));
+  $("btn-reopen").addEventListener("click", () => showCard(true));
   $("btn-strip").addEventListener("click", showStrip);
   $("btn-strip-save").addEventListener("click", downloadStrip);
   $("btn-strip-close").addEventListener("click", () => ($("strip-view").hidden = true));

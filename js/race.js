@@ -1,4 +1,5 @@
 import { mulberry32, shuffle, range, pick } from "./rng.js";
+import { smooth } from "./math.js";
 
 export const DISTANCE = 1000; // metros
 export const LENGTH_M = 2.4; // un "cuerpo" de caballo, en metros
@@ -25,10 +26,6 @@ const COATS = [
 ];
 const PATTERNS = ["plain", "hoops", "sash", "halves", "stars", "band"];
 
-const smooth = (a, b, x) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
 
 const M = 900; // muestras por perfil
 

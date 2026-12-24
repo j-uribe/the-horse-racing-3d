@@ -6,6 +6,7 @@ import {
   SPHERE, SPHERE_X, std, mesh, piece, blob, capsule, group, cone, box, cylinder, torus,
   BLACK, TACK, HOOF, IVORY, PINK, GOLD,
 } from "./primitives.js";
+import { canvasTexture } from "./canvas-texture.js";
 
 const TAU = Math.PI * 2;
 const EAR = cone(0.035, 0.14, 8), MANE = box(0.1, 0.13, 0.05), TAIL_HAIR = cone(0.12, 0.7, 10);
@@ -103,15 +104,18 @@ function equine(inner, { coat, mane, lower = coat, pattern, manes, blinkers }) {
   return { neck, head, bit, tail, tail2, legs, horseBody: true, seat: [0.04, 1.69], cloth: { at: [0.02, 1.34, 0], size: [0.935, 0.372, 0.334] } };
 }
 
+// ala membranosa del dragón
+const WING = (() => {
+  const shape = new THREE.Shape();
+  shape.moveTo(0.25, 0);
+  [[0.05, 0.95], [-0.45, 1.45], [-0.5, 0.95], [-0.85, 1.1], [-0.82, 0.65], [-1.2, 0.6], [-0.75, 0.05]].forEach(([x, y]) => shape.lineTo(x, y));
+  const geometry = new THREE.ShapeGeometry(shape);
+  geometry.userData.shared = true;
+  return geometry;
+})();
+
 // textura de pelaje dibujada por código
-function hide(draw) {
-  const c = document.createElement("canvas"); c.width = c.height = 256;
-  draw(c.getContext("2d"), 256);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  return t;
-}
+const hide = (draw) => canvasTexture(256, 256, (g, w) => draw(g, w), [1, 1]);
 const patched = (base, ink, seed) => hide((g, w) => {
   g.fillStyle = base; g.fillRect(0, 0, w, w);
   g.fillStyle = ink;
@@ -325,14 +329,9 @@ function dragon(inner, h) {
   const head = group(neck, [0.7, 0.68]);
   const bit = mouthPiece(neck, [1.0, 0.56]);
   // alas membranosas
-  const wingShape = new THREE.Shape();
-  wingShape.moveTo(0.25, 0);
-  [[0.05, 0.95], [-0.45, 1.45], [-0.5, 0.95], [-0.85, 1.1], [-0.82, 0.65], [-1.2, 0.6], [-0.75, 0.05]].forEach(([x, y]) => wingShape.lineTo(x, y));
-  const wingGeo = new THREE.ShapeGeometry(wingShape);
-  wingGeo.userData.shared = true;
   const wings = [1, -1].map((s) => {
     const w = group(inner, [0.3, 1.55, s * 0.2]);
-    mesh(w, wingGeo, membrane);
+    mesh(w, WING, membrane);
     capsule(w, [0.25, 0, 0], [0.05, 0.95, 0], 0.04, scales);
     capsule(w, [0.05, 0.95, 0], [-0.45, 1.45, 0], 0.022, scales);
     return w;

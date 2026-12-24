@@ -3,12 +3,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { ANTICS, planAntics } from "./antics-plan.js";
 import { posAt } from "./race.js";
 import { trackXZ, headingAngle } from "./track.js";
+import { smooth } from "./math.js";
 
 const TAU = Math.PI * 2;
-const smooth = (a, b, x) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
 // sube, se mantiene y baja
 const arc = (u, rise = 0.25) => smooth(0, rise, u) * (1 - smooth(1 - rise, 1, u));
 

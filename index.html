@@ -49,6 +49,8 @@
         <div class="intro-card" id="intro-card" hidden></div>
         <button type="button" class="btn-skip" id="btn-skip">Saltar presentación ▸▸</button>
 
+        <button type="button" class="btn-gold btn-reopen" id="btn-reopen" hidden>Ver resultados</button>
+
         <div class="idle" id="idle">
           <button class="btn-gold big" id="btn-start-overlay">Largar</button>
           <p id="idle-note">Cada orden posible tiene la misma probabilidad.</p>
@@ -56,6 +58,7 @@
 
         <div class="results" id="results" hidden>
           <div class="results-card">
+            <button type="button" class="results-close" id="btn-close" aria-label="Ocultar resultados">✕</button>
             <p class="kicker">Resultado oficial</p>
             <h2 id="results-title">The Horse Racing</h2>
             <ol class="results-list" id="results-list"></ol>
