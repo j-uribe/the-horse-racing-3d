@@ -244,7 +244,7 @@ body:not(.on-air) .board { visibility: hidden; }
 .bar-toggles { display: flex; gap: 2px; margin-left: auto; }
 .bar-toggles .toggle, .bar-toggles .btn { background: var(--surface); }
 .bar-toggles .toggle:hover, .bar-toggles .btn:hover { background: var(--raise); }
-@media (max-width: 1420px) { .bar-toggles .toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 1420px) { .bar-toggles .toggle:not(.voice) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-width: 1240px) and (min-width: 641px) { .views .i { display: none; } }
 .look-menu { position: fixed; inset: auto var(--s4) 64px auto; margin: 0; border: 0; padding: var(--s3); background: var(--raise); color: var(--text); max-width: 260px; --cut: 12px; clip-path: var(--facet); }
 .look-menu p { font: 700 14px var(--display); margin-bottom: var(--s2); }
@@ -489,7 +489,7 @@ input[type="text"]:focus-visible { outline: 3px solid var(--accent); }
 
 /* ---------- duelo final ---------- */
 .duel { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.2%; overflow: hidden; pointer-events: none; z-index: 8; background: rgba(8, 10, 14, 0.6); animation: duel-fade 2.4s both; }
-.duel-band { position: relative; flex: 0 1 30%; margin: 0 -6%; overflow: hidden; background: var(--silk); border-block: 4px solid #fff; rotate: -5deg; animation: duel-in 0.32s cubic-bezier(0.2, 0.9, 0.2, 1) var(--delay) both; }
+.duel-band { position: relative; flex: 0 1 30%; margin: 0 -6%; overflow: hidden; background: color-mix(in srgb, var(--silk) 50%, #242424); border-block: 4px solid #fff; rotate: -5deg; animation: duel-in 0.32s cubic-bezier(0.2, 0.9, 0.2, 1) var(--delay) both; }
 .duel-band:nth-child(even) { animation-name: duel-in-back; }
 .duel-band canvas { position: absolute; top: 50%; left: 60%; translate: -50% -48%; height: 160%; animation: duel-zoom 2.4s linear both; }
 .duel-band:nth-child(even) canvas { left: 40%; }
@@ -528,7 +528,7 @@ input[type="text"]:focus-visible { outline: 3px solid var(--accent); }
   .screen { flex: none; height: auto; aspect-ratio: 4 / 3; }
   .on-air .layout { grid-template-areas: "stage"; grid-template-rows: minmax(0, 1fr); height: max(calc(100dvh - 56px), 540px); }
   .on-air .screen { flex: 1; aspect-ratio: auto; }
-  .lineup { min-height: 400px; }
+  .lineup { min-height: 280px; }
   .deck { grid-template-columns: minmax(0, 1fr); grid-template-areas: "worlds" "mounts" "narrator" "show"; gap: var(--s4); }
   .worlds { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .deck-show { max-width: none; }
@@ -567,6 +567,9 @@ input[type="text"]:focus-visible { outline: 3px solid var(--accent); }
   .look-menu { inset: auto var(--s2) 100px auto; }
   .worlds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .lineup { min-height: 260px; max-height: 420px; }
+  /* antes de largar, los nombres suben: las cámaras aparecen al correr */
+  body:not(.on-air) .screen:not(.cinema) { aspect-ratio: 1 / 0.86; }
+  body:not(.on-air) .views { display: none; }
   /* la tarjeta de resultados ocupa toda la ventana */
   .results, .results.side { position: fixed; z-index: 13; place-items: stretch center; padding: var(--s2); background: rgba(0, 0, 0, 0.82); pointer-events: auto; }
   .results.side .results-card { width: 100%; }

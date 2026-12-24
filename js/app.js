@@ -709,6 +709,7 @@ async function copy(text, okMsg) {
 function syncStage() {
   const onAir = mode !== "idle" && !(mode === "podium" && program);
   document.body.classList.toggle("on-air", onAir);
+  $("ticker-label").textContent = mode === "idle" ? "HOY" : "EN VIVO";
   $("btn-program").hidden = !(mode === "podium" && !program);
   if (!race) return;
   const world = mode === "idle" && !shared && pickers.world === "random" ? "random" : resolveWorld(race);
