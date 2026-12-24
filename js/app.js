@@ -27,6 +27,7 @@ import { createAnnouncer } from "./announcer.js";
 import { NeuralVoice } from "./voice/neural.js";
 import { createSystemVoice } from "./voice/system.js";
 import { createVoicePanel } from "./voice/panel.js";
+import { createBooth } from "./booth/booth.js";
 import { Music } from "./music.js";
 import { smooth } from "./math.js";
 import { renderGazette } from "./gazette.js";
@@ -133,6 +134,18 @@ function ticker(text, pri = 1, more = {}) {
   announcer.say({ text, pri, excite: pri >= 3 ? 2 : 0, ...more });
 }
 
+const booth = createBooth({ root: $("booth"), announcer, style: narratorKey, cast: () => NARRATORS[narratorKey()] });
+
+// en carrera la cabina va en una esquina; en el programa, junto al relator elegido
+function placeBooth() {
+  const home = document.body.classList.contains("on-air") ? $("screen") : $("booth-slot");
+  const el = $("booth");
+  if (!el) return;
+  el.hidden = !$("opt-booth").checked;
+  if (!el.hidden && el.parentElement !== home) home === $("screen") ? home.insertBefore(el, $("ticker")) : home.appendChild(el);
+  else if (el.hidden && el.parentElement === $("booth-slot")) $("screen").insertBefore(el, $("ticker"));
+}
+
 // lo que se sabe de sorteos anteriores (sin contar esta misma carrera)
 function memory(seed) {
   const past = loadRecords().filter((r) => !r.link.includes(`s=${seed.toString(36)}&`));
@@ -207,7 +220,7 @@ function updateBoard(t) {
 // los carteles de la escena no se meten bajo la distancia ni la tabla
 function reserveHud() {
   const screen = $("screen").getBoundingClientRect();
-  scene.reserved = [$("badge"), $("board")]
+  scene.reserved = [$("badge"), $("board"), $("booth")]
     .filter((el) => el.checkVisibility({ checkVisibilityCSS: true }))
     .map((el) => el.getBoundingClientRect())
     .map((r) => ({ x0: r.left - screen.left, x1: r.right - screen.left, y0: r.top - screen.top, y1: r.bottom - screen.top }));
@@ -354,7 +367,7 @@ function cupLine(number) {
   return `${title} Encabeza ${first.name} con ${first.points} puntos.`;
 }
 
-const ROLL = (h) => `Con el número ${h.num}, ${h.name}.`;
+const ROLL = (h) => `El ${h.num}, ${h.name}.`;
 const welcome = () => `Bienvenidos al hipódromo: hoy se corre en ${worldOf(race).label}.`;
 
 // Se escribe todo el guion antes de largar, así la voz alcanza a prepararlo.
@@ -465,6 +478,7 @@ const flying = () => mode === "intro" && modeT < FLYOVER;
 
 function showRunner(i) {
   intro.idx = i;
+  intro.shownAt = modeT;
   scene.present(i);
   const h = race.horses[i], m = MOUNTS[intro.mounts[i]];
   setIntroCard("intro-card", `${clothHTML(h)}<p class="kicker">Competidor ${i + 1} de ${race.n}</p><h3>${esc(h.name)}</h3><p class="intro-mount">${m.label}</p><p class="intro-trait">${intro.traits[i]}</p>`);
@@ -708,6 +722,7 @@ function hud() {
     ticker: $("ticker-text").textContent,
     dist: $("badge-dist").textContent,
     theme: scene.theme,
+    booth: $("booth") && !$("booth").hidden ? { canvas: booth.canvas, name: booth.name } : null,
     label: replay ? "REPETICIÓN" : photo ? "FOTO" : mode === "podium" ? "PODIO" : "EN VIVO",
   };
 }
@@ -761,11 +776,14 @@ function syncStage() {
   document.body.classList.toggle("on-air", onAir);
   $("ticker-label").textContent = mode === "idle" ? "HOY" : "EN VIVO";
   $("btn-program").hidden = !(mode === "podium" && !program);
+  placeBooth();
   if (!race) return;
   const world = mode === "idle" && !shared && pickers.world === "random" ? "random" : resolveWorld(race);
   if (world === themed) return;
   themed = world;
-  scene.setTheme(applyTheme(world));
+  const theme = applyTheme(world);
+  scene.setTheme(theme);
+  booth.setTheme(theme);
 }
 
 // desde el podio: volver al programa para cambiar inscritos, mundo o monturas
@@ -796,9 +814,11 @@ function frame(now) {
 
   if (mode === "intro") {
     modeT += dtReal;
-    const i = Math.floor((modeT - FLYOVER) / intro.step);
-    if (i >= race.n) endIntro();
-    else if (i >= 0 && i !== intro.idx) showRunner(i);
+    // el siguiente sale a su hora, pero sin pisar el nombre que todavía se está diciendo
+    const held = modeT - intro.shownAt;
+    const due = intro.idx < 0 ? modeT >= FLYOVER : held >= intro.step && (!announcer.speaking() || held >= intro.step + 2);
+    if (due && intro.idx + 1 >= race.n) endIntro();
+    else if (due) showRunner(intro.idx + 1);
   } else if (mode === "pre") {
     modeT += dtReal;
     if (!preSaid) {
@@ -944,6 +964,7 @@ function frame(now) {
 
     scene.draw(raceT, { mode: mode === "intro" ? "pre" : camMode, photo: frozen, dtReal, hideMap: replaying || mode === "bullet", noLabels: mode === "headon" || mode === "intro" || mode === "bullet" });
     $("screen").classList.toggle("bullet", mode === "bullet");
+    booth.update(dtReal);
     if (recorder.recording) recorder.capture(scene.canvas, scene.overlay, hud());
     if (postcardWanted) { postcardWanted = false; takePostcard(); }
 
@@ -1229,6 +1250,20 @@ function init() {
     if (!e.target.checked) music.stop();
     else if (mode === "running") music.play(resolveWorld(race));
     try { localStorage.setItem("thr-music", e.target.checked ? "1" : "0"); } catch {}
+  });
+  const boothSwitch = $("opt-booth");
+  try { if (localStorage.getItem("thr-booth") === "0") boothSwitch.checked = false; } catch {}
+  const setBooth = (on) => {
+    boothSwitch.checked = on;
+    try { localStorage.setItem("thr-booth", on ? "1" : "0"); } catch {}
+    placeBooth();
+  };
+  boothSwitch.addEventListener("change", () => setBooth(boothSwitch.checked));
+  $("booth-close").addEventListener("click", (e) => {
+    e.stopPropagation();
+    setBooth(false);
+    toast("Cabina oculta. Vuelve con el botón Cabina.");
+    boothSwitch.focus();
   });
   const narrator = $("narrator");
   narrator.append(...Object.entries(NARRATORS).map(([key, n]) => new Option(n.label, key)));

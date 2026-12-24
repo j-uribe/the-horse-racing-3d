@@ -19,6 +19,7 @@
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zM15.5 8.5l1.6-1.4 3 4.9-3 4.900-1.600-1.400 2-3.500z"/></symbol>
     <symbol id="i-music" viewBox="0 0 24 24"><path d="M8 5l13-3v14l-3 2.500-3.500-1.500v-3l3.500-1.500 1 .400V7L10 9v10l-3 2.500L3.500 20v-3L7 15.500l1 .400z"/></symbol>
     <symbol id="i-tag" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 12 8 5h14v14H8ZM8 10.500 6.500 12 8 13.500 9.500 12Z"/></symbol>
+    <symbol id="i-booth" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 3h20v15l-3 3H2ZM4.500 5.500v13h15v-13ZM9 8h6v5l-3 2-3-2ZM7 18.500l2-3h6l2 3Z"/></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24"><path d="M9 3l1.500-1.500h3L15 3v9l-1.500 1.500h-3L9 12zM5 10h2v2.500l3 3h4l3-3V10h2v3.500L15 17.500h-2V20h4v2.500H7V20h4v-2.500H9L5 13.500z"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 4h20v13l-3 3H2ZM4.500 6.500v11L10 11l3.500 4 2.500-2.500 3.500 3.500V6.500Zm11 1.500 2 2-2 2-2-2Z"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 3h7v3H6v4H3zM14 3h7v7h-3V6h-4zM3 14h3v4h4v3H3zM18 14h3v7h-7v-3h4z"/></symbol>
@@ -95,6 +96,12 @@
         </div>
 
         <ol class="board" id="board" aria-live="off"></ol>
+
+        <div class="booth" id="booth">
+          <canvas role="img" aria-label="Cabina del relator"></canvas>
+          <p class="booth-name"></p>
+          <button type="button" class="booth-close" id="booth-close" aria-label="Ocultar la cabina" title="Ocultar la cabina"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
 
         <div class="ticker" id="ticker" aria-live="polite">
           <span class="ticker-label" id="ticker-label">HOY</span>
@@ -186,6 +193,7 @@
           <label class="toggle" title="Sonido"><input type="checkbox" id="opt-sound" checked /><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg><span>Sonido</span></label>
           <label class="toggle" title="Música"><input type="checkbox" id="opt-music" checked /><svg class="i" aria-hidden="true"><use href="#i-music"/></svg><span>Música</span></label>
           <label class="toggle voice" title="Relato por voz"><input type="checkbox" id="opt-voice-bar" /><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Voz</span></label>
+          <label class="toggle" title="Cabina del relator"><input type="checkbox" id="opt-booth" checked /><svg class="i" aria-hidden="true"><use href="#i-booth"/></svg><span>Cabina</span></label>
           <button type="button" class="btn icon" popovertarget="look-menu" id="btn-look" aria-label="Estilo de imagen" title="Estilo de imagen"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></button>
           <div class="look-menu" id="look-menu" popover>
             <p>Estilo de imagen</p>
@@ -207,6 +215,7 @@
       </div>
       <div class="deck-narrator">
         <h2>Relator</h2>
+        <div class="booth-slot" id="booth-slot"></div>
         <div class="voice-row">
           <label class="switch"><input type="checkbox" id="opt-voice" role="switch" /><span>Relato por voz</span></label>
           <button type="button" class="btn" id="voice-sample"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Escuchar muestra</span></button>

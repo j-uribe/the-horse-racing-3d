@@ -87,6 +87,15 @@ export class Recorder {
     c.fillText(hud.label || "EN VIVO", 78, H - 31);
     c.textAlign = "left"; c.fillStyle = text; c.font = `600 27px ${display}`;
     c.fillText(hud.ticker || "", 190, H - 31, W - 220);
+    // la cabina, como en la pantalla
+    if (hud.booth) {
+      const w = 150, x = 20, y = H - 64 - w - 36;
+      c.fillStyle = bg; c.fillRect(x - 4, y - 4, w + 8, w + 34);
+      c.drawImage(hud.booth.canvas, x, y, w, w);
+      c.fillStyle = text; c.font = `700 15px ${display}`; c.textAlign = "center";
+      c.fillText(hud.booth.name, x + w / 2, y + w + 15, w);
+      c.textAlign = "left";
+    }
     // distancia y marca
     if (hud.dist) {
       c.fillStyle = bg; c.fillRect(20, 20, 230, 52);
