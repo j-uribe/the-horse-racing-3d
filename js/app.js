@@ -17,6 +17,7 @@ const $ = (id) => document.getElementById(id);
 
 const DEFAULT_NAMES = ["Ana", "Benjamín", "Constanza", "Diego", "Elena", "Felipe"];
 const STORE_KEY = "gp-orden-names";
+const FLYOVER = 4.2; // segundos de sobrevuelo antes de la presentación
 
 let scene;
 try {
@@ -257,16 +258,32 @@ function startIntro() {
   intro = { mounts, traits: introTraits(race, mounts), step: introStep(race.n), idx: -1 };
   mode = "intro"; modeT = 0;
   $("screen").classList.add("presenting");
+  showTitle();
+  ticker(`Bienvenidos al hipódromo: hoy se corre en ${worldOf(race).label}.`, 2);
 }
+
+function setIntroCard(className, html) {
+  const card = $("intro-card").cloneNode(false);
+  card.className = className;
+  card.innerHTML = html;
+  card.hidden = false;
+  $("intro-card").replaceWith(card);
+}
+
+// rótulo de apertura, sobre el vuelo de la cámara
+function showTitle() {
+  const world = worldOf(race);
+  const series = race.round ? `Gran Premio · carrera ${race.round} de ${cup.total}` : "Hoy en el hipódromo";
+  setIntroCard("intro-card title-card", `<p class="kicker">${series}</p><h3>${world.icon} ${world.label}</h3><p>${DISTANCE} m · ${world.surface} · ${trackState(race)} · ${HOURS[resolveHour(race)].label} · ${race.n} competidores</p>`);
+}
+
+const flying = () => mode === "intro" && modeT < FLYOVER;
 
 function showRunner(i) {
   intro.idx = i;
   scene.present(i);
   const h = race.horses[i], m = MOUNTS[intro.mounts[i]];
-  const card = $("intro-card").cloneNode(false);
-  card.innerHTML = `${clothHTML(h)}<p class="kicker">Competidor ${i + 1} de ${race.n}</p><h3>${esc(h.name)}</h3><p class="intro-mount">${m.icon} ${m.label}</p><p class="intro-trait">${intro.traits[i]}</p>`;
-  card.hidden = false;
-  $("intro-card").replaceWith(card);
+  setIntroCard("intro-card", `${clothHTML(h)}<p class="kicker">Competidor ${i + 1} de ${race.n}</p><h3>${esc(h.name)}</h3><p class="intro-mount">${m.icon} ${m.label}</p><p class="intro-trait">${intro.traits[i]}</p>`);
   ticker(`Con el número ${h.num}, ${h.name}.`, 2);
   sound.animal(intro.mounts[i]);
 }
@@ -506,9 +523,9 @@ function frame(now) {
 
   if (mode === "intro") {
     modeT += dtReal;
-    const i = Math.floor(modeT / intro.step);
+    const i = Math.floor((modeT - FLYOVER) / intro.step);
     if (i >= race.n) endIntro();
-    else if (i !== intro.idx) showRunner(i);
+    else if (i >= 0 && i !== intro.idx) showRunner(i);
   } else if (mode === "pre") {
     modeT += dtReal;
     if (preIdx < preLines.length && modeT >= preIdx * 1.3) ticker(preLines[preIdx++], 1);
@@ -616,7 +633,8 @@ function frame(now) {
     if (!frozen && !podium) scene.updateParticles(raceT, dtRace, race.rain);
     const camMode = mode === "pre" || mode === "idle" ? "pre" : "race";
     let cm = camMode, focus = null;
-    if (mode === "intro") cm = "showcase";
+    if (flying()) { cm = "flyover"; focus = modeT / FLYOVER; }
+    else if (mode === "intro") cm = "showcase";
     else if (frozen) cm = "photo";
     else if (mode === "follow") { cm = "focus"; focus = [race.horses[race.order[0]]]; }
     else if (mode === "replay") { cm = "focus"; focus = lastPair(); }
@@ -640,7 +658,7 @@ function frame(now) {
       if (raceT >= w.finishT - 7 * (race.duration / 30)) { recStarted = true; recorder.start(sound.stream()); }
     }
 
-    scene.draw(raceT, { mode: mode === "intro" ? "pre" : camMode, photo: frozen, dtReal, hideMap: replaying, noLabels: mode === "headon" });
+    scene.draw(raceT, { mode: mode === "intro" ? "pre" : camMode, photo: frozen, dtReal, hideMap: replaying, noLabels: mode === "headon" || mode === "intro" });
     if (recorder.recording) recorder.capture(scene.canvas, scene.overlay, hud());
 
     if (now - lastBoard > 140 && !frozen && !replaying) { lastBoard = now; updateBoard(raceT); }

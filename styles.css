@@ -308,7 +308,12 @@ select option { color: #111; }
 .intro-card h3 { margin: 6px 0 2px; font: 700 clamp(20px, 3vw, 30px)/1.1 var(--serif); overflow-wrap: anywhere; }
 .intro-mount { margin: 0; font-weight: 700; font-size: 14px; color: var(--green-3); }
 .intro-trait { margin: 8px 0 0; font: italic 14px/1.4 var(--serif); color: #5a5548; }
+.title-card { left: 5%; right: auto; top: auto; bottom: 68px; translate: 0; width: auto; max-width: 90%; animation: title-in 0.7s 0.3s ease-out both; }
+.title-card h3 { font-size: clamp(24px, 4.5vw, 44px); }
+.title-card p:last-child { margin: 4px 0 0; font-size: 13px; color: #5a5548; }
+@keyframes title-in { from { opacity: 0; transform: translateX(-30px); } }
 @media (max-width: 640px) {
+  .intro-card.title-card { right: 10px; left: 10px; bottom: 56px; max-width: none; }
   .intro-card { right: 10px; left: 10px; width: auto; top: auto; bottom: 62px; translate: 0; padding: 10px 14px; }
   .intro-card h3 { font-size: 20px; margin-top: 2px; }
   .intro-trait { margin-top: 4px; font-size: 12.5px; }

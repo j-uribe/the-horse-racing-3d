@@ -679,11 +679,23 @@ export class Scene {
     return { mid: (lo + hi) / 2, spread: hi - lo };
   }
 
-  // mode: "pre" | "race" | "photo" | "focus" | "headon" | "podium"
+  // sobrevuelo de apertura: desde lo alto del paisaje hasta la tribuna (p de 0 a 1)
+  flyoverCamera(p) {
+    const k = smooth(0, 1, p), mix = (a, b) => a + (b - a) * k;
+    const center = new V3((this.mm.x0 + this.mm.x1) / 2, 0, (this.mm.z0 + this.mm.z1) / 2);
+    this.camLook.copy(center).lerp(new V3(-20, 9, 24), k);
+    const ang = mix(Math.PI + 2.3, Math.PI + 0.25), r = mix(245, 82);
+    this.camera.position.set(this.camLook.x + Math.sin(ang) * r, mix(58, 24), this.camLook.z + Math.cos(ang) * r);
+    this.camera.lookAt(this.camLook);
+    this.snap = true; // al volver a la carrera se corta, sin barrido
+  }
+
+  // mode: "pre" | "race" | "photo" | "focus" | "headon" | "podium" | "showcase" | "flyover"
   updateCamera(t, dtReal, dtRace, mode, focus) {
     const race = this.race;
     const c = this.cam;
     if (mode === "photo") return;
+    if (mode === "flyover") { this.zoomLens(1); return this.flyoverCamera(focus); }
     if (mode === "podium" || mode === "showcase") {
       this.zoomLens(1);
       return mode === "podium" ? this.podiumCamera(dtReal) : this.showcaseCamera(dtReal);

@@ -247,4 +247,16 @@ se apaga solo.
 
 **Pruébalo:** elige el mundo **Neón 1986** y toca **Largar**.
 
+**Commit:** `6ec6e54`
+
+## 14. Sobrevuelo de apertura
+
+**Qué se ve:** antes de la presentación, un dron recorre el hipódromo desde lo
+alto hasta la tribuna, con el rótulo del mundo (y el número de carrera del Gran
+Premio). Se salta con un toque, igual que la presentación.
+
+![Sobrevuelo de apertura](docs/changelog/14-sobrevuelo.jpg)
+
+**Pruébalo:** toca **Largar** (con la presentación activada, que viene así).
+
 **Commit:** `PENDING`
