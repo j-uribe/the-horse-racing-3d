@@ -424,4 +424,21 @@ tono y la velocidad.
 **Pruébalo:** junto a los interruptores bajo la pantalla, elige **Relator** y
 larga. Queda recordado para la próxima.
 
+**Commit:** `062e3c5`
+
+## 28. La misma carrera en cine mudo, 8 bits o cinta VHS
+
+Un selector **Imagen** cambia la transmisión entera, incluso a media carrera:
+**Cine mudo 1920** (sepia, grano, rayas y el parpadeo del proyector),
+**Videojuego 8 bits** (pixelones y colores a todo dar) o **Cinta VHS** (líneas,
+banda de desajuste y «▶ PLAY · 24 DIC 1986»). Se ve también en el video
+descargado; las fotos de llegada salen siempre nítidas.
+
+![Cine mudo](docs/changelog/28-cine-mudo.jpg)
+![Videojuego 8 bits](docs/changelog/28-ocho-bits.jpg)
+![Cinta VHS](docs/changelog/28-vhs.jpg)
+
+**Pruébalo:** bajo la pantalla, elige **Imagen**. Combínalo con el relator de
+la abuelita en la cinta VHS.
+
 **Commit:** `PENDING`

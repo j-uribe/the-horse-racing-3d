@@ -8,6 +8,7 @@ import { createPickers } from "./pickers.js";
 import { introTraits, introStep } from "./intro.js";
 import { Recorder } from "./recorder.js";
 import { Commentator } from "./commentary.js";
+import { LOOKS } from "./looks.js";
 import { NARRATORS } from "./narrators.js";
 import { Sound, Voice } from "./audio.js";
 import { Music } from "./music.js";
@@ -929,6 +930,14 @@ function init() {
   narrator.addEventListener("change", () => {
     voice.style = NARRATORS[narrator.value].voice;
     try { localStorage.setItem("thr-narrator", narrator.value); } catch {}
+  });
+  const look = $("look");
+  look.append(...Object.entries(LOOKS).map(([key, l]) => new Option(l.label, key)));
+  try { const saved = localStorage.getItem("thr-look"); if (LOOKS[saved]) look.value = saved; } catch {}
+  scene.setLook(look.value);
+  look.addEventListener("change", () => {
+    scene.setLook(look.value);
+    try { localStorage.setItem("thr-look", look.value); } catch {}
   });
   $("opt-voice").addEventListener("change", (e) => {
     voice.enabled = e.target.checked;

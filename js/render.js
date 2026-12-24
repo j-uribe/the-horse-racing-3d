@@ -2,6 +2,7 @@
 // 2D original: reset(race), updateCamera(...), updateParticles(...), draw(t, opts), resize().
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { Glow } from "./glow.js";
+import { LOOKS } from "./looks.js";
 import { createRainbow } from "./rainbow.js";
 import { accessorize } from "./accessories.js";
 import { Fans } from "./fans.js";
@@ -634,9 +635,11 @@ export class Scene {
     const r = this.canvas.getBoundingClientRect();
     this.W = Math.max(320, r.width);
     this.H = Math.max(200, r.height);
-    this.renderer.setSize(this.W, this.H, false);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    this.glow.setSize(this.W, this.H, dpr);
+    const sharpness = this.look?.pixel ?? dpr; // los 8 bits se logran dibujando en chico
+    this.renderer.setPixelRatio(sharpness);
+    this.renderer.setSize(this.W, this.H, false);
+    this.glow.setSize(this.W, this.H, sharpness);
     this.dpr = dpr;
     this.overlay.width = Math.round(this.W * dpr);
     this.overlay.height = Math.round(this.H * dpr);
@@ -644,6 +647,21 @@ export class Scene {
     this.baseFov = this.camera.aspect < 1.2 ? 40 : FOV;
     this.camera.fov = this.baseFov;
     this.camera.updateProjectionMatrix();
+  }
+
+  setLook(key) {
+    this.look = LOOKS[key] ?? LOOKS.normal;
+    this.canvas.style.imageRendering = this.look.pixel ? "pixelated" : "";
+    this.resize();
+  }
+
+  // las fotos se sacan siempre nítidas, sea cual sea el estilo de imagen
+  sharp(take) {
+    const ratio = this.renderer.getPixelRatio();
+    this.renderer.setPixelRatio(this.dpr);
+    const result = take();
+    this.renderer.setPixelRatio(ratio);
+    return result;
   }
 
   // ---- carrera -------------------------------------------------------------------
@@ -903,10 +921,10 @@ export class Scene {
   }
 
   photoFinish() {
-    return renderPhotoFinish(this.renderer, this.race, this.horses, (i, t) => this.offsetOf(i, t), this.H);
+    return this.sharp(() => renderPhotoFinish(this.renderer, this.race, this.horses, (i, t) => this.offsetOf(i, t), this.H));
   }
 
-  portrait(i) { return renderPortrait(this.renderer, this.horses[i]); }
+  portrait(i) { return this.sharp(() => renderPortrait(this.renderer, this.horses[i])); }
 
   liftOf(i, t) { return this.antics?.effect(i, t).lift ?? 0; }
 
@@ -1126,7 +1144,7 @@ export class Scene {
     this.fireworks.update(opts.photo ? 0 : dtReal);
     this.waveFlags(this.time);
     this.photoPlane.visible = !!opts.photo;
-    this.canvas.style.filter = opts.photo ? "grayscale(1) contrast(1.35) brightness(1.05)" : "";
+    this.canvas.style.filter = opts.photo ? "grayscale(1) contrast(1.35) brightness(1.05)" : this.look?.filter ?? "";
 
     const L = this.camLook;
     this.sun.position.set(L.x + this.sunDir.x * 70, this.sunDir.y * 70, L.z + this.sunDir.z * 70);
@@ -1136,6 +1154,7 @@ export class Scene {
 
     this.glow.render(dtReal);
     this.drawOverlay(t, opts);
+    if (!opts.photo) this.look?.paint?.(this.octx, this.W, this.H, this.time);
   }
 
   drawOverlay(t, opts) {

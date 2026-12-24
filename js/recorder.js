@@ -70,8 +70,10 @@ export class Recorder {
     if (ch > sh) { ch = sh; cw = sh * ar; }
     const sx = (sw - cw) / 2, sy = (sh - ch) / 2;
     c.filter = gl.style.filter || "none";
+    c.imageSmoothingEnabled = gl.style.imageRendering !== "pixelated";
     c.drawImage(gl, sx, sy, cw, ch, 0, 0, W, H);
     c.filter = "none";
+    c.imageSmoothingEnabled = true;
     const ox = sx * (overlay.width / sw), oy = sy * (overlay.height / sh);
     c.drawImage(overlay, ox, oy, cw * (overlay.width / sw), ch * (overlay.height / sh), 0, 0, W, H);
 
