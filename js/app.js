@@ -46,6 +46,12 @@ let winnerCalled = false, closeCalled = false, announced = false, lastDecided = 
 let shared = null;
 let lastBoard = 0, hoofAcc = 0, last = performance.now();
 let lastTick = { t: -10, pri: 0 };
+let strip = null; // fotofinish de la carrera en curso
+
+function photoStrip() {
+  if (!strip) strip = scene.photoFinish();
+  return strip;
+}
 
 // ---------------------------------------------------------------- entradas
 function parseNames() {
@@ -189,6 +195,7 @@ function startRace(seed, cfg) {
   race = createRace({ names, seed, duration, events });
   race.cfg = { names, duration, events, lastZoom, hour, finishReplay, antics, ...look };
   recorder.cancel(); recStarted = false; resultsShown = false;
+  strip = null; $("finish-strip").hidden = true; $("strip-view").hidden = true;
   $("btn-video").disabled = true;
   scene.reset(race);
   comm = new Commentator(race, worldOf(race));
@@ -342,14 +349,31 @@ function showPodiumResults() {
   showResults();
 }
 
-function downloadVideo() {
-  if (!recorder.blob) return;
-  const url = URL.createObjectURL(recorder.blob);
+// foto de llegada a pantalla completa, con descarga
+function showStrip() {
+  $("strip-image").replaceChildren(photoStrip());
+  $("strip-view").hidden = false;
+}
+
+function downloadStrip() {
+  photoStrip().toBlob((blob) => {
+    save(blob, `the-horse-racing-${race.seed.toString(36)}-fotofinish.png`);
+    toast("Foto descargada.");
+  });
+}
+
+function save(blob, filename) {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `the-horse-racing-${race.seed.toString(36)}.${recorder.ext}`;
+  a.download = filename;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function downloadVideo() {
+  if (!recorder.blob) return;
+  save(recorder.blob, `the-horse-racing-${race.seed.toString(36)}.${recorder.ext}`);
   toast("Video descargado.");
 }
 
@@ -446,6 +470,8 @@ function frame(now) {
         mode = "photo"; modeT = 0;
         music.stop(0.3);
         showPhoto("FOTOGRAFÍA", "Revisando la llegada…");
+        $("finish-strip").replaceChildren(photoStrip());
+        $("finish-strip").hidden = false;
         $("badge-dist").textContent = "Llegada";
         ticker("¡Cruzan juntos el disco! Hay que esperar la fotografía…", 3);
       } else { announceWinner(); afterWinner(); }
@@ -459,6 +485,7 @@ function frame(now) {
     modeT += dtReal;
     if (modeT > 2.7) {
       $("photo-label").hidden = true;
+      $("finish-strip").hidden = true;
       mode = "running";
       announceWinner();
       afterWinner();
@@ -642,6 +669,9 @@ function init() {
   $("btn-new").addEventListener("click", () => { $("results").hidden = true; startRace(newSeed()); });
   $("btn-replay").addEventListener("click", () => startRace(race.seed, race.cfg));
   $("btn-copy").addEventListener("click", () => copy(orderText(), "Orden copiado."));
+  $("btn-strip").addEventListener("click", showStrip);
+  $("btn-strip-save").addEventListener("click", downloadStrip);
+  $("btn-strip-close").addEventListener("click", () => ($("strip-view").hidden = true));
   $("btn-video").hidden = !recorder.supported;
   $("btn-video").addEventListener("click", downloadVideo);
   try {

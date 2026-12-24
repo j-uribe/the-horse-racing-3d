@@ -13,6 +13,7 @@ La carrera se transmite en 3D:
 - **Público animado** que se levanta y salta en la recta final.
 - **Hora del día**: tarde, atardecer, noche con focos o al azar (el azar sale de la semilla, así que un enlace compartido se ve igual).
 - **Música** propia de cada mundo, clarín de largada y la voz de cada montura, todo sintetizado (las melodías ajenas, *Obertura de Guillermo Tell* y *Jingle Bells*, son de dominio público).
+- **Fotofinish** hecha como la real (rendija sobre el disco), en pantalla cuando la llegada es estrecha y descargable desde el resultado.
 - **Video de la llegada**: se graba solo desde unos segundos antes del disco hasta el podio y se descarga desde el resultado (MP4 o WebM según el navegador).
 
 **▶ Jugar:** https://rinorambuena.github.io/the-horse-racing/
@@ -69,6 +70,7 @@ js/
   track.js       geometría del óvalo (metros recorridos y distancia a la baranda → mundo)
   lanes.js       trayectoria lateral de cada caballo: cerrarse, abrirse para adelantar, no montarse
   recorder.js    grabación de la llegada en video
+  photofinish.js la foto de llegada
   horse3d.js     jinete, riendas y animación del galope
   mounts.js      el cuerpo de cada montura
   primitives.js  piezas y materiales básicos

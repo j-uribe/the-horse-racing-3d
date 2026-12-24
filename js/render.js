@@ -13,6 +13,7 @@ import { dress } from "./outfits.js";
 import { Antics } from "./antics.js";
 import { directorShot } from "./director.js";
 import { BigScreen, Fireworks } from "./spectacle.js";
+import { renderPhotoFinish } from "./photofinish.js";
 
 const TAU = Math.PI * 2;
 const smooth = (a, b, x) => {
@@ -784,6 +785,10 @@ export class Scene {
     if (this.camera.fov === fov) return;
     this.camera.fov = fov;
     this.camera.updateProjectionMatrix();
+  }
+
+  photoFinish() {
+    return renderPhotoFinish(this.renderer, this.race, this.horses, (i, t) => this.offsetOf(i, t), this.H);
   }
 
   liftOf(i, t) { return this.antics?.effect(i, t).lift ?? 0; }

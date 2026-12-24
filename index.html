@@ -44,6 +44,8 @@
           <small>Revisando la llegada…</small>
         </div>
 
+        <div class="finish-strip" id="finish-strip" hidden></div>
+
         <div class="intro-card" id="intro-card" hidden></div>
         <button type="button" class="btn-skip" id="btn-skip">Saltar presentación ▸▸</button>
 
@@ -60,6 +62,7 @@
             <div class="results-actions">
               <button class="btn-gold" id="btn-copy">Copiar orden</button>
               <button class="btn-ghost" id="btn-share">Compartir carrera</button>
+              <button class="btn-ghost" id="btn-strip">📸 Fotofinish</button>
               <button class="btn-ghost" id="btn-video" disabled>Descargar video</button>
               <button class="btn-ghost" id="btn-replay">Ver repetición</button>
               <button class="btn-ghost" id="btn-new">Nueva carrera</button>
@@ -170,6 +173,15 @@
       </p>
     </aside>
   </main>
+
+  <div class="strip-view" id="strip-view" hidden role="dialog" aria-label="Fotofinish">
+    <p class="kicker">Foto de llegada</p>
+    <div class="strip-image" id="strip-image"></div>
+    <div class="results-actions">
+      <button class="btn-gold" id="btn-strip-save">Descargar foto</button>
+      <button class="btn-ghost" id="btn-strip-close">Cerrar</button>
+    </div>
+  </div>
 
   <div class="toast" id="toast" hidden></div>
 

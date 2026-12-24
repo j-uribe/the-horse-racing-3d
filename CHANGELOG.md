@@ -170,4 +170,22 @@ interruptor junto a Sonido.
 
 **Pruébalo:** con sonido, Mundo → Navidad, Monturas → Zoológico → **Largar**.
 
+**Commit:** `97c2e5c`
+
+---
+
+## 9. 📸 Fotofinish de verdad
+
+La "fotografía" ya no es un filtro gris: el juego arma la **foto de llegada**
+como en los hipódromos, con una rendija fija sobre el disco que se expone
+columna por columna. Cuando la llegada es estrecha aparece en pantalla mientras
+"se revisa", con la línea roja en el hocico del ganador y las diferencias en
+cuerpos. Desde el resultado, el botón **📸 Fotofinish** la abre en grande y la
+descarga como PNG, con las monturas que hayan corrido.
+
+**Pruébalo:** al terminar cualquier carrera, botón **📸 Fotofinish**.
+
 **Commit:** `PENDING`
+
+![Revisando la fotografía en plena transmisión](docs/changelog/09-fotofinish-vivo.jpg)
+![La foto descargable](docs/changelog/09-fotofinish.jpg)

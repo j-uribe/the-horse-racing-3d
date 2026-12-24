@@ -181,7 +181,7 @@ export function createRace({ names, seed, duration = 30, events = {} }) {
   });
 
   const race = {
-    seed, names, n, order, duration, rain, photo, photoLast, horses,
+    seed, names, n, order, duration, distance: DISTANCE, rain, photo, photoLast, horses,
     events: { collapseHorse, bolterHorse, stumbleHorse, slowHorse },
     endT: lastFinite + 2.2 * dscale,
   };

@@ -306,3 +306,16 @@ select option { color: #111; }
   .intro-card .cloth { width: 36px; height: 30px; font-size: 18px; }
 }
 @media (max-width: 480px) { .seg { width: 100%; } .seg button { flex: 1; padding: 8px 2px; font-size: 12px; } }
+
+/* ---------- fotofinish ---------- */
+.finish-strip {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 92%; padding: 8px; background: #f4f1e8;
+  border-radius: 4px; box-shadow: 0 16px 50px rgba(0,0,0,0.55); animation: tick-in 0.3s ease-out;
+}
+.finish-strip canvas, .strip-image canvas { display: block; width: 100%; height: auto; }
+.strip-view {
+  position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; justify-content: center;
+  align-items: center; padding: 16px; background: rgba(6,16,11,0.92);
+}
+.strip-image { width: min(1400px, 100%); overflow-x: auto; margin-top: 10px; }
+@media (max-width: 640px) { .strip-image canvas { width: auto; height: 230px; } }
