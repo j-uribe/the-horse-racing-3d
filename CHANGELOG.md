@@ -696,4 +696,4 @@ de nuevo en cada carrera.
 
 **Pruébalo:** marca **🏆 Gran Premio**, elige **💀 Eliminación** y larga.
 
-**Commit:** `PENDING`
+**Commit:** `f64d8d0`
