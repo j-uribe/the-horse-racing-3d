@@ -483,7 +483,8 @@ En la premiación, el ganador, el segundo y **el último** declaran ante el
 micrófono, y la excusa cuenta lo que de verdad les pasó: «Me abdujeron, me
 hicieron preguntas y me devolvieron», «Me tropecé con una hormiga. Una hormiga
 grande.», «Me distrajo una mariposa preciosa». Salen por el relato (con voz, si
-está activada) y quedan en la tarjeta de resultados, en **🎙️ Zona mixta**.
+está activada) y quedan en la tarjeta de resultados, en **🎙️ Zona mixta**. El diario
+cita al ganador con las mismas palabras.
 
 ![El ganador declara](docs/changelog/30-zona-mixta.jpg)
 
@@ -545,4 +546,4 @@ preferencias guardadas) y el orden se sortea igual de justo que siempre.
 
 **Pruébalo:** abre el juego y tócalo un par de veces.
 
-**Commit:** `PENDING`
+**Commit:** `294b02d`

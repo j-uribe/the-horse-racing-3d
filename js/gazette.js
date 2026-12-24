@@ -3,19 +3,11 @@
 import { marginText, LENGTH_M } from "./race.js";
 import { mulberry32 } from "./rng.js";
 import { planAntics } from "./antics-plan.js";
+import { interviews } from "./interviews.js";
 
 const W = 1200, H = 1800, PAD = 60, INNER = W - PAD * 2;
 const INK = "#1d1a16", SOFT = "#5c554a", RED = "#7b1e2b";
 const SERIF = "Georgia, 'Times New Roman', serif";
-
-const QUOTES = [
-  "«Se lo dedico a mi avena», declaró.",
-  "«Nunca dudé. Bueno, un poquito».",
-  "«Corrí pensando en la zanahoria».",
-  "«Quiero saludar a mi herradura izquierda».",
-  "«El próximo año, sin jinete».",
-  "«No leo la prensa, me la como».",
-];
 
 const NOTES_BY_ANTIC = {
   rocket: (n) => `Peritos investigan quién le amarró un cohete a ${n}.`,
@@ -46,9 +38,12 @@ export function story(race, { champion } = {}) {
   else if (race.rain) headline = pick([`Contra viento y marea, ${w}`, `${w}, gloria a pesar del temporal`]);
   else headline = pick([`${w} se impone con categoría`, `Tarde redonda para ${w}`, `${w} hace historia`, `Nadie pudo con ${w}`]);
 
+  // el diario cita lo mismo que el ganador dijo en la zona mixta
+  const [{ quote }] = interviews(race, race.cfg?.antics ? planAntics(race) : []);
+  const declared = `«${quote.replace(/\.$/, "")}», declaró.`;
   const deck = margin.dnf
-    ? `${second.name} no alcanzó a terminar. ${pick(QUOTES)}`
-    : `Superó a ${second.name} ${marginText(margin)}. ${pick(QUOTES)}`;
+    ? `${second.name} no alcanzó a terminar. ${declared}`
+    : `Superó a ${second.name} ${marginText(margin)}. ${declared}`;
 
   const notes = [];
   const { collapseHorse, bolterHorse, stumbleHorse, slowHorse } = race.events;
