@@ -59,6 +59,7 @@ export function parseShare(search) {
     finishReplay: q.get("r") !== "0",
     world: [...WORLD_KEYS, "random"].includes(world) ? world : "classic",
     stable: ["zoo", "pick"].includes(stable) ? stable : "horses",
+    antics: q.get("a") !== "0",
     mounts: stable === "pick" ? mounts : [],
   };
   return { seed, cfg };
@@ -73,6 +74,7 @@ export function shareParams(seed, cfg) {
   p.set("h", cfg.hour);
   if (cfg.world && cfg.world !== "classic") p.set("w", cfg.world);
   if (cfg.stable && cfg.stable !== "horses") p.set("st", cfg.stable);
+  if (cfg.antics === false) p.set("a", "0");
   if (cfg.stable === "pick") p.set("m", cfg.names.map((_, i) => Math.max(0, MOUNT_KEYS.indexOf(cfg.mounts?.[i]))).join("-"));
   if (!cfg.finishReplay) p.set("r", "0");
   p.set("e", EVENT_KEYS.map((k) => Math.round((cfg.events[k] ?? 0) * 100)).join("-"));

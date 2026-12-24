@@ -94,6 +94,26 @@ Se puede apagar en Opciones avanzadas.
 
 **Pruébalo:** Monturas → **Zoológico** → **Largar**.
 
-**Commit:** `PENDING`
+**Commit:** `29bb74e`
 
 ![Ficha de presentación de un T-Rex](docs/changelog/04-presentacion.jpg)
+
+---
+
+## 5. 🤪 Locuras en carrera
+
+Durante la carrera pasan cosas que no están en ningún reglamento: un **cohete**
+amarrado al lomo, un manojo de **globos** que se lleva volando a un caballo, un
+**platillo volador** que lo abduce, una **cáscara de plátano** con trompo doble,
+**voltereta**, un caballo **gigante** o **diminuto**, un **enjambre de abejas** y
+un **perro** que invade la pista. El relator las anuncia y suena un resorte. Son
+dos a cuatro por carrera, salen de la semilla (el enlace las repite), terminan
+antes de la recta decisiva y **no cambian quién gana**. Vienen activadas; se
+apagan con un clic bajo Monturas.
+
+**Pruébalo:** **Largar** y mirar el relato.
+
+**Commit:** `PENDING`
+
+![Un cohete amarrado](docs/changelog/05-cohete.jpg)
+![Perro invasor](docs/changelog/05-perro.jpg)

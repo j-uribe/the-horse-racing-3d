@@ -10,6 +10,7 @@ import { buildFlags } from "./scenery.js";
 import { WORLDS } from "./worlds/index.js";
 import { speckle } from "./worlds/common.js";
 import { dress } from "./outfits.js";
+import { Antics } from "./antics.js";
 
 const TAU = Math.PI * 2;
 const smooth = (a, b, x) => {
@@ -606,6 +607,8 @@ export class Scene {
   reset(race) {
     this.race = race;
     const world = resolveWorld(race);
+    this.antics?.dispose();
+    this.antics = null;
     for (const H of this.horses) { this.scene.remove(H.root); disposeHorse(H); }
     const mounts = resolveMounts(race);
     this.horses = race.horses.map((h) => {
@@ -615,6 +618,7 @@ export class Scene {
       return H;
     });
     this.lanes = planLanes(race);
+    if (race.cfg?.antics) this.antics = new Antics(this.scene, race, this.horses, (i, t) => this.offsetOf(i, t));
     this.buildGate(race.n);
     this.gateK = 0;
     this.setEnvironment(resolveHour(race), !!race.rain, world);
@@ -821,6 +825,7 @@ export class Scene {
         H.root.visible = place >= 0;
         if (place < 0) return;
         const spot = this.podiumSpots[place];
+        H.root.scale.setScalar(1);
         H.root.position.copy(new V3(spot.x - 0.2, spot.h, 0).applyMatrix4(this.podium.matrixWorld));
         H.root.rotation.y = this.podium.rotation.y;
         poseHorse(H, {
@@ -858,12 +863,21 @@ export class Scene {
       const sBody = x - NOSE;
       const off = pre ? laneOffset(h.lane) : this.offsetOf(i, t);
       const p = trackXZ(sBody, off);
+      const fx = !pre && this.antics ? this.antics.effect(i, t) : null;
       const hop = (WORLDS[this.world.def.key].bounce ?? 0) * run * Math.max(0, Math.sin(TAU * (this.phases[i] ?? 0)));
       H.root.position.set(p.x, hop, p.z);
       const yaw = pre ? 0 : Math.atan2(this.lanes.drift(i, t), Math.max(4, v)) * 0.9;
       H.root.rotation.y = headingAngle(sBody) - yaw;
       poseHorse(H, { phase: this.phases[i] ?? 0, run, pitch, headDrop, slump, drive, time: this.time });
+      H.root.scale.setScalar(fx?.scale ?? 1);
+      if (fx) {
+        H.root.position.y += fx.lift;
+        H.root.rotation.y += fx.yaw;
+        H.pivot.rotation.z += fx.roll - fx.pitch;
+      }
     });
+
+    this.antics?.update(pre || podium || this.showIdx != null ? -1 : t, this.time);
 
     // partidor
     this.gateK = pre ? 0 : Math.min(1, this.gateK + dtReal * 4);
@@ -980,7 +994,8 @@ export class Scene {
       if (h.collapse && t > h.collapse.t + 2) return;
       const x = opts.mode === "pre" ? 0 : posAt(h, t);
       const off = opts.mode === "pre" ? laneOffset(h.lane) : this.offsetOf(i, t);
-      const s = this.project(world(x - NOSE + 0.35, off, 2.75));
+      const lift = opts.mode === "pre" || !this.antics ? 0 : this.antics.effect(i, t).lift;
+      const s = this.project(world(x - NOSE + 0.35, off, 2.75 + lift));
       if (!s) return;
       items.push({ h, ...s, dist: this.camera.position.distanceTo(this.horses[i].root.position) });
     });

@@ -69,6 +69,21 @@ export class Sound {
     s.start(t, Math.random() * 1.5, 0.1);
   }
 
+  // aviso cómico: un resorte
+  boing() {
+    if (!this.ctx) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = "triangle";
+    o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(720, t + 0.16); o.frequency.exponentialRampToValueAtTime(260, t + 0.42);
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 22;
+    const depth = ctx.createGain(); depth.gain.value = 40;
+    lfo.connect(depth).connect(o.frequency);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    o.connect(g).connect(this.master);
+    o.start(t); lfo.start(t); o.stop(t + 0.52); lfo.stop(t + 0.52);
+  }
+
   shutter() {
     if (!this.ctx) return;
     const ctx = this.ctx, t = ctx.currentTime;

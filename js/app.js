@@ -162,13 +162,14 @@ function startRace(seed, cfg) {
   const hour = cfg?.hour ?? $("hour").value;
   const finishReplay = cfg?.finishReplay ?? $("opt-finish").checked;
   const look = cfg ? { world: cfg.world, stable: cfg.stable, mounts: cfg.mounts } : pickers.config();
+  const antics = cfg?.antics ?? $("opt-antics").checked;
 
   sound.init();
   sound.setMuted(!$("opt-sound").checked);
   voice.stop();
 
   race = createRace({ names, seed, duration, events });
-  race.cfg = { names, duration, events, lastZoom, hour, finishReplay, ...look };
+  race.cfg = { names, duration, events, lastZoom, hour, finishReplay, antics, ...look };
   recorder.cancel(); recStarted = false; resultsShown = false;
   $("btn-video").disabled = true;
   scene.reset(race);
@@ -424,6 +425,7 @@ function frame(now) {
     dtRace = next - raceT;
     raceT = next;
     for (const l of comm.update(raceT)) ticker(l.text, l.pri);
+    for (const l of scene.antics?.lines(raceT) ?? []) { ticker(l, 3); sound.boing(); }
     if (mode === "running" && raceT >= race.endT) finish();
   } else if (mode === "photo") {
     modeT += dtReal;
@@ -565,6 +567,7 @@ function loadShared() {
   $("hour").value = cfg.hour;
   pickers.load(cfg);
   $("opt-finish").checked = cfg.finishReplay;
+  $("opt-antics").checked = cfg.antics;
   shared = link;
   $("idle-note").textContent = "Carrera compartida: presiona Largar para verla exactamente como fue.";
   return true;
@@ -604,6 +607,8 @@ function init() {
   $("screen").addEventListener("click", (e) => { if (!e.target.closest("button")) endIntro(); });
   try { if (localStorage.getItem("thr-intro") === "0") $("opt-intro").checked = false; } catch {}
   $("opt-intro").addEventListener("change", (e) => { try { localStorage.setItem("thr-intro", e.target.checked ? "1" : "0"); } catch {} });
+  try { if (!shared && localStorage.getItem("thr-antics") === "0") $("opt-antics").checked = false; } catch {}
+  $("opt-antics").addEventListener("change", (e) => { try { localStorage.setItem("thr-antics", e.target.checked ? "1" : "0"); } catch {} });
   $("btn-start").addEventListener("click", onStart);
   $("btn-start-overlay").addEventListener("click", onStart);
   $("btn-new").addEventListener("click", () => { $("results").hidden = true; startRace(newSeed()); });

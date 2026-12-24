@@ -270,6 +270,10 @@ select option { color: #111; }
 #stables { grid-template-columns: repeat(3, 1fr); }
 #stables button { flex-direction: column; gap: 4px; text-align: center; padding: 8px 4px; }
 #stables button:last-child:nth-child(odd) { grid-column: auto; }
+.antics { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; cursor: pointer; font-size: 14px; }
+.antics input { accent-color: var(--gold); width: 16px; height: 16px; margin-top: 2px; }
+.antics small { display: block; font-size: 12px; color: rgba(233,224,201,0.65); }
+.panel.locked .antics { opacity: 0.55; pointer-events: none; }
 .mount-list { display: grid; gap: 6px; margin-top: 10px; }
 .mount-list label { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 8px; align-items: center; font-size: 13px; }
 .mount-list span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

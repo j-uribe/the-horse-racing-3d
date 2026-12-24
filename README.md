@@ -21,6 +21,7 @@ La carrera se transmite en 3D:
 - **Seis mundos:** Cordillera, Navidad, Atacama, la Luna, Neón 1986 y Fondo del mar (o sorpresa), cada uno con su paisaje, clima y disfraces.
 - **Monturas:** caballos, o unicornio, cebra, vaca, chancho, llama, avestruz, T-Rex y dragón, al azar (Zoológico) o elegidas por cada participante.
 - **Presentación** de cada competidor antes de largar, con ficha de televisión (se salta con un toque).
+- **Locuras en carrera** (OVNI, cohete, globos, plátano, perro invasor…): puro espectáculo, no cambian el resultado. Se pueden apagar.
 - **Imprevistos opcionales:** lluvia (pista pesada), trastabillones, salida lenta, caballo desbocado y colapso. El caballo que colapsa ya estaba sorteado último.
 - **Zoom al último lugar (opcional):** tras anunciar al ganador, repetición en cámara lenta de la lucha por el último puesto, con fotografía si llegan juntos.
 - **Resultado oficial** con márgenes (nariz, cabeza, cuerpos), botón para copiar el orden y un enlace que reproduce la misma carrera.
@@ -71,8 +72,16 @@ js/
   primitives.js  piezas y materiales básicos
   pickers.js     selectores de mundo y monturas
   intro.js       fichas de la presentación
+  antics-plan.js qué locuras pasan y cuándo (sale de la semilla)
+  antics.js      su puesta en escena
   commentary.js  relator
   audio.js       sonido (Web Audio) y voz
+```
+
+## Comprobar antes de publicar
+
+```bash
+node test/check.mjs   # sorteo uniforme, carreras reproducibles y enlaces compartidos
 ```
 
 ## Licencia

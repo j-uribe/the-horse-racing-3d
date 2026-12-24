@@ -3,6 +3,7 @@
 // el mismo orden de llegada.  Uso: node test/check.mjs  (--update regenera la referencia)
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRace, posAt } from "../js/race.js";
+import { planAntics } from "../js/antics-plan.js";
 import { parseShare, shareParams, resolveHour, resolveWorld, resolveMounts, MOUNT_KEYS } from "../js/share.js";
 
 const GOLDEN = new URL("./golden.json", import.meta.url);
@@ -83,6 +84,15 @@ for (const extra of ["&w=random&st=zoo", "&w=moon&st=pick&m=8-7-0-3", "&w=neon"]
   if (look(a) !== look(b)) fail(`el enlace no conserva mundo o monturas: ${extra}`);
   if (a.race.order.join() !== open(plain).race.order.join()) fail(`el aspecto cambió el orden: ${extra}`);
   if (resolveMounts(a.race).some((m) => !MOUNT_KEYS.includes(m))) fail("montura desconocida");
+}
+
+// las locuras salen de la semilla, terminan antes de la llegada y no dependen del orden
+for (const link of LINKS) {
+  const { race } = open(link);
+  const plan = planAntics(race);
+  if (JSON.stringify(plan) !== JSON.stringify(planAntics(open(link).race))) fail("las locuras no se repiten");
+  if (plan.some((a) => a.t0 + a.dur > race.duration * 0.77 || a.horse >= race.n)) fail(`locura fuera de rango: ${link}`);
+  if (JSON.stringify(plan) !== JSON.stringify(planAntics({ ...race, order: [...race.order].reverse() }))) fail("las locuras miran el orden");
 }
 
 console.log(`✓ ${LINKS.length} enlaces iguales, reproducibles y sorteo uniforme (chi² = ${chi.toFixed(1)}, 23 g.l.)`);
