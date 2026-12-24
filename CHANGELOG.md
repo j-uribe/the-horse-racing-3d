@@ -630,7 +630,20 @@ figura de su montura. Sale siempre, sin tocar nada.
 **Pruébalo:** corre una carrera y mira arriba del podio (en el teléfono, cierra
 los resultados con ✕).
 
-**Commit:** `c53d4ac`
+**Commit:** `1762986`
+
+## 41. ⏱️ Tiempo bala en la meta
+
+Apenas el ganador cruza el disco, **todo se congela**: entran las franjas de
+cine y la cámara gira a su alrededor, con la pata en el aire y los terrones
+suspendidos. Después la carrera sigue (y si fue por poco, viene la fotografía).
+Sale con la cámara **Director**.
+
+![El ganador, congelado en la meta](docs/changelog/41-tiempo-bala.jpg)
+
+**Pruébalo:** larga con la cámara Director y espera la llegada.
+
+**Commit:** `c53d4ac` (las franjas de cine se completaron en la revisión siguiente)
 
 ## 42. 👆 Mira alrededor con el dedo
 
@@ -669,4 +682,4 @@ interrumpía el tiempo bala.
 **Pruébalo:** corre con **🎢 Pista loca**, entra a **🎥 Sala VAR** y lleva la
 barra a los primeros segundos.
 
-**Commit:** `PENDING`
+**Commit:** `8c2aac8`

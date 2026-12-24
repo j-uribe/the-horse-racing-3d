@@ -454,3 +454,10 @@ select option { color: #111; }
 @keyframes duel-slam { from { scale: 3; opacity: 0; } }
 @keyframes duel-fade { 0% { opacity: 0; } 6%, 90% { opacity: 1; } 100% { opacity: 0; } }
 @media (max-width: 640px) { .duel strong { top: 50%; } }
+
+/* ---------- tiempo bala: franjas de cine ---------- */
+.screen::before, .screen::after { content: ""; position: absolute; left: 0; right: 0; height: 9%; background: #000; z-index: 4; pointer-events: none; transition: translate 0.3s ease-out; }
+.screen::before { top: 0; translate: 0 -100%; }
+.screen::after { bottom: 0; translate: 0 100%; }
+.screen.bullet::before, .screen.bullet::after { translate: 0; }
+.screen.bullet .board, .screen.bullet .badge, .screen.bullet .minimap, .screen.bullet .ticker, .screen.bullet .stands, .screen.bullet .btn-cinema { visibility: hidden; }

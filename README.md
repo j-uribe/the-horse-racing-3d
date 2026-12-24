@@ -18,8 +18,7 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 - **Nueve monturas:** caballo, unicornio, cebra, vaca, chancho, llama, avestruz, T-Rex y dragón, al azar (Zoológico) o a elección.
 - **Accesorios** (en *A elección*): corona, lentes, gorro de fiesta, capa, bigote, cadena de oro o moño.
 - **Fotos:** opcionalmente, cada participante lleva su foto en un medallón (se queda en el navegador).
-- **✨ Show de drones:** al premiar, el nombre del ganador se escribe en el cielo y después la figura de su montura.
-- **⚔️ Duelo final:** si llegan pegados a la meta, el tiempo se frena y entran los primeros planos al estilo anime (cámara Director).
+- **🎯 ¿Qué está en juego?** (opcional): «paga el café», para el ganador o el último; sale en los resultados, viaja en el enlace y lo escriben los drones.
 - **🎢 Pista loca** (opcional): un tirabuzón gigante, vallas, un aro en llamas y un T-Rex que persigue al pelotón. Es solo imagen: no cambia quién gana.
 - **Locuras en carrera** (OVNI, cohete, globos, plátano, perro invasor…). Se pueden apagar.
 - **Gran Premio:** 3, 5 u 8 carreras, cada una en un mundo distinto, con puntos (10, 8, 6, 5, 4, 3, 2, 1), desempate por mejores puestos y copa. Todos tienen la misma probabilidad de ganarla. La tabla se pierde al recargar la página.
@@ -29,6 +28,9 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 
 - **Sobrevuelo de apertura** y **presentación** de cada competidor con ficha de televisión (se saltan con un toque).
 - **Cámaras** Director (automática), Transmisión, Cerca, Aérea, Jinete y **Montado** (primera persona, entre las orejas; teclas 1 a 6); tocar un nombre de la tabla hace que lo sigan.
+- **👆 Mira alrededor:** arrastra la pantalla para girar la cámara; al soltar vuelve sola.
+- **⚔️ Duelo final:** si llegan pegados a la meta, el tiempo se frena y entran los primeros planos al estilo anime (cámara Director).
+- **⏱️ Tiempo bala:** el ganador cruza, todo se congela y la cámara gira a su alrededor (cámara Director).
 - **Relato en vivo** en pantalla y, si quieres, por voz (Web Speech API); el relator nombra la montura y el accesorio de cada uno.
 - **Relatores a elección:** clásico, documental de naturaleza, telenovela, gol eufórico o la abuelita (también cambian el tono del relato por voz). Se eligen en **⚙️ Ajustes**, bajo la pantalla, junto con sonido, música e imagen.
 - **Estilos de imagen:** normal, cine mudo 1920, videojuego 8 bits o cinta VHS, cambiables a media carrera.
@@ -42,6 +44,7 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 **Después de la llegada**
 
 - **Podio** y **resultado oficial** con márgenes (nariz, cabeza, cuerpos), botón para copiar el orden y enlace que reproduce la misma carrera.
+- **✨ Show de drones:** al premiar, el nombre del ganador se escribe en el cielo y después la figura de su montura.
 - **Libro de registros:** los últimos 30 sorteos hechos en el navegador, con la cuenta de triunfos y un enlace para volver a ver cada uno.
 - **Zona mixta:** en el podio declaran el ganador, el segundo y el último, con excusas según lo que les pasó.
 - **Postales:** desde la Sala VAR, una foto enmarcada de cualquier instante y ángulo (tecla P).
