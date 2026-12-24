@@ -769,7 +769,8 @@ function init() {
     cup = null;
     try { localStorage.setItem("thr-cup-total", e.target.value); } catch {}
   });
-  $("btn-replay").addEventListener("click", () => startRace(race.seed, race.cfg));
+  // repetir una carrera del Gran Premio conserva su número (y no vuelve a sumar)
+  $("btn-replay").addEventListener("click", () => startRace(race.seed, race.cfg, race.round ? { number: race.round, world: race.cfg.world } : undefined));
   $("btn-copy").addEventListener("click", () => copy(orderText(), "Orden copiado."));
   // ocultar la tarjeta para mirar el podio, y volver a abrirla
   const showCard = (open) => {

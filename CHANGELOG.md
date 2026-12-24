@@ -259,4 +259,15 @@ Premio). Se salta con un toque, igual que la presentación.
 
 **Pruébalo:** toca **Largar** (con la presentación activada, que viene así).
 
+**Commit:** `4109994`
+
+## 15. Segunda revisión
+
+**Qué cambia:** **Ver repetición** dentro de un Gran Premio ahora conserva la
+tabla (sin volver a sumar puntos). Se repasaron cámaras, locuras, música,
+fotofinish, celular y 18 carreras seguidas con 12 competidores: sin errores de
+consola y con el consumo estable.
+
+**Pruébalo:** con **🏆 Gran Premio** marcado, toca **Ver repetición** al terminar.
+
 **Commit:** `PENDING`
