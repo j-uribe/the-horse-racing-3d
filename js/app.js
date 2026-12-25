@@ -14,6 +14,7 @@ import { Commentator } from "./commentary.js";
 import { interviews } from "./interviews.js";
 import { faceSrc, faceImage, renderFaceList } from "./faces.js";
 import { createStands } from "./stands.js";
+import { createPacer, LIVE_FPS, CALM_FPS, CELEBRATION_SECONDS } from "./pacer.js";
 import { renderPostcard } from "./postcard.js";
 import { planAntics } from "./antics-plan.js";
 import { COURSE } from "./obstacles.js";
@@ -211,8 +212,8 @@ function updateBoard(t) {
       return `<li data-idx="${s.h.idx}" class="${s.out ? "out" : ""}${scene.followIdx === s.h.idx ? " followed" : ""}"><span class="pos">${showGap ? i + 1 : ""}</span>${clothHTML(s.h)}<span class="name">${esc(s.h.name)}</span><span class="gap">${gap}</span></li>`;
     })
     .join("");
-
   if (rows !== boardHTML) $("board").innerHTML = boardHTML = rows;
+
   const lead = list.find((s) => !s.out) || list[0];
   let dist;
   if (mode === "pre" || mode === "idle") dist = `${DISTANCE} m`;
@@ -825,9 +826,17 @@ function showPhoto(label, sub) {
   sound.shutter();
 }
 
+const due = createPacer();
+let onScreen = true; // ¿la escena está a la vista? (no tapada ni fuera de la página)
+
+// nada se mueve salvo el ambiente: el programa, o el podio ya celebrado
+const isCalm = () => mode === "idle" || (mode === "podium" && modeT > CELEBRATION_SECONDS && !recorder.recording);
+
 function frame(now) {
   // se pide el siguiente antes que nada: un error en este cuadro no detiene la carrera
   requestAnimationFrame(frame);
+  const calm = isCalm() && !scene.dragging;
+  if (!due(now, calm ? CALM_FPS : LIVE_FPS)) return;
   const dtReal = Math.min(0.05, (now - last) / 1000);
   last = now;
   let dtRace = 0;
@@ -836,9 +845,9 @@ function frame(now) {
     modeT += dtReal;
     // el siguiente sale a su hora, pero sin pisar el nombre que todavía se está diciendo
     const held = modeT - intro.shownAt;
-    const due = intro.idx < 0 ? modeT >= FLYOVER : held >= intro.step && (!announcer.speaking() || held >= intro.step + 2);
-    if (due && intro.idx + 1 >= race.n) endIntro();
-    else if (due) showRunner(intro.idx + 1);
+    const ready = intro.idx < 0 ? modeT >= FLYOVER : held >= intro.step && (!announcer.speaking() || held >= intro.step + 2);
+    if (ready && intro.idx + 1 >= race.n) endIntro();
+    else if (ready) showRunner(intro.idx + 1);
   } else if (mode === "pre") {
     modeT += dtReal;
     if (!preSaid) {
@@ -964,7 +973,9 @@ function frame(now) {
     else if (mode === "headon") { cm = "headon"; focus = [race.horses[race.order[0]], race.horses[race.order[1]]]; }
     else if (podium) cm = "podium";
     else if (mode === "review") { cm = "free"; focus = review.state.view; }
-    scene.updateCamera(raceT, dtReal, dtRace, cm, focus);
+    // con la escena tapada o fuera de la vista no se dibuja: el resto sigue igual
+    const unseen = isCalm() && (!onScreen || !$("strip-view").hidden);
+    if (!unseen) scene.updateCamera(raceT, dtReal, dtRace, cm, focus);
     const replaying = mode === "follow" || mode === "replay" || mode === "photoLast" || mode === "headon" || podium;
     // emoción del público: crece en la recta final y estalla con la llegada
     let excitement = 0.05;
@@ -982,7 +993,7 @@ function frame(now) {
       if (raceT >= w.finishT - 7 * (race.duration / 30)) { recStarted = true; recorder.start(sound.stream()); }
     }
 
-    scene.draw(raceT, { mode: mode === "intro" ? "pre" : camMode, photo: frozen, dtReal, hideMap: replaying || mode === "bullet", noLabels: mode === "headon" || mode === "intro" || mode === "bullet" });
+    if (!unseen) scene.draw(raceT, { calm, mode: mode === "intro" ? "pre" : camMode, photo: frozen, dtReal, hideMap: replaying || mode === "bullet", noLabels: mode === "headon" || mode === "intro" || mode === "bullet" });
     $("screen").classList.toggle("bullet", mode === "bullet");
     booth.update(dtReal);
     if (recorder.recording) recorder.capture(scene.canvas, scene.shade, scene.overlay, hud());
@@ -1340,6 +1351,12 @@ function init() {
   });
 
   new ResizeObserver(() => scene.resize()).observe($("screen"));
+  new IntersectionObserver(([entry]) => (onScreen = entry.isIntersecting)).observe($("screen"));
+  // con la pestaña oculta la carrera espera (no hay cuadros), así que tampoco suena ni graba
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { sound.sleep(); recorder.pause(); }
+    else { sound.wake(); recorder.resume(); }
+  });
   requestAnimationFrame((t) => { last = t; frame(t); });
 
   // Para pruebas automatizadas
@@ -1347,8 +1364,3 @@ function init() {
 }
 
 init();
-  // con la pestaña oculta la carrera espera (no hay cuadros), así que tampoco suena ni graba
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { sound.sleep(); recorder.pause(); }
-    else { sound.wake(); recorder.resume(); }
-  });

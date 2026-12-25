@@ -1331,7 +1331,7 @@ export class Scene {
 
     // la foto de llegada no se gira
     const restore = opts.photo ? null : this.peek.apply(this.camera, this.camLook, !!this.pov, dtReal);
-    this.glow.render(dtReal);
+    this.glow.render(dtReal, opts.calm);
     this.drawOverlay(t, opts);
     if (!opts.photo) this.look?.paint?.(this.octx, this.W, this.H, this.time);
     restore?.();

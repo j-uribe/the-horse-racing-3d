@@ -38,6 +38,9 @@ export function createPeek(canvas) {
   return {
     reset() { yaw = pitch = idle = 0; },
 
+    /** Arrastrando o volviendo a su sitio: conviene dibujar a tope. */
+    get moving() { return !!held || Math.abs(yaw) > 1e-3 || Math.abs(pitch) > 1e-3; },
+
     /**
      * Gira la cámara alrededor de "target" (o sobre sí misma, si va montada) y
      * devuelve la función que la deja como estaba.

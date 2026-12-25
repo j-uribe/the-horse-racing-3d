@@ -51,6 +51,8 @@ export function createBooth({ root, announcer, style, cast }) {
   let shown = "", figure = null, name = "";
   let mouth = 0, excite = 0, shock = 0, arms = 0, enter = 1, time = 0, wait = 0, blinkAt = 2, idleLine = null, line = null;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let onScreen = true; // fuera de la página (al bajar en el programa) no se dibuja
+  new IntersectionObserver(([entry]) => (onScreen = entry.isIntersecting)).observe(root);
 
   function show(styleKey, who) {
     const id = `${styleKey}|${who}`;
@@ -128,12 +130,12 @@ export function createBooth({ root, announcer, style, cast }) {
     },
     update(dt) {
       wait += dt;
-      if (wait < FRAME) return;
+      if (wait < FRAME - 0.004) return; // holgura: a 30 cuadros no debe saltarse uno de dos
       const step = Math.min(0.1, wait);
       wait = 0;
       if (!root.checkVisibility?.({ checkVisibilityCSS: true }) && root.checkVisibility) return;
       const size = canvas.clientWidth;
-      if (!size) return;
+      if (!size || !onScreen) return;
       if (canvas.width !== Math.round(size * renderer.getPixelRatio()) || canvas.height !== Math.round(canvas.clientHeight * renderer.getPixelRatio())) {
         renderer.setSize(size, canvas.clientHeight, false);
         camera.aspect = size / canvas.clientHeight;

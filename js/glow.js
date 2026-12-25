@@ -42,9 +42,10 @@ export class Glow {
     this.composer.setSize(width, height);
   }
 
-  render(dt) {
+  /** calm: se dibuja despacio a propósito, así que eso no cuenta como equipo lento. */
+  render(dt, calm = false) {
     if (!this.strength || this.tooSlow) return this.renderer.render(this.scene, this.camera);
-    this.slow = dt > SLOW_FRAME ? this.slow + dt : Math.max(0, this.slow - dt);
+    if (!calm) this.slow = dt > SLOW_FRAME ? this.slow + dt : Math.max(0, this.slow - dt);
     if (this.slow > 4) this.tooSlow = true;
     this.composer.render(dt);
   }
