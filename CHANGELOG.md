@@ -795,3 +795,17 @@ voz** y **Largar**.
 - Quien la había descargado recupera unos **289 MB**: al abrir el juego se borra
   su caché (solo esa). En memoria eran cerca de **1 GB** con la voz encendida.
 
+
+---
+
+## 50. ⚡ El mismo juego pidiendo menos al computador
+
+Se ve y se juega igual. En un Mac M4 Pro, a 1280×800 y con 12 competidores:
+
+- **La mitad de órdenes de dibujo** (2.000 → 1.000 en carrera): las piezas
+  rígidas de monturas y escenografía se juntan, y en carrera el navegador
+  ejecuta cerca de un 30 % menos de instrucciones.
+- **30 cuadros por segundo cuando casi nada se mueve** (inicio y podio ya
+  celebrado). La carrera sigue a 60, y en pantallas de 120 Hz no pasa de ahí.
+- **Nada se dibuja** con la escena fuera de la vista, y con la pestaña oculta se
+  pausan el sonido y la grabación.
