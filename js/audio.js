@@ -41,6 +41,9 @@ export class Sound {
     src.start();
   }
 
+  sleep() { if (this.ctx?.state === "running") this.ctx.suspend(); }
+  wake() { if (this.ctx?.state === "suspended") this.ctx.resume(); }
+
   // pista de audio para grabar la llegada en video
   stream() {
     if (!this.ctx || !this.ctx.createMediaStreamDestination) return null;

@@ -50,6 +50,9 @@ export class Recorder {
     this.rec.start(250);
   }
 
+  pause() { if (this.rec?.state === "recording") this.rec.pause(); }
+  resume() { if (this.rec?.state === "paused") this.rec.resume(); }
+
   stop() {
     if (this.rec && this.rec.state !== "inactive") this.rec.stop();
     return this.done;

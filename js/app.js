@@ -1342,3 +1342,8 @@ function init() {
 }
 
 init();
+  // con la pestaña oculta la carrera espera (no hay cuadros), así que tampoco suena ni graba
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { sound.sleep(); recorder.pause(); }
+    else { sound.wake(); recorder.resume(); }
+  });
