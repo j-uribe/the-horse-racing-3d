@@ -28,6 +28,7 @@ import { BigScreen, Fireworks } from "./spectacle.js";
 import { renderPhotoFinish, renderPortrait } from "./photofinish.js";
 import { smooth } from "./math.js";
 import { canvasTexture } from "./canvas-texture.js";
+import { mergeRigid, mergeScenery, namedParts, disposeMerged } from "./merge.js";
 
 const TAU = Math.PI * 2;
 const lerpK = (k, dt) => 1 - Math.exp(-k * dt);
@@ -63,6 +64,18 @@ const gradient = (stops) => canvasTexture(4, 256, (g, w, h) => {
   gr.addColorStop(0, stops[0]); gr.addColorStop(0.55, stops[1]); gr.addColorStop(1, stops[2]);
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
 });
+// Caja con la cara "skin" distinta: three dibuja una vez por tramo, así que
+// se juntan las caras seguidas que comparten material.
+function facedBox(w, h, d, plain, skin, faces) {
+  const geometry = new THREE.BoxGeometry(w, h, d);
+  geometry.clearGroups();
+  for (let face = 0; face < 6; face++) {
+    const material = faces.includes(face) ? 1 : 0, last = geometry.groups.at(-1);
+    if (last?.materialIndex === material) last.count += 6;
+    else geometry.addGroup(face * 6, 6, material);
+  }
+  return new THREE.Mesh(geometry, [plain, skin]);
+}
 const world = (s, off, y) => { const p = trackXZ(s, off); return new V3(p.x, y, p.z); };
 
 // Franja que sigue el óvalo entre dos distancias a la baranda (pista, desgaste).
@@ -246,7 +259,8 @@ export class Scene {
   }
 
   buildMarkers() {
-    const s = this.scene;
+    const s = new THREE.Group();
+    this.scene.add(s);
     const white = new THREE.MeshStandardMaterial({ color: "#f4f2ec", roughness: 0.5 });
     for (let d = 100; d < DISTANCE; d += 100) {
       const rem = DISTANCE - d;
@@ -259,8 +273,7 @@ export class Scene {
         c.fillStyle = "#fff"; c.font = "bold 110px Georgia, serif"; c.textAlign = "center"; c.textBaseline = "middle";
         c.fillText(String(rem), w / 2, h / 2 + 6);
       });
-      const sign = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.72, 0.06),
-        [white, white, white, white, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }), white]);
+      const sign = facedBox(0.95, 0.72, 0.06, white, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }), [4]);
       sign.position.y = 2.95; sign.castShadow = true; g.add(sign);
       s.add(g);
     }
@@ -284,6 +297,7 @@ export class Scene {
     this.photoPlane.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(RAIL_OUT, 3.4)), new THREE.LineBasicMaterial({ color: "#ff2b2b" })));
     this.photoPlane.visible = false; fin.add(this.photoPlane);
     s.add(fin);
+    mergeScenery(s, new Set([this.photoPlane]));
   }
 
   buildStand() {
@@ -326,7 +340,7 @@ export class Scene {
       bodies.setColorAt(i, C.set(shirts[(r() * shirts.length) | 0]));
       heads.setColorAt(i, C.set(skins[(r() * skins.length) | 0]));
     });
-    bodies.frustumCulled = heads.frustumCulled = false;
+    mergeScenery(g); // gradas, pilares y techo
     g.add(bodies, heads);
     this.waveFlags = buildFlags(g, { from: -len / 2 + 6, to: len / 2 - 6, y: 13.5, z: z0 + 1 });
     this.crowd = { people, bodies, heads, z0, lastE: 1 };
@@ -334,6 +348,12 @@ export class Scene {
     this.fans = new Fans(g, { from: finish - 125, to: finish + 22, z0 });
     this.scene.add(g);
     this.updateCrowd(0);
+    // así el público no se dibuja cuando la tribuna queda fuera de cuadro; el
+    // margen cubre a la gente cuando se para y salta
+    for (const mesh of [bodies, heads]) {
+      mesh.computeBoundingSphere();
+      mesh.boundingSphere.radius += 2;
+    }
   }
 
   // qué lienzo se entusiasma: el de quien está en la tarima, o el del puntero
@@ -374,18 +394,25 @@ export class Scene {
     // nubes
     this.cloudMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.8, fog: false });
     const crnd = rng(777);
-    const blob = new THREE.SphereGeometry(1, 12, 8);
-    for (let k = 0; k < 26; k++) {
-      const c = new THREE.Group();
-      for (let j = 0; j < 4; j++) {
-        const b = new THREE.Mesh(blob, this.cloudMat);
-        b.position.set(j * 26, (j % 2) * 5, 0); b.scale.set(30, 9, 10); c.add(b);
-      }
+    const BLOBS = 4, CLUSTERS = 26;
+    const puffs = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), this.cloudMat, BLOBS * CLUSTERS);
+    const cluster = new THREE.Object3D(), puff = new THREE.Object3D(), matrix = new THREE.Matrix4();
+    for (let k = 0; k < CLUSTERS; k++) {
       const a = crnd() * TAU, dist = 1900 + crnd() * 300;
-      c.position.set(CENTER.x + Math.cos(a) * dist, 260 + crnd() * 140, CENTER.z + Math.sin(a) * dist);
-      c.rotation.y = -a + Math.PI / 2;
-      this.clouds.add(c);
+      cluster.position.set(CENTER.x + Math.cos(a) * dist, 260 + crnd() * 140, CENTER.z + Math.sin(a) * dist);
+      cluster.rotation.y = -a + Math.PI / 2;
+      cluster.updateMatrix();
+      // primero las de las puntas: vistas desde la pista quedan más atrás y se transparentan igual
+      [0, 3, 1, 2].forEach((j, i) => {
+        puff.position.set(j * 26, (j % 2) * 5, 0);
+        puff.scale.set(30, 9, 10);
+        puff.updateMatrix();
+        puffs.setMatrixAt(k * BLOBS + i, matrix.multiplyMatrices(cluster.matrix, puff.matrix));
+      });
     }
+    puffs.renderOrder = -1; // lo más lejano: antes que cualquier otra transparencia
+    puffs.frustumCulled = false;
+    this.clouds.add(puffs);
     // estrellas
     const sp = [];
     const srnd = rng(99);
@@ -396,6 +423,7 @@ export class Scene {
     const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3));
     this.stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: "#ffffff", size: 2, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.85 }));
     this.stars.position.set(CENTER.x, 0, CENTER.z);
+    this.stars.renderOrder = -2; // detrás de las nubes
     s.add(this.stars);
   }
 
@@ -457,6 +485,8 @@ export class Scene {
     const poleMat = new THREE.MeshStandardMaterial({ color: "#5d625f", roughness: 0.6 });
     this.lampMat = new THREE.MeshStandardMaterial({ color: "#222", emissive: "#fff4d6", emissiveIntensity: 0, roughness: 0.4 });
     this.glows = [];
+    const towers = new THREE.Group();
+    this.scene.add(towers);
     for (let sAt = 30; sAt < LOOP; sAt += 75) {
       if (sAt > STAND_S0 - 10 && sAt < STAND_S1 + 10) continue;
       const g = placeOnTrack(new THREE.Group(), sAt, RAIL_OUT + 7);
@@ -467,8 +497,9 @@ export class Scene {
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
       glow.position.set(0, 22.2, -0.9); glow.scale.set(16, 10, 1); g.add(glow);
       this.glows.push(glow);
-      this.scene.add(g);
+      towers.add(g);
     }
+    mergeScenery(towers);
   }
 
   buildPodium() {
@@ -483,7 +514,7 @@ export class Scene {
         c.fillText(`${place}°`, w / 2, hh / 2 + 4);
       });
       const face = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 });
-      const b = new THREE.Mesh(new THREE.BoxGeometry(4.1, h, 2.4), [ivory, ivory, ivory, ivory, face, face]);
+      const b = facedBox(4.1, h, 2.4, ivory, face, [4, 5]);
       b.position.set(x, h / 2, 0); b.castShadow = b.receiveShadow = true; g.add(b);
       this.podiumSpots[place - 1] = { x, h };
     }
@@ -607,6 +638,8 @@ export class Scene {
         g.add(hinge); this.doors.push(hinge);
       }
     }
+    for (const hinge of this.doors) mergeRigid(hinge);
+    mergeScenery(g, new Set(this.doors));
     this.gate = g;
     this.scene.add(g);
   }
@@ -712,10 +745,11 @@ export class Scene {
       const H = buildHorse({ ...h, mount: mounts[h.idx] });
       dress(H, WORLDS[world].outfit);
       accessorize(H, worn[h.idx], mounts[h.idx]);
+      mergeRigid(H.root, namedParts(H));
       this.scene.add(H.root);
       return H;
     });
-    if (race.cfg?.stunts) { this.rex = buildRex(race.horses[0]); this.scene.add(this.rex.root); }
+    if (race.cfg?.stunts) { this.rex = buildRex(race.horses[0]); mergeRigid(this.rex.root, namedParts(this.rex)); this.scene.add(this.rex.root); }
     this.lanes = planLanes(race);
     this.course.group.visible = this.stunts = !!race.cfg?.stunts;
     if (race.cfg?.antics) this.antics = new Antics(this.scene, race, this.horses, (i, t) => this.offsetOf(i, t));

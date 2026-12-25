@@ -2,12 +2,14 @@
 // Salta más cuando su caballo va adelante y se desinfla si abandona.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { canvasTexture } from "./canvas-texture.js";
+import { mergeRigid, mergeScenery, disposeMerged } from "./merge.js";
 
 const WIDTH = 8.6, HEIGHT = 2.42;
 // vallas junto a la baranda interior, donde las cámaras de carrera sí miran
 const BOARD = { z: -3.4, y: 1.55, scale: 0.55, every: 12, reach: 230 };
-const CLOTH = new THREE.PlaneGeometry(WIDTH, HEIGHT);
-const POLE = new THREE.CylinderGeometry(0.05, 0.05, HEIGHT + 1.2, 6);
+const shared = (geometry) => ((geometry.userData.shared = true), geometry);
+const CLOTH = shared(new THREE.PlaneGeometry(WIDTH, HEIGHT));
+const POLE = shared(new THREE.CylinderGeometry(0.05, 0.05, HEIGHT + 1.2, 6));
 const WOOD = new THREE.MeshStandardMaterial({ color: "#7a5a34", roughness: 0.8 });
 const SLOGANS = [(n) => `¡VAMOS, ${n}!`, (n) => `¡DALE, ${n}!`, (n) => `${n}, CAMPEÓN`, (n) => `¡TÚ PUEDES, ${n}!`, (n) => `${n} O NADA`, (n) => `¡AGUANTE ${n}!`];
 
@@ -28,7 +30,8 @@ export class Fans {
     this.group = new THREE.Group();
     this.area = { from, to, z0 };
     this.banners = [];
-    this.boards = [];
+    this.boards = new THREE.Group();
+    this.group.add(this.boards);
     parent.add(this.group);
   }
 
@@ -48,6 +51,7 @@ export class Fans {
         pole.position.set((side * WIDTH) / 2, -0.6, 0.05);
         sign.add(pole);
       }
+      mergeRigid(sign); // los dos palos
       // se alternan filas para que no queden todos en línea
       const row = 1 + ((i * 3) % 6);
       const y = 0.9 * (row + 1) + 1.9;
@@ -62,10 +66,10 @@ export class Fans {
         board.position.set(x, BOARD.y, BOARD.z + (turn ? -0.02 : 0));
         board.rotation.y = turn;
         board.scale.setScalar(BOARD.scale);
-        this.group.add(board);
-        this.boards.push(board);
+        this.boards.add(board);
       }
     }
+    mergeScenery(this.boards);
   }
 
   /** mood(i): 0 apagado (abandonó), 1 normal, 2 eufórico (va adelante o está en la tarima). */
@@ -81,8 +85,8 @@ export class Fans {
 
   dispose() {
     for (const b of this.banners) { this.group.remove(b.sign); b.map.dispose(); b.material.dispose(); }
-    for (const board of this.boards) this.group.remove(board);
+    disposeMerged(this.boards);
+    this.boards.clear();
     this.banners = [];
-    this.boards = [];
   }
 }

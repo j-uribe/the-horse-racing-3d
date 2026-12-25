@@ -5,6 +5,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { MOUNTS } from "./mounts.js";
 import { std, mesh, blob, capsule, group, loft, piece, torus, SHARED_MATS, SKIN, BLACK, PANTS, GLOVE, GOLD } from "./primitives.js";
 import { canvasTexture } from "./canvas-texture.js";
+import { disposeMerged } from "./merge.js";
 
 const TAU = Math.PI * 2;
 export const NOSE = 1.9;
@@ -121,6 +122,7 @@ export function disposeHorse(H) {
     if (o.isLineSegments) o.geometry.dispose();
     if (!SHARED_MATS.has(o.material) && !o.material.userData.shared) o.material.dispose();
   });
+  disposeMerged(H.root);
   H.textures.forEach((t) => t.dispose());
 }
 
