@@ -156,6 +156,47 @@ for (const link of LINKS) {
   if (toSpeech("🦖 ¡UN T-REX! Faltan 200, va 2°… «ya»") !== "¡UN tiranosaurio! Faltan doscientos, va segundo... ya") fail("la voz lee mal los símbolos: " + toSpeech("🦖 ¡UN T-REX! Faltan 200, va 2°… «ya»"));
 }
 
+// voces: cada personaje con la de su género y distinta de su compañero de cabina
+{
+  const { VOICES } = await import("../js/voice/model.js");
+  const { pickVoice } = await import("../js/voice/system.js");
+  for (const [style, { lead, side }] of Object.entries(NARRATORS)) {
+    for (const who of [lead, side]) {
+      if (!["m", "f"].includes(who.gender)) fail(`${who.name} (${style}) sin género`);
+      if (!VOICES.includes(who.voice) || who.voice[0].toLowerCase() !== who.gender) fail(`${who.name} (${style}) con voz del otro género: ${who.voice}`);
+    }
+    if (lead.voice === side.voice) fail(`los dos de la cabina suenan igual (${style})`);
+  }
+
+  // voz del sistema, con las listas que entregan Chrome en Mac y un equipo sin hombres
+  const es = (names) => names.map((name) => ({ name, lang: "es-MX" }));
+  const chrome = es(["Paulina", "Mónica", "Google español de Estados Unidos", "Eddy (español (México))", "Grandpa (español (México))", "Reed (español (México))", "Sandy (español (México))"]);
+  const first = pickVoice(chrome, "m"), second = pickVoice(chrome, "m", true);
+  if (!/Eddy|Reed/.test(first.voice.name) || !/Eddy|Reed/.test(second.voice.name) || first.voice === second.voice) fail(`hombres mal elegidos: ${first.voice.name}, ${second.voice.name}`);
+  if (!/Google|Paulina/.test(pickVoice(chrome, "f").voice.name)) fail("mujer mal elegida");
+  if (pickVoice(es(["Microsoft Helena", "Microsoft Pablo"]), "m").voice.name !== "Microsoft Pablo") fail("no reconoce la voz de hombre de Windows");
+  const only = pickVoice(es(["Paulina"]), "m");
+  if (only.voice.name !== "Paulina" || only.shift >= 1) fail("sin voz de hombre debe bajar el tono");
+  if (pickVoice([], "m").shift !== 1) fail("sin lista de voces no se toca el tono");
+}
+
+// si la voz neuronal no alcanza a tener la frase, la dice la del sistema
+{
+  const { createAnnouncer } = await import("../js/announcer.js");
+  const heard = [];
+  const announcer = createAnnouncer({
+    sound: { ctx: { state: "running" }, duck() {} },
+    neural: { ready: true, peek: () => null, request: () => new Promise(() => {}) },
+    system: { ok: true, say: (text, how) => heard.push(`${how.gender} ${text}`), stop() {} },
+    show() {}, cast: () => NARRATORS.classic,
+  });
+  announcer.enabled = true;
+  announcer.say({ text: "Ya casi parten.", pri: 2 });
+  await new Promise((done) => setTimeout(done, 900));
+  if (heard[0] !== "m Ya casi parten.") fail("el relato queda mudo mientras la voz neuronal se atrasa");
+  announcer.stop();
+}
+
 // el guion: nunca nombra ganador antes de tiempo, ni repite frases, ni nombra mal al puntero
 for (const link of LINKS) {
   for (const style of Object.keys(NARRATORS)) {

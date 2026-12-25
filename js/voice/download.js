@@ -66,7 +66,8 @@ async function verify(cache, file, data) {
 }
 
 /**
- * Entrega cada archivo completo como ArrayBuffer; onBytes(n) avisa el avance.
+ * Entrega cada archivo completo como ArrayBuffer; onBytes(n, saved) avisa el
+ * avance y si ese trozo ya estaba guardado.
  * unsaved dice por qué algo no se pudo guardar (sin espacio, por ejemplo).
  */
 export async function download(files, onBytes, signal) {
@@ -82,7 +83,7 @@ export async function download(files, onBytes, signal) {
         // sin espacio en disco la voz funciona igual, solo que no queda guardada
         if (!stored) await cache?.put(partKey(file, i), new Response(buffer.slice(0))).catch(skip);
         data.set(new Uint8Array(buffer), i * PART);
-        onBytes?.(buffer.byteLength);
+        onBytes?.(buffer.byteLength, !!stored);
         i++;
       }
     }

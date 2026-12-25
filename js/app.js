@@ -374,6 +374,15 @@ function cupLine(number) {
 const ROLL = (h) => `El ${h.num}, ${h.name}.`;
 const welcome = () => `Bienvenidos al hipódromo: hoy se corre en ${worldOf(race).label}.`;
 
+// Apenas la voz neuronal está lista se preparan las frases con que puede partir
+// la próxima carrera, para que no haya que esperarlas al largar.
+function warmVoice() {
+  const cast = NARRATORS[narratorKey()], world = pickers.config().world;
+  const opening = world === "random" ? [] : [`Bienvenidos al hipódromo: hoy se corre en ${WORLDS[world].label}.`];
+  const rolls = parseNames().map((name, i) => ROLL({ num: i + 1, name }));
+  announcer.prepare([...opening, ...rolls, ...cast.lines.pre, ...cast.lines.start].map((text) => ({ text })));
+}
+
 // Se escribe todo el guion antes de largar, así la voz alcanza a prepararlo.
 function prepareScript() {
   const before = comm.pre();
@@ -1275,6 +1284,7 @@ function init() {
   try { const saved = localStorage.getItem("thr-narrator"); if (NARRATORS[saved]) narrator.value = saved; } catch {}
   narrator.addEventListener("change", () => {
     try { localStorage.setItem("thr-narrator", narrator.value); } catch {}
+    if (!isBusy()) warmVoice();
   });
   const look = $("look");
   look.append(...Object.entries(LOOKS).map(([key, l]) => new Option(l.label, key)));
@@ -1288,7 +1298,12 @@ function init() {
   voicePanel = createVoicePanel({
     neural, system, announcer, sound,
     isBusy, narrator: () => NARRATORS[narratorKey()], names: parseNames,
-    onReady: () => { if (race && lines && isBusy()) announcer.prepare([...script.slice(scriptIdx), lines.cross, lines.winner]); },
+    onReady: () => {
+      if (!race || !lines || !isBusy()) return warmVoice();
+      // quedó lista a media carrera: primero lo que falta de la presentación
+      const rolls = mode === "intro" ? race.horses.slice(intro.idx + 1).map((h) => ({ text: ROLL(h), pri: 2 })) : [];
+      announcer.prepare([...rolls, ...(preSaid ? [] : lines.before), ...script.slice(scriptIdx), lines.cross, lines.winner]);
+    },
   });
   narrator.addEventListener("change", voicePanel.sample);
   // modo cine: toda la ventana y, si el navegador deja, pantalla completa

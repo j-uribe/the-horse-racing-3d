@@ -44,7 +44,7 @@ export class NeuralVoice {
   constructor(onStatus) {
     this.onStatus = onStatus;
     this.state = "off";
-    this.progress = 0;
+    this.stage = null; // qué se está preparando: { name, done, total, cached }
     // recargar o cerrar no es caerse: solo una caída deja la marca
     this.crashed = !!stored(BUSY_FLAG);
     this.message = this.crashed ? "El navegador se cerró mientras preparaba la voz." : "";
@@ -75,7 +75,7 @@ export class NeuralVoice {
     if (this.state === "loading" || this.ready) return;
     const problem = unfit();
     if (problem) return this.set("off", problem);
-    this.progress = 0;
+    this.stage = null;
     this.crashed = false;
     this.set("loading");
     const backend = await detectBackend();
@@ -94,8 +94,11 @@ export class NeuralVoice {
     };
     this.worker.onerror = (event) => fail(`No se pudo iniciar la voz neuronal. Recarga la página. (Detalle: ${event.message || "worker"} · ${backend})`, true);
     this.worker.onmessage = ({ data }) => {
-      if (data.type === "progress") { this.progress = data.loaded / data.total; this.set("loading"); }
-      else if (data.type === "starting") { this.progress = 1; store(BUSY_FLAG, "1"); this.set("loading"); }
+      if (data.type === "stage") {
+        this.stage = data.stage;
+        if (data.stage.name !== "files") store(BUSY_FLAG, "1");
+        this.set("loading");
+      }
       else if (data.type === "ready") {
         store(BUSY_FLAG, null);
         this.backend = data.backend;

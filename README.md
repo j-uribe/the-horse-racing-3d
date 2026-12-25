@@ -67,9 +67,11 @@ Sin frameworks y sin compilar: HTML, CSS y JavaScript (módulos ES). La escena 3
 
 ## La voz
 
-**Relato por voz** usa de entrada la mejor voz en español del sistema. La voz neuronal [Supertonic 2](https://huggingface.co/Supertone/supertonic-2) es opcional: se baja solo con su botón, que dice cuánto pesa, y nunca sola (tampoco con datos móviles o ahorro de datos, donde además lo avisa). Se ejecuta **en el equipo de quien juega**, en un worker: los nombres no salen del navegador. Largar no espera la descarga; se puede cancelar y después sigue donde quedó. Una vez guardada, se carga sola desde el equipo. No se ofrece en iPhone/iPad ni con menos de 4 GB de memoria, y se descarta si sintetiza demasiado lento.
+**Relato por voz** usa de entrada la mejor voz en español del sistema que sea del género del personaje (el navegador no lo informa: se reconoce por el nombre). La voz neuronal [Supertonic 2](https://huggingface.co/Supertone/supertonic-2) es opcional: se baja solo con su botón, que dice cuánto pesa, y nunca sola (tampoco con datos móviles o ahorro de datos, donde además lo avisa). Se ejecuta **en el equipo de quien juega**, en un worker: los nombres no salen del navegador. Largar no espera la descarga; se puede cancelar y después sigue donde quedó. Una vez guardada, se carga sola desde el equipo. No se ofrece en iPhone/iPad ni con menos de 4 GB de memoria, y se descarta si sintetiza demasiado lento.
 
 La descarga va por trozos (Range) y acepta el archivo completo cuando un nodo de la CDN ignora el pedido, como pasa a veces en jsDelivr. Ante un corte breve se reintenta solo; si no, se explica la causa, con un detalle para copiar (archivo, error, cuánto bajó y motor), y se ofrece **Reintentar**. Los modelos se comprueban con SHA-256 y un archivo dañado se borra.
+
+Mientras la neuronal se prepara, una barra junto a **Largar** muestra la etapa y habla la voz del sistema; lo mismo si una frase no alcanza a sintetizarse a tiempo.
 
 Si la voz, la cabina, el sonido o el video fallan, la carrera sigue y queda un aviso en la consola.
 

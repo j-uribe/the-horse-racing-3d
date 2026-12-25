@@ -18,16 +18,20 @@ export function createAnnouncer({ sound, neural, system, show, cast }) {
 
   const persona = (line) => cast()[line.who ?? "lead"];
 
-  // cómo se sintetiza: la intensidad sube el tono (al reproducir) sin atropellar el ritmo
+  // cómo se sintetiza: la intensidad apura y sube apenas el tono; más que eso deforma la voz
   function delivery(line) {
     const who = persona(line), excite = line.excite ?? 0;
-    const pitch = who.pitch * (1 + 0.022 * excite);
-    const pace = who.speed * (1 + 0.05 * excite);
+    const pitch = 1 + 0.01 * excite;
+    const pace = who.speed * (1 + 0.035 * excite);
     return {
       request: { text: toSpeech(line.text), voice: who.voice, speed: Math.round((pace / pitch) * 100) / 100 },
       pitch,
       gain: who.gain * (1 + 0.11 * excite),
-      system: { rate: who.system.rate * (1 + 0.06 * excite), pitch: who.system.pitch * (1 + 0.03 * excite), second: line.who === "side" },
+      system: {
+        rate: who.system.rate * (1 + 0.04 * excite), pitch: who.system.pitch * (1 + 0.02 * excite), gender: who.gender,
+        // si los dos de la cabina son del mismo género, el segundo usa otra voz
+        second: line.who === "side" && cast().lead.gender === who.gender,
+      },
     };
   }
 
@@ -109,6 +113,15 @@ export function createAnnouncer({ sound, neural, system, show, cast }) {
     mute(turn, reading(turn.line.text));
   }
 
+  function speakSystem(turn, how) {
+    if (!system.ok) return mute(turn, reading(turn.line.text));
+    turn.voice = "system";
+    turn.stop = () => system.stop();
+    turn.ends = now() + how.request.text.length / 14;
+    sound.duck(true);
+    system.say(how.request.text, how.system, () => finish(turn));
+  }
+
   function perform(turn) {
     const { line } = turn;
     const announce = () => show(line, spoken(line.text));
@@ -121,25 +134,21 @@ export function createAnnouncer({ sound, neural, system, show, cast }) {
       timer = setTimeout(() => {
         late = true;
         if (current !== turn) return;
+        // no alcanzó: la frase entera la dice la voz del sistema, mejor que callarse
         announce();
-        mute(turn, reading(line.text));
+        speakSystem(turn, how);
       }, PATIENCE * 1000);
       neural.request(how.request, true).then((done) => {
         if (current !== turn || late) return;
         clearTimeout(timer);
         announce();
         if (done) play(turn, done, how);
-        else mute(turn, reading(line.text));
+        else speakSystem(turn, how);
       }).catch(() => silence(turn));
       return;
     }
     announce();
-    if (!system.ok) return mute(turn, reading(line.text));
-    turn.voice = "system";
-    turn.stop = () => system.stop();
-    turn.ends = now() + how.request.text.length / 14;
-    sound.duck(true);
-    system.say(how.request.text, how.system, () => finish(turn));
+    speakSystem(turn, how);
   }
 
   return {

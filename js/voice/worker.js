@@ -28,19 +28,22 @@ const during = (kind, task, file) => Promise.resolve(task).catch((error) => {
 
 async function load(backend) {
   const files = manifest(backend), total = totalBytes(backend);
-  let told = 0;
+  let told = 0, cached = true;
   loaded = 0;
-  const { files: data, unsaved } = await during("storage", download(files, (n) => {
+  const stage = (name, done, of) => postMessage({ type: "stage", stage: { name, done, total: of } });
+  const { files: data, unsaved } = await during("storage", download(files, (n, saved) => {
     loaded += n;
-    if (loaded - told > total / 200 || loaded === total) postMessage({ type: "progress", loaded: (told = loaded), total });
+    cached &&= saved;
+    if (loaded - told > total / 200 || loaded === total) postMessage({ type: "stage", stage: { name: "files", done: (told = loaded), total, cached } });
   }, abort.signal));
-  postMessage({ type: "starting" });
+  stage("runtime");
 
   const ort = await during("runtime", loadRuntime(backend, data.runtime), "onnxruntime");
   const json = (buffer) => JSON.parse(new TextDecoder().decode(buffer));
   const options = { executionProviders: [backend], graphOptimizationLevel: "all", intraOpNumThreads: 2, interOpNumThreads: 1 };
   const sessions = {};
-  for (const name of ["duration", "encoder", "estimator", "vocoder"]) {
+  for (const [i, name] of ["duration", "encoder", "estimator", "vocoder"].entries()) {
+    stage("sessions", i, 4);
     sessions[name] = await during("model", ort.InferenceSession.create(new Uint8Array(data[name]), options), name);
     data[name] = null;
   }
@@ -54,7 +57,9 @@ async function load(backend) {
   steps = backend === "webgpu" ? 5 : 4;
 
   // la primera pasada compila; la segunda dice si el equipo alcanza
+  stage("warmup", 0, 2);
   await during("model", engine.say("Buenas tardes.", { steps }));
+  stage("warmup", 1, 2);
   const start = performance.now();
   const probe = await during("model", engine.say("Los competidores se acomodan.", { steps }));
   const rtf = (performance.now() - start) / 1000 / (probe.length / engine.rate);

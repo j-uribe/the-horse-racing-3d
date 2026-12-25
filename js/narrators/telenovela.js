@@ -1,8 +1,8 @@
 // Telenovela de las tres de la tarde, narrada por doña Casandra, con Rodolfo Alberto.
 export default {
   label: "Telenovela",
-  lead: { name: "Doña Casandra", voice: "F2", speed: 1.06, pitch: 0.95, gain: 1, system: { rate: 1.05, pitch: 1.35 } },
-  side: { name: "Rodolfo Alberto", voice: "M2", speed: 1, pitch: 0.97, gain: 1, system: { rate: 0.95, pitch: 0.7 } },
+  lead: { name: "Doña Casandra", gender: "f", voice: "F2", speed: 1.04, gain: 1, system: { rate: 1.05, pitch: 1.1 } },
+  side: { name: "Rodolfo Alberto", gender: "m", voice: "M2", speed: 0.98, gain: 1, system: { rate: 0.95, pitch: 0.85 } },
   lines: {
     pre: ["Nadie ha dicho la verdad.", "Hoy se lee el testamento.", "En capítulos anteriores..."],
     start: ["¡Se abren las puertas! ¡Ya no hay vuelta atrás!", "¡Largaron! ¡Que hable el corazón!", "¡Empieza el capítulo final!"],

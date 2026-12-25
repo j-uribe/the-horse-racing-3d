@@ -143,6 +143,12 @@
 
         <div class="idle" id="idle">
           <p id="idle-note">Cada orden posible tiene la misma probabilidad.</p>
+          <div class="voice-prep" id="voice-prep" hidden>
+            <span id="voice-prep-text"></span>
+            <progress id="voice-prep-bar" max="1" aria-label="Preparación de la voz neuronal"></progress>
+            <button type="button" class="btn" id="voice-prep-retry" hidden>Reintentar</button>
+            <span class="sr-only" id="voice-prep-live" role="status"></span>
+          </div>
           <div class="idle-actions">
             <button type="button" class="btn-surprise btn" id="btn-surprise" title="Mundo, monturas, hora y relator al azar"><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg><span>Sorpréndeme</span></button>
             <button type="button" class="btn-start" id="btn-start"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg><span id="start-label">Largar</span></button>

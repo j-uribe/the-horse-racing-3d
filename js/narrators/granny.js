@@ -1,8 +1,8 @@
 // La abuelita Norma, que vino a ver los caballitos con su marido Hernán.
 export default {
   label: "La abuelita",
-  lead: { name: "Abuelita Norma", voice: "F5", speed: 0.98, pitch: 0.93, gain: 1, system: { rate: 0.9, pitch: 1.4 } },
-  side: { name: "Don Hernán", voice: "M2", speed: 0.98, pitch: 0.95, gain: 1, system: { rate: 0.9, pitch: 0.65 } },
+  lead: { name: "Abuelita Norma", gender: "f", voice: "F3", speed: 0.94, gain: 1, system: { rate: 0.9, pitch: 1.15 } },
+  side: { name: "Don Hernán", gender: "m", voice: "M4", speed: 0.94, gain: 1, system: { rate: 0.9, pitch: 0.8 } },
   lines: {
     pre: ["Ay, qué lindos los caballitos.", "Abríguense, mis niños.", "Traje sopaipillas."],
     start: ["¡Ay, partieron! ¡Con cuidadito!", "Ya salieron. Que Dios los acompañe.", "¡Allá van mis niños!"],

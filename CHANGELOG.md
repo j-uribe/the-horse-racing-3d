@@ -769,3 +769,18 @@ mecánicas, mundos ni eventos nuevos.
 voz** y **Largar**.
 
 **Commits:** los que empiezan con `Relato` y `Cabina` (`git log --grep '^Relato\|^Cabina'`).
+
+---
+
+## 48. 🗣️ Cada voz en su lugar, desde la largada
+
+- **Hombres con voz de hombre.** La voz del sistema elegía la mejor voz en
+  español sin mirar el género: en Chrome, todos los relatores sonaban como mujer.
+  Ahora cada personaje tiene género y se respeta en los dos motores.
+- **Voces más claras:** otros estilos para Don Evaristo, el Profe Méndez, la
+  Abuelita Norma y la doctora Ibis, sin bajar ni subir el tono al reproducir y
+  con menos apuro al gritar.
+- **Sin silencios al partir:** si la voz neuronal no alcanza a tener una frase,
+  la dice la del sistema, y las primeras se preparan antes de largar.
+- **Barra de preparación** junto a **Largar**, por etapas, hasta **Voz lista**;
+  si falla, muestra la causa y **Reintentar**. Largar no espera.
