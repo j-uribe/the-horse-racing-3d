@@ -1,8 +1,8 @@
 // El relator de hipódromo de toda la vida, con Pili reportando desde la pista.
 export default {
   label: "Clásico",
-  lead: { name: "Don Evaristo", gender: "m", voice: "M2", speed: 1.08, gain: 1, system: { rate: 1.12, pitch: 0.9 } },
-  side: { name: "Pili, desde la pista", gender: "f", voice: "F1", speed: 1.08, gain: 0.95, system: { rate: 1.1, pitch: 1.05 } },
+  lead: { name: "Don Evaristo", gender: "m", system: { rate: 1.12, pitch: 0.9 } },
+  side: { name: "Pili, desde la pista", gender: "f", system: { rate: 1.1, pitch: 1.05 } },
   lines: {
     pre: ["Todo listo en las gateras.", "Ya casi parten.", "Entra el último ejemplar.", "Silencio en la tribuna."],
     start: ["¡Y largaron!", "¡Se abren los partidores!", "¡Largaron! ¡Ahí van!", "¡Partió la carrera!"],

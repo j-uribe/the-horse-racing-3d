@@ -42,7 +42,6 @@ El orden de llegada se sortea antes de largar (Fisher–Yates con una semilla de
 - **Relato en vivo** en pantalla y, si quieres, por voz: cuenta lo que se ve (adelantamientos, duelos, remontadas, rezagados, locuras), sube de intensidad hacia la meta, corta un relleno cuando pasa algo importante y deja silencios. Nunca adelanta el resultado.
 - **Cinco duplas de relatores:** clásico, documental de naturaleza, telenovela, gol eufórico y la abuelita, cada una con un comentarista, guion propio y voces distintas.
 - **La cabina:** el personaje que relata aparece en una esquina, mueve la boca con el audio y gesticula según la jugada. Se oculta con ✕ o con el botón **Cabina**, y se recuerda.
-- **Voz neuronal en el navegador** (opcional): ver [La voz](#la-voz).
 - **Estilos de imagen:** normal, cine mudo 1920, videojuego 8 bits o cinta VHS, cambiables a media carrera.
 - **La tribuna:** durante la carrera se puede aplaudir, celebrar o tirar zanahorias y tomates a la pantalla.
 - **Hinchada** con nombre propio, público que salta, pantalla gigante, fuegos artificiales y resplandor de luces.
@@ -67,38 +66,11 @@ Sin frameworks y sin compilar: HTML, CSS y JavaScript (módulos ES). La escena 3
 
 ## La voz
 
-**Relato por voz** usa de entrada la mejor voz en español del sistema que sea del género del personaje (el navegador no lo informa: se reconoce por el nombre). La voz neuronal [Supertonic 2](https://huggingface.co/Supertone/supertonic-2) es opcional: se baja solo con su botón, que dice cuánto pesa, y nunca sola (tampoco con datos móviles o ahorro de datos, donde además lo avisa). Se ejecuta **en el equipo de quien juega**, en un worker: los nombres no salen del navegador. Largar no espera la descarga; se puede cancelar y después sigue donde quedó. Una vez guardada, se carga sola desde el equipo. No se ofrece en iPhone/iPad ni con menos de 4 GB de memoria, y se descarta si sintetiza demasiado lento.
+**Relato por voz** usa la mejor voz en español del sistema que sea del género del personaje (el navegador no lo informa: se reconoce por el nombre). Habla desde la largada y los nombres no salen del equipo por nada que haga el juego; qué hace la voz del navegador con el texto depende de cada navegador y sistema. Si no hay voz del sistema, el relato queda escrito.
 
-La descarga va por trozos (Range) y acepta el archivo completo cuando un nodo de la CDN ignora el pedido, como pasa a veces en jsDelivr. Ante un corte breve se reintenta solo; si no, se explica la causa, con un detalle para copiar (archivo, error, cuánto bajó y motor), y se ofrece **Reintentar**. Los modelos se comprueban con SHA-256 y un archivo dañado se borra.
-
-Mientras la neuronal se prepara, una barra junto a **Largar** muestra la etapa y habla la voz del sistema; lo mismo si una frase no alcanza a sintetizarse a tiempo.
+La voz neuronal que se descargaba aparte (Supertonic 2) se quitó: pesaba unos 289 MB y sumaba cerca de 1 GB de memoria mientras estaba cargada. A quien ya la tenía, el juego le borra esos archivos al abrirlo.
 
 Si la voz, la cabina, el sonido o el video fallan, la carrera sigue y queda un aviso en la consola.
-
-- **Descarga:** unos 289 MB con WebGPU (unos 278 MB sin WebGPU), guardados en la caché del navegador. Desde caché, la voz queda lista en 1,2 s.
-- **Consumo:** como máximo 2 hilos de CPU.
-- **Medido dentro del juego** (mismo equipo, 2 hilos): sintetizar toma entre 0,04 y 0,08 veces lo que dura el audio con WebGPU y 0,18 sin él; con 12 caballos la carrera va a 59,8 fps sin voz ni cabina y a 59,5 con ambas.
-- **Qué se probó antes de elegir** (MacBook con M4 Pro, Chrome; duración del audio de la frase entre paréntesis; palabras mal reconocidas por Whisper sobre 4 frases):
-
-| Voz | Descarga aprox. | Síntesis por frase | Palabras mal reconocidas |
-|---|---|---|---|
-| **Supertonic 2** (elegida), WebGPU | 263 MB + 22 MB | 0,09–0,10 s (4–7 s) | 0 % |
-| Supertonic 2, solo CPU | igual | 0,8–1,4 s (4–7 s) | 0 % |
-| Supertonic 3, WebGPU | 398 MB | 0,15–0,20 s (4–8 s) | 3–7 % |
-| Piper (es_MX, es_ES, es_AR) | 63–114 MB + 18 MB | 0,4–2,4 s (2–3 s) | 3–38 % |
-| Kokoro q8, solo CPU | ~92 MB | 3,7 s (3 s) | 3 % (la versión WebGPU salió ininteligible) |
-
-Las cifras de la tabla se tomaron sin el límite de 2 hilos. Con 12 frases y diez voces, Supertonic 2 quedó entre 2 % y 12 %; a veces se come una palabra. Pronuncia con seseo. **La naturalidad no está medida: hay que juzgarla de oído.**
-
-### Licencias de la voz
-
-| Qué | Licencia | Cómo se usa |
-|---|---|---|
-| Modelo y voces Supertonic 2 (Supertone) | [BigScience OpenRAIL-M](https://huggingface.co/Supertone/supertonic-2/blob/main/LICENSE): permite usar y publicar, con restricciones de uso (nada dañino, engañoso o de suplantación) que también obligan a quien lo use | Se descarga desde Hugging Face en una revisión fija; no está en este repositorio |
-| Código de ejemplo de Supertonic | MIT (Supertone) | Base de `js/voice/supertonic.js` |
-| [onnxruntime-web](https://github.com/microsoft/onnxruntime) 1.22.0 | MIT | Desde jsDelivr |
-
-Las voces son las que trae el modelo; no se clonó a ninguna persona.
 
 ## Publicación
 
@@ -150,9 +122,11 @@ js/
   postcard.js    el marco de las postales
   looks.js       estilos de imagen de la transmisión
   narrators/     un archivo por dupla: nombres, voces y guion
+  pacer.js       cuántos cuadros por segundo se dibujan
+  merge.js       junta las piezas rígidas para dibujarlas de una vez
   guard.js       que una falla de la voz, la cabina o el audio no frene la carrera
   announcer.js   decide qué se dice y cuándo (prioridades, cortes, silencios)
-  voice/         voz neuronal (descarga, worker, inferencia), voz del sistema y panel
+  voice/         voz del sistema, panel y limpieza de la voz que se quitó
   booth/         la cabina y sus diez personajes
   rainbow.js     arcoíris de la premiación
   render.js      escena 3D: óvalo, partidor, tribuna con público, cámaras, hora del día, lluvia, podio, nombres y minimapa
@@ -174,7 +148,7 @@ js/
   director.js    cámara automática
   spectacle.js   pantalla gigante y fuegos artificiales
   commentary.js  escribe el guion de la carrera a partir de la semilla
-  audio.js       sonido (Web Audio) y mezcla de la voz
+  audio.js       sonido (Web Audio)
   music.js       la música de cada mundo
 ```
 

@@ -1,8 +1,8 @@
 // Relato de fútbol: el Turbo Sandoval grita y el Profe Méndez analiza.
 export default {
   label: "Gol eufórico",
-  lead: { name: "El Turbo Sandoval", gender: "m", voice: "M1", speed: 1.15, gain: 1.05, system: { rate: 1.25, pitch: 1.1 } },
-  side: { name: "El Profe Méndez", gender: "m", voice: "M2", speed: 1.0, gain: 0.95, system: { rate: 1, pitch: 0.85 } },
+  lead: { name: "El Turbo Sandoval", gender: "m", system: { rate: 1.25, pitch: 1.1 } },
+  side: { name: "El Profe Méndez", gender: "m", system: { rate: 1, pitch: 0.85 } },
   lines: {
     pre: ["¡Qué tarde, qué clásico!", "¡El hipódromo está que arde!", "¡Bienvenidos a la final!"],
     start: ["¡Arrancaron! ¡Rueda la herradura!", "¡Y empieza el partido, digo, la carrera!", "¡Ya se juega, ya se juega!"],

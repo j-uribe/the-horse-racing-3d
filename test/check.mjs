@@ -135,7 +135,7 @@ for (const link of LINKS) {
   const heard = [], shown = [], ends = [];
   let cuts = 0;
   const announcer = createAnnouncer({
-    sound: { ctx: null, duck() {} }, neural: { ready: false },
+    sound: { ctx: null, duck() {} },
     system: { ok: true, say: (text, how, done) => { heard.push(text); ends.push(done); }, stop: () => cuts++ },
     show: (line, text) => shown.push(text),
     cast: () => NARRATORS.classic,
@@ -158,14 +158,11 @@ for (const link of LINKS) {
 
 // voces: cada personaje con la de su género y distinta de su compañero de cabina
 {
-  const { VOICES } = await import("../js/voice/model.js");
   const { pickVoice } = await import("../js/voice/system.js");
   for (const [style, { lead, side }] of Object.entries(NARRATORS)) {
     for (const who of [lead, side]) {
       if (!["m", "f"].includes(who.gender)) fail(`${who.name} (${style}) sin género`);
-      if (!VOICES.includes(who.voice) || who.voice[0].toLowerCase() !== who.gender) fail(`${who.name} (${style}) con voz del otro género: ${who.voice}`);
     }
-    if (lead.voice === side.voice) fail(`los dos de la cabina suenan igual (${style})`);
   }
 
   // voz del sistema, con las listas que entregan Chrome en Mac y un equipo sin hombres
@@ -180,21 +177,41 @@ for (const link of LINKS) {
   if (pickVoice([], "m").shift !== 1) fail("sin lista de voces no se toca el tono");
 }
 
-// si la voz neuronal no alcanza a tener la frase, la dice la del sistema
+// narración desde la largada: la primera frase sale de inmediato y con la voz de su género
 {
   const { createAnnouncer } = await import("../js/announcer.js");
   const heard = [];
   const announcer = createAnnouncer({
-    sound: { ctx: { state: "running" }, duck() {} },
-    neural: { ready: true, peek: () => null, request: () => new Promise(() => {}) },
+    sound: { duck() {} },
     system: { ok: true, say: (text, how) => heard.push(`${how.gender} ${text}`), stop() {} },
     show() {}, cast: () => NARRATORS.classic,
   });
   announcer.enabled = true;
   announcer.say({ text: "Ya casi parten.", pri: 2 });
-  await new Promise((done) => setTimeout(done, 900));
-  if (heard[0] !== "m Ya casi parten.") fail("el relato queda mudo mientras la voz neuronal se atrasa");
+  if (heard[0] !== "m Ya casi parten.") fail("el relato no parte hablando");
   announcer.stop();
+}
+
+// de la voz neuronal que se quitó solo se borra lo suyo
+{
+  const { forgetNeuralVoice } = await import("../js/voice/cleanup.js");
+  const keys = [], caches = [];
+  await forgetNeuralVoice(() => ({ removeItem: (key) => keys.push(key) }), () => ({ delete: async (name) => caches.push(name) }));
+  if (keys.join() !== "thr-voice-loading" || caches.join() !== "thr-voice-supertonic2-v1") fail(`la limpieza borra de más o de menos: ${keys} ${caches}`);
+  await forgetNeuralVoice(() => { throw new Error("sin almacenamiento"); }, () => undefined);
+}
+
+// ritmo de dibujo: 60 en pantallas de 60, 120 o 144 Hz, y 30 cuando está quieto
+{
+  const { createPacer, LIVE_FPS, CALM_FPS } = await import("../js/pacer.js");
+  for (const hz of [60, 120, 144]) {
+    for (const fps of [LIVE_FPS, CALM_FPS]) {
+      const due = createPacer();
+      let drawn = 0;
+      for (let i = 0; i < hz * 10; i++) if (due(1000 + (i * 1000) / hz + (i % 3) * 0.3, fps)) drawn++;
+      if (Math.abs(drawn / 10 - fps) > 1) fail(`a ${hz} Hz dibuja ${drawn / 10} cuadros y no ${fps}`);
+    }
+  }
 }
 
 // el guion: nunca nombra ganador antes de tiempo, ni repite frases, ni nombra mal al puntero

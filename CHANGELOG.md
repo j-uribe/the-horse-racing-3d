@@ -784,3 +784,14 @@ voz** y **Largar**.
   la dice la del sistema, y las primeras se preparan antes de largar.
 - **Barra de preparación** junto a **Largar**, por etapas, hasta **Voz lista**;
   si falla, muestra la causa y **Reintentar**. Largar no espera.
+
+---
+
+## 49. 🔇 Fuera la voz neuronal
+
+- El relato habla con la **voz del sistema**, del género de cada personaje y
+  desde la largada. Se conservan la cabina, las cinco duplas y sus guiones.
+- Ya no hay descarga, barra de preparación ni botones del modelo.
+- Quien la había descargado recupera unos **289 MB**: al abrir el juego se borra
+  su caché (solo esa). En memoria eran cerca de **1 GB** con la voz encendida.
+

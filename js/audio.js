@@ -15,16 +15,6 @@ export class Sound {
     this.master.connect(this.bed);
     this.music = ctx.createGain();
     this.music.connect(this.master);
-    // la voz va por su propio carril: no depende del interruptor de Sonido
-    this.voiceBus = ctx.createGain();
-    const lows = ctx.createBiquadFilter(); lows.type = "highpass"; lows.frequency.value = 75;
-    const air = ctx.createBiquadFilter(); air.type = "highshelf"; air.frequency.value = 5200; air.gain.value = 2;
-    this.glue = ctx.createDynamicsCompressor();
-    this.glue.threshold.value = -16; this.glue.knee.value = 8; this.glue.ratio.value = 3; this.glue.attack.value = 0.004; this.glue.release.value = 0.18;
-    this.analyser = ctx.createAnalyser();
-    this.analyser.fftSize = 1024;
-    this.voiceBus.connect(lows).connect(air).connect(this.glue).connect(this.analyser).connect(ctx.destination);
-
     const len = ctx.sampleRate * 2;
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = buf.getChannelData(0);
@@ -50,7 +40,6 @@ export class Sound {
     if (!this.dest) {
       this.dest = this.ctx.createMediaStreamDestination();
       this.bed.connect(this.dest);
-      this.analyser.connect(this.dest);
     }
     return this.dest.stream;
   }

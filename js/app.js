@@ -25,9 +25,9 @@ import { LOOKS } from "./looks.js";
 import { NARRATORS } from "./narrators/index.js";
 import { Sound } from "./audio.js";
 import { createAnnouncer } from "./announcer.js";
-import { NeuralVoice } from "./voice/neural.js";
 import { createSystemVoice } from "./voice/system.js";
 import { createVoicePanel } from "./voice/panel.js";
+import { forgetNeuralVoice } from "./voice/cleanup.js";
 import { createBooth } from "./booth/booth.js";
 import { harmless } from "./guard.js";
 import { Music } from "./music.js";
@@ -127,11 +127,9 @@ function showLine(line, text) {
 
 const narratorKey = () => (NARRATORS[$("narrator").value] ? $("narrator").value : "classic");
 const system = createSystemVoice();
-let voicePanel;
-const neural = new NeuralVoice(() => voicePanel?.update());
 // quien relata una carrera la termina; en el programa manda lo que esté elegido
 const onAirKey = () => (race?.narrator && (isBusy() || (mode === "podium" && !program)) ? race.narrator : narratorKey());
-const announcer = harmless("la voz", createAnnouncer({ sound, neural, system, show: showLine, cast: () => NARRATORS[onAirKey()] }));
+const announcer = harmless("la voz", createAnnouncer({ sound, system, show: showLine, cast: () => NARRATORS[onAirKey()] }));
 
 /** Un aviso de la transmisión, dicho por el relator. */
 function ticker(text, pri = 1, more = {}) {
@@ -380,16 +378,7 @@ function cupLine(number) {
 const ROLL = (h) => `El ${h.num}, ${h.name}.`;
 const welcome = () => `Bienvenidos al hipódromo: hoy se corre en ${worldOf(race).label}.`;
 
-// Apenas la voz neuronal está lista se preparan las frases con que puede partir
-// la próxima carrera, para que no haya que esperarlas al largar.
-function warmVoice() {
-  const cast = NARRATORS[narratorKey()], world = pickers.config().world;
-  const opening = world === "random" ? [] : [`Bienvenidos al hipódromo: hoy se corre en ${WORLDS[world].label}.`];
-  const rolls = parseNames().map((name, i) => ROLL({ num: i + 1, name }));
-  announcer.prepare([...opening, ...rolls, ...cast.lines.pre, ...cast.lines.start].map((text) => ({ text })));
-}
-
-// Se escribe todo el guion antes de largar, así la voz alcanza a prepararlo.
+// Se escribe todo el guion antes de largar.
 function prepareScript() {
   const before = comm.pre();
   const hourLine = { dusk: "Cae la tarde sobre el hipódromo.", night: "Carrera nocturna bajo los focos." }[resolveHour(race)];
@@ -411,8 +400,6 @@ function prepareScript() {
     duel: { text: comm.duelShow(), pri: 3, excite: 3 },
     last: a && { text: comm.lastPlace(a.name, b.name, marginText(race.margins[race.n - 1])), pri: 4, excite: 2 },
   };
-  const intro = $("opt-intro").checked ? [{ text: welcome(), pri: 2 }, ...race.horses.map((h) => ({ text: ROLL(h), pri: 2 }))] : [];
-  announcer.prepare([...intro, ...lines.before, ...script, lines.cross, lines.photo, lines.winner, lines.duel, ...(lines.last ? [lines.last] : [])]);
 }
 
 // entrega al director de cabina lo que ya pasó en la pista
@@ -1300,7 +1287,6 @@ function init() {
   try { const saved = localStorage.getItem("thr-narrator"); if (NARRATORS[saved]) narrator.value = saved; } catch {}
   narrator.addEventListener("change", () => {
     try { localStorage.setItem("thr-narrator", narrator.value); } catch {}
-    if (!isBusy()) warmVoice();
   });
   const look = $("look");
   look.append(...Object.entries(LOOKS).map(([key, l]) => new Option(l.label, key)));
@@ -1310,18 +1296,9 @@ function init() {
     scene.setLook(look.value);
     try { localStorage.setItem("thr-look", look.value); } catch {}
   });
-  // voz: interruptores, descarga de la voz neuronal y muestra del relator
-  voicePanel = createVoicePanel({
-    neural, system, announcer, sound,
-    isBusy, narrator: () => NARRATORS[narratorKey()], names: parseNames,
-    onReady: () => {
-      if (!race || !lines || !isBusy()) return warmVoice();
-      // quedó lista a media carrera: primero lo que falta de la presentación
-      const rolls = mode === "intro" ? race.horses.slice(intro.idx + 1).map((h) => ({ text: ROLL(h), pri: 2 })) : [];
-      announcer.prepare([...rolls, ...(preSaid ? [] : lines.before), ...script.slice(scriptIdx), lines.cross, lines.winner]);
-    },
-  });
+  const voicePanel = createVoicePanel({ system, announcer, sound, isBusy, narrator: () => NARRATORS[narratorKey()], names: parseNames });
   narrator.addEventListener("change", voicePanel.sample);
+  forgetNeuralVoice();
   // modo cine: toda la ventana y, si el navegador deja, pantalla completa
   const setCinema = (on) => {
     $("screen").classList.toggle("cinema", on);
@@ -1360,7 +1337,7 @@ function init() {
   requestAnimationFrame((t) => { last = t; frame(t); });
 
   // Para pruebas automatizadas
-  window.__gp = { get race() { return race; }, get mode() { return mode; }, get t() { return raceT; }, startRace, scene, sound, neural, announcer, get script() { return script; } };
+  window.__gp = { get race() { return race; }, get mode() { return mode; }, get t() { return raceT; }, startRace, scene, sound, announcer, get script() { return script; } };
 }
 
 init();

@@ -1,8 +1,8 @@
 // Documental de naturaleza, susurrado, con la doctora Ibis tomando notas.
 export default {
   label: "Documental de naturaleza",
-  lead: { name: "Profesor Olmedo", gender: "m", voice: "M5", speed: 0.98, gain: 1, system: { rate: 0.92, pitch: 0.9 } },
-  side: { name: "Doctora Ibis", gender: "f", voice: "F1", speed: 1.02, gain: 0.95, system: { rate: 1, pitch: 1 } },
+  lead: { name: "Profesor Olmedo", gender: "m", system: { rate: 0.92, pitch: 0.9 } },
+  side: { name: "Doctora Ibis", gender: "f", system: { rate: 1, pitch: 1 } },
   lines: {
     pre: ["Observemos en silencio.", "La manada se reúne.", "Nadie parpadea."],
     start: ["Y así comienza la gran migración.", "La puerta se abre. La naturaleza sigue su curso.", "Ya corren. El instinto manda."],

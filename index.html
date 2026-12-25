@@ -143,12 +143,6 @@
 
         <div class="idle" id="idle">
           <p id="idle-note">Cada orden posible tiene la misma probabilidad.</p>
-          <div class="voice-prep" id="voice-prep" hidden>
-            <span id="voice-prep-text"></span>
-            <progress id="voice-prep-bar" max="1" aria-label="Preparación de la voz neuronal"></progress>
-            <button type="button" class="btn" id="voice-prep-retry" hidden>Reintentar</button>
-            <span class="sr-only" id="voice-prep-live" role="status"></span>
-          </div>
           <div class="idle-actions">
             <button type="button" class="btn-surprise btn" id="btn-surprise" title="Mundo, monturas, hora y relator al azar"><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg><span>Sorpréndeme</span></button>
             <button type="button" class="btn-start" id="btn-start"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg><span id="start-label">Largar</span></button>
@@ -226,11 +220,7 @@
           <label class="switch"><input type="checkbox" id="opt-voice" role="switch" /><span>Relato por voz</span></label>
           <button type="button" class="btn" id="voice-sample"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Escuchar muestra</span></button>
         </div>
-        <div class="voice-status" id="voice-status" hidden>
-          <p id="voice-status-text" role="status"></p>
-          <button type="button" class="btn" id="voice-action" hidden></button>
-          <progress id="voice-progress" max="1" value="0" aria-label="Descarga de la voz" hidden></progress>
-        </div>
+        <p class="voice-status" id="voice-status" hidden>Este navegador no tiene voz del sistema: el relato queda escrito.</p>
         <select id="narrator" aria-label="Estilo del relator"></select>
       </div>
       <div class="deck-show">

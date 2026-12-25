@@ -1,4 +1,4 @@
-// La voz del sistema (Web Speech API): respaldo mientras la neuronal no está.
+// La voz del relato: la del sistema (Web Speech API).
 
 // voces de juguete de macOS e iOS: últimas en la lista, pero sirven si son las
 // únicas del género que se necesita

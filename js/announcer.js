@@ -3,31 +3,26 @@
 import { spoken, toSpeech } from "./voice/text.js";
 
 const GAP = 0.18; // respiro entre frases, en segundos
-const PATIENCE = 0.7; // cuánto se espera un audio que aún se sintetiza
 
 const now = () => performance.now() / 1000;
 // cuánto dura en pantalla una frase sin voz
 const reading = (text) => Math.max(1.1, Math.min(4.5, text.length / 17));
 
 /**
- * sound: el mezclador (voiceBus y duck). neural y system: las voces.
+ * sound: el mezclador (duck). system: la voz.
  * show(line): escribe la frase. cast(): el reparto del relator elegido.
  */
-export function createAnnouncer({ sound, neural, system, show, cast }) {
-  let current = null, waiting = null, enabled = false, timer = 0, meter = null;
+export function createAnnouncer({ sound, system, show, cast }) {
+  let current = null, waiting = null, enabled = false, timer = 0;
 
   const persona = (line) => cast()[line.who ?? "lead"];
 
-  // cómo se sintetiza: la intensidad apura y sube apenas el tono; más que eso deforma la voz
+  // cómo se dice: la intensidad apura y sube apenas el tono
   function delivery(line) {
     const who = persona(line), excite = line.excite ?? 0;
-    const pitch = 1 + 0.01 * excite;
-    const pace = who.speed * (1 + 0.035 * excite);
     return {
-      request: { text: toSpeech(line.text), voice: who.voice, speed: Math.round((pace / pitch) * 100) / 100 },
-      pitch,
-      gain: who.gain * (1 + 0.11 * excite),
-      system: {
+      text: toSpeech(line.text),
+      voice: {
         rate: who.system.rate * (1 + 0.04 * excite), pitch: who.system.pitch * (1 + 0.02 * excite), gender: who.gender,
         // si los dos de la cabina son del mismo género, el segundo usa otra voz
         second: line.who === "side" && cast().lead.gender === who.gender,
@@ -70,31 +65,9 @@ export function createAnnouncer({ sound, neural, system, show, cast }) {
     timer = setTimeout(() => finish(turn), seconds * 1000);
   }
 
-  function play(turn, audio, { pitch, gain }) {
-    const ctx = sound.ctx;
-    const buffer = ctx.createBuffer(1, audio.pcm.length, audio.rate);
-    buffer.copyToChannel(audio.pcm, 0);
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-    source.playbackRate.value = pitch;
-    const level = ctx.createGain();
-    level.gain.value = gain;
-    source.connect(level).connect(sound.voiceBus);
-    source.onended = () => finish(turn);
-    turn.stop = () => {
-      source.onended = null;
-      level.gain.setTargetAtTime(0, ctx.currentTime, 0.025);
-      source.stop(ctx.currentTime + 0.1);
-    };
-    turn.ends = now() + buffer.duration / pitch;
-    turn.voice = "neural";
-    sound.duck(true);
-    source.start();
-  }
-
   function start(line) {
     clearTimeout(timer);
-    const turn = (current = { line, pri: line.pri, ends: now() + reading(line.text), voice: "none" });
+    const turn = (current = { line, pri: line.pri, ends: now() + reading(line.text) });
     try {
       perform(turn);
     } catch (error) {
@@ -107,48 +80,20 @@ export function createAnnouncer({ sound, neural, system, show, cast }) {
   function silence(turn) {
     if (current !== turn) return;
     clearTimeout(timer);
-    turn.voice = "none";
     turn.stop = null;
     show(turn.line, spoken(turn.line.text));
     mute(turn, reading(turn.line.text));
   }
 
-  function speakSystem(turn, how) {
-    if (!system.ok) return mute(turn, reading(turn.line.text));
-    turn.voice = "system";
-    turn.stop = () => system.stop();
-    turn.ends = now() + how.request.text.length / 14;
-    sound.duck(true);
-    system.say(how.request.text, how.system, () => finish(turn));
-  }
-
   function perform(turn) {
     const { line } = turn;
-    const announce = () => show(line, spoken(line.text));
-    if (line.mute || (!enabled && !line.force)) { announce(); return mute(turn, reading(line.text)); }
+    show(line, spoken(line.text));
+    if (line.mute || (!enabled && !line.force) || !system.ok) return mute(turn, reading(line.text));
     const how = delivery(line);
-    if (neural.ready && sound.ctx?.state === "running") {
-      const audio = neural.peek(how.request);
-      if (audio) { announce(); return play(turn, audio, how); }
-      let late = false;
-      timer = setTimeout(() => {
-        late = true;
-        if (current !== turn) return;
-        // no alcanzó: la frase entera la dice la voz del sistema, mejor que callarse
-        announce();
-        speakSystem(turn, how);
-      }, PATIENCE * 1000);
-      neural.request(how.request, true).then((done) => {
-        if (current !== turn || late) return;
-        clearTimeout(timer);
-        announce();
-        if (done) play(turn, done, how);
-        else speakSystem(turn, how);
-      }).catch(() => silence(turn));
-      return;
-    }
-    announce();
-    speakSystem(turn, how);
+    turn.stop = () => system.stop();
+    turn.ends = now() + how.text.length / 14;
+    sound.duck(true);
+    system.say(how.text, how.voice, () => finish(turn));
   }
 
   return {
@@ -183,12 +128,6 @@ export function createAnnouncer({ sound, neural, system, show, cast }) {
       if (!waiting || line.pri >= waiting.pri) waiting = line;
     },
 
-    /** Deja sintetizadas de antemano las frases que vienen, en orden. */
-    prepare(lines) {
-      const all = lines.flatMap((line) => [line, ...(line.then ?? [])]).filter((line) => line.text);
-      if (enabled && neural.ready) neural.prepare(all.map((line) => delivery(line).request));
-    },
-
     stop() {
       waiting = null;
       cut();
@@ -200,18 +139,9 @@ export function createAnnouncer({ sound, neural, system, show, cast }) {
     /** Para la cabina: quién habla, cuánto abre la boca y con qué ánimo. */
     speaking() {
       if (!current) return null;
-      let mouth;
-      if (current.voice === "neural") {
-        meter ??= new Float32Array(sound.analyser.fftSize);
-        sound.analyser.getFloatTimeDomainData(meter);
-        let sum = 0;
-        for (const v of meter) sum += v * v;
-        mouth = Math.min(1, Math.sqrt(sum / meter.length) * 7);
-      } else {
-        // sin audio que medir, la boca se mueve al ritmo de las sílabas
-        const t = now();
-        mouth = current.ends > t ? Math.max(0, Math.sin(t * 19) * 0.45 + Math.sin(t * 7.3) * 0.35 + 0.25) : 0;
-      }
+      // la boca se mueve al ritmo de las sílabas
+      const t = now();
+      const mouth = current.ends > t ? Math.max(0, Math.sin(t * 19) * 0.45 + Math.sin(t * 7.3) * 0.35 + 0.25) : 0;
       return { line: current.line, mouth };
     },
   };
