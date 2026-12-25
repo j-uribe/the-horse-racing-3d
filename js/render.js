@@ -144,6 +144,11 @@ export class Scene {
     this.overlay.className = "overlay";
     this.overlay.setAttribute("aria-hidden", "true");
     canvas.after(this.overlay);
+    // la viñeta va en su propio lienzo: se pinta al cambiar de tamaño y no en cada cuadro
+    this.shade = document.createElement("canvas");
+    this.shade.className = "overlay";
+    this.shade.setAttribute("aria-hidden", "true");
+    canvas.after(this.shade);
     this.peek = createPeek(canvas);
     this.octx = this.overlay.getContext("2d");
 
@@ -344,7 +349,7 @@ export class Scene {
   updateCrowd(time) {
     const { people, bodies, heads, z0 } = this.crowd;
     const e = this.excitement;
-    if (e < 0.05 && this.crowd.lastE < 0.05) return;
+    if (e <= 0.05 && this.crowd.lastE <= 0.05) return; // sentados y quietos: no hay nada que recalcular
     this.crowd.lastE = e;
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new V3(1, 1, 1), P = new V3();
     const standAll = smooth(0.3, 0.75, e);
@@ -655,10 +660,24 @@ export class Scene {
     this.dpr = dpr;
     this.overlay.width = Math.round(this.W * dpr);
     this.overlay.height = Math.round(this.H * dpr);
+    this.paintShade();
     this.camera.aspect = this.W / this.H;
     this.baseFov = this.camera.aspect < 1.2 ? 40 : FOV;
     this.camera.fov = this.baseFov;
     this.camera.updateProjectionMatrix();
+  }
+
+  get dragging() { return this.peek.moving; }
+
+  paintShade() {
+    const { W, H, shade } = this;
+    shade.width = Math.round(W);
+    shade.height = Math.round(H);
+    const ctx = shade.getContext("2d");
+    const g = ctx.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.35, W / 2, H * 0.55, Math.max(W, H) * 0.8);
+    g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.26)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, shade.width, shade.height);
   }
 
   setLook(key) {
@@ -1322,9 +1341,6 @@ export class Scene {
     const ctx = this.octx, { W, H } = this;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    const g = ctx.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.35, W / 2, H * 0.55, Math.max(W, H) * 0.8);
-    g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.26)");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
     if (this.podiumOn) { this.drawPodiumLabels(); return; }
     if (this.showIdx != null) return;

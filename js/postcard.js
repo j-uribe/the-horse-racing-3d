@@ -3,8 +3,8 @@ const WIDTH = 1600, BORDER = 46, FOOT = 190;
 // la cabeza de caballo de la marca (el mismo dibujo que el icono "horse")
 const HORSE = "M4.5 22 6 15.5 4 11.5 7 5 8 1.5 11.5 4.5 16 6 21.5 13.5 20 17 16.5 16.5 12.5 13.5 12 15.5 15.5 22ZM12.5 8 14 10 15.5 8.8Z";
 
-/** gl: canvas 3D recién dibujado; overlay: nombres y adornos encima. */
-export function renderPostcard(gl, overlay, { title, subtitle, theme }) {
+/** gl: canvas 3D recién dibujado; shade: la viñeta; overlay: nombres y adornos encima. */
+export function renderPostcard(gl, shade, overlay, { title, subtitle, theme }) {
   const { bg = "#0d2018", accent = "#ffc93c", accentInk = "#231a00", text = "#f7f2e4" } = theme ?? {};
   const display = '"Chakra Petch", system-ui, sans-serif';
   const inner = WIDTH - BORDER * 2, height = Math.round((inner * gl.height) / gl.width);
@@ -17,6 +17,7 @@ export function renderPostcard(gl, overlay, { title, subtitle, theme }) {
   c.imageSmoothingEnabled = gl.style.imageRendering !== "pixelated";
   c.drawImage(gl, BORDER, BORDER, inner, height);
   c.filter = "none"; c.imageSmoothingEnabled = true;
+  c.drawImage(shade, BORDER, BORDER, inner, height);
   c.drawImage(overlay, BORDER, BORDER, inner, height);
   c.fillStyle = text; c.textAlign = "left"; c.textBaseline = "alphabetic";
   c.font = `700 64px ${display}`;

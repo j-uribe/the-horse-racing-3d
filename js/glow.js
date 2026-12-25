@@ -27,6 +27,14 @@ export class Glow {
   setMood(hour, worldGlow = 0) {
     this.strength = Math.max(BY_HOUR[hour] ?? 0, worldGlow);
     this.bloom.strength = this.strength;
+    if (!this.strength) this.release(); // de día no ocupa memoria de video
+  }
+
+  // three los vuelve a crear solo en el siguiente uso
+  release() {
+    this.composer.renderTarget1.dispose();
+    this.composer.renderTarget2.dispose();
+    this.bloom.dispose();
   }
 
   setSize(width, height, pixelRatio) {

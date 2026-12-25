@@ -64,7 +64,7 @@ export class Recorder {
   }
 
   /** Se llama justo después de renderizar, en el mismo cuadro. hud: { ticker, dist, label } */
-  capture(gl, overlay, hud) {
+  capture(gl, shade, overlay, hud) {
     if (!this.rec) return;
     const c = this.ctx;
     // encuadre 16:9 recortando lo que sobre
@@ -77,6 +77,7 @@ export class Recorder {
     c.drawImage(gl, sx, sy, cw, ch, 0, 0, W, H);
     c.filter = "none";
     c.imageSmoothingEnabled = true;
+    c.drawImage(shade, sx * (shade.width / sw), sy * (shade.height / sh), cw * (shade.width / sw), ch * (shade.height / sh), 0, 0, W, H);
     const ox = sx * (overlay.width / sw), oy = sy * (overlay.height / sh);
     c.drawImage(overlay, ox, oy, cw * (overlay.width / sw), ch * (overlay.height / sh), 0, 0, W, H);
 

@@ -192,11 +192,15 @@ function standings(t) {
     .sort((a, b) => (mode === "pre" || mode === "idle" ? a.h.num - b.h.num : a.key - b.key));
 }
 
+// escribir lo mismo que ya está obliga al navegador a repintar
+const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+let boardHTML = "";
+
 function updateBoard(t) {
   const list = standings(t);
   const leadX = list[0].x;
   const showGap = mode !== "pre" && mode !== "idle";
-  $("board").innerHTML = list
+  const rows = list
     .map((s, i) => {
       let gap = "";
       if (showGap && i > 0 && !s.out) {
@@ -208,16 +212,17 @@ function updateBoard(t) {
     })
     .join("");
 
+  if (rows !== boardHTML) $("board").innerHTML = boardHTML = rows;
   const lead = list.find((s) => !s.out) || list[0];
   let dist;
   if (mode === "pre" || mode === "idle") dist = `${DISTANCE} m`;
   else if (lead.x >= DISTANCE) dist = "Llegada";
   else dist = `Faltan ${Math.max(10, Math.ceil((DISTANCE - lead.x) / 10) * 10)} m`;
-  $("badge-dist").textContent = dist;
+  setText($("badge-dist"), dist);
   showOnBigScreen(list, dist);
   reserveHud();
   const world = worldOf(race);
-  $("badge-info").textContent = `${world.surface} · ${trackState(race)} · ${HOURS[resolveHour(race)].label} · ${race.n} competidores`;
+  setText($("badge-info"), `${world.surface} · ${trackState(race)} · ${HOURS[resolveHour(race)].label} · ${race.n} competidores`);
 }
 
 // los carteles de la escena no se meten bajo la distancia ni la tabla
@@ -273,7 +278,7 @@ let postcardWanted = false;
 function takePostcard() {
   const who = scene.followIdx == null ? "¡Qué carrera!" : `¡Grande, ${race.horses[scene.followIdx].name}!`;
   const world = worldOf(race);
-  const page = renderPostcard(scene.canvas, scene.overlay, {
+  const page = renderPostcard(scene.canvas, scene.shade, scene.overlay, {
     title: who,
     subtitle: `${world.label} · segundo ${raceT.toFixed(1)} · carrera n.º ${race.seed.toString(36).toUpperCase()}`,
     theme: scene.theme,
@@ -787,7 +792,7 @@ async function copy(text, okMsg) {
 function syncStage() {
   const onAir = mode !== "idle" && !(mode === "podium" && program);
   document.body.classList.toggle("on-air", onAir);
-  $("ticker-label").textContent = mode === "idle" ? "HOY" : "EN VIVO";
+  setText($("ticker-label"), mode === "idle" ? "HOY" : "EN VIVO");
   $("btn-program").hidden = !(mode === "podium" && !program);
   placeBooth();
   if (!race) return;
@@ -980,7 +985,7 @@ function frame(now) {
     scene.draw(raceT, { mode: mode === "intro" ? "pre" : camMode, photo: frozen, dtReal, hideMap: replaying || mode === "bullet", noLabels: mode === "headon" || mode === "intro" || mode === "bullet" });
     $("screen").classList.toggle("bullet", mode === "bullet");
     booth.update(dtReal);
-    if (recorder.recording) recorder.capture(scene.canvas, scene.overlay, hud());
+    if (recorder.recording) recorder.capture(scene.canvas, scene.shade, scene.overlay, hud());
     if (postcardWanted) { postcardWanted = false; takePostcard(); }
 
     if (now - lastBoard > 140 && !frozen && !replaying) { lastBoard = now; updateBoard(raceT); }
